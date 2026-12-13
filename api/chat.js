@@ -124,7 +124,22 @@ module.exports = async function handler(req, res) {
               String(m.name || '').indexOf('embedding') === -1;
           })
           .map(function (m) { return String(m.name || '').replace(/^models\//, ''); });
-        const pick = names.filter(function (n) { return /flash/i.test(n); })[0] || names[0];
+        const usable = names.filter(function (n) {
+          return !/(tts|image|audio|live|vision|embedding|thinking)/i.test(n);
+        });
+        const prefs = [
+          /^gemini-[0-9.]+-flash$/i,
+          /^gemini-[0-9.]+-pro$/i,
+          /flash-latest/i,
+          /pro-latest/i,
+          /flash/i,
+          /pro/i
+        ];
+        let pick = '';
+        for (let pi = 0; pi < prefs.length && !pick; pi++) {
+          pick = usable.filter(function (n) { return prefs[pi].test(n); })[0] || '';
+        }
+        if (!pick) pick = usable[0] || '';
         if (pick) {
           try {
             const r2 = await call(pick, null);
