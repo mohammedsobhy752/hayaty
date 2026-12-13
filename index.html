@@ -423,6 +423,7 @@ function migrate(d){
   (d.tasks||[]).forEach(t=>{ if(!t.repeat) t.repeat = {type:'daily'}; if(!t.start) t.start = iso(); });
   if(d.tree.length) return d;
   const old = d.goals || {};
+  if(!Object.keys(old).length) return d; /* مفيش بيانات قديمة: مفيش حاجة نترجمها */
   const order = ['year','month','week'];
   AREAS.forEach(a=>{
     const g = old[a.id] || {};
@@ -437,7 +438,8 @@ function migrate(d){
   (d.tasks || []).forEach(t=>{
     d.tree.push({id:uid(), level:'day', area:t.area||'time', text:t.name, date:t.date||'', parent:parentForDay(d, t.area||'time', t.date||''), done:!!t.done});
   });
-  delete d.goals; delete d.tasks;
+  delete d.goals;
+  if(!d.tasks) d.tasks = [];
   return d;
 }
 function saveLocalOnly(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -1177,10 +1179,11 @@ function journalSet(date, field, val){
   save();
 }
 function dayStats(date){
-  const dueH = S.habits.filter(h=>dueOn(h, date)).length;
-  const doneH = S.habits.filter(h=>dueOn(h, date) && habitDone(h.id, date)).length;
-  const dueT = S.tasks.filter(t=>dueOn(t, date)).length;
-  const doneT = S.tasks.filter(t=>dueOn(t, date) && habitDone(t.id, date)).length;
+  const HB = S.habits || [], TK = S.tasks || [];
+  const dueH = HB.filter(h=>dueOn(h, date)).length;
+  const doneH = HB.filter(h=>dueOn(h, date) && habitDone(h.id, date)).length;
+  const dueT = TK.filter(t=>dueOn(t, date)).length;
+  const doneT = TK.filter(t=>dueOn(t, date) && habitDone(t.id, date)).length;
   const due = dueH + dueT, done = doneH + doneT;
   return {due:due, done:done, pct: due ? Math.round(done/due*100) : 0};
 }
@@ -1793,14 +1796,25 @@ function authMsg(err){
 }
 
 /* أول ما يدخل: هات اللي على السيرفر، وقارنه باللي على الجهاز */
+/* وزن البيانات: عشان ما نضيعش بيانات جهاز فيه شغل حقيقي لصالح سيرفر فاضي */
+function stateWeight(st){
+  if(!st) return 0;
+  const arr = function(k){ return Array.isArray(st[k]) ? st[k].length : 0; };
+  const sp = st.space || {};
+  return arr('inbox')+arr('tree')+arr('habits')+arr('tasks')+arr('journal')+arr('reviews')+arr('appts')+arr('study')+arr('money')+arr('exams')+arr('budget')
+    + (Array.isArray(sp.thoughts)?sp.thoughts.length:0) + (Array.isArray(sp.ideas)?sp.ideas.length:0)
+    + ((st.profile && Object.keys(st.profile).length) ? 1 : 0);
+}
 function fbLoad(){
   if(!FBUSER) return Promise.resolve();
   return docRef(FBUSER.uid).get().then(function(snap){
-    const localStamp = num(S.stamp);
+    const localStamp = num(S.stamp), localWeight = stateWeight(S);
     if(snap.exists){
       const remote = snap.data() || {};
       const remoteStamp = num(remote.stamp);
-      if(remote.state && remoteStamp >= localStamp){
+      const takeRemote = !!remote.state && remoteStamp >= localStamp && stateWeight(remote.state) >= localWeight;
+      if(takeRemote){
+        try{ if(localWeight > 0) localStorage.setItem('hayaty_prev_'+(localStamp||'x'), JSON.stringify(S)); }catch(e){}
         S = migrate(Object.assign(blank(), remote.state));
         S.stamp = remoteStamp;
         saveLocalOnly();
