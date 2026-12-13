@@ -1579,16 +1579,70 @@ function sessClock(){
 }
 /* ---------- المساعد ---------- */
 let CHAT_BUSY = false;
+function weekNumbers(){
+  const t = iso(), since = isoAfter(-6);
+  const sess = (S.sessions||[]).filter(function(x){ return String(x.date||'') >= since; });
+  let doneH = 0, totH = 0;
+  (S.habits||[]).forEach(function(hb){
+    for(let i=0;i<7;i++){ const d = isoAfter(-i); if(!dueOn(hb,d)) continue; totH++; if(habitDone(hb.id,d)) doneH++; }
+  });
+  let doneT = 0, totT = 0;
+  (S.tree||[]).filter(function(n){ return n.level==='day'; }).forEach(function(n){
+    if(String(n.date||'') < since) return; totT++; if(n.done) doneT++;
+  });
+  (S.tasks||[]).forEach(function(x){
+    const d = String(x.start||'');
+    if(d && d >= since && d <= t){ totT++; if(habitDone(x.id,t)) doneT++; }
+  });
+  const avg = sleepAvg(7);
+  return {
+    tasksDone: doneT, tasksTotal: totT,
+    habitsDone: doneH, habitsTotal: totH,
+    sessions: sess.length, sessionMins: sess.reduce(function(a,x){ return a + num(x.mins); }, 0),
+    pages: readingSum(7),
+    sleepAvg: avg === null ? 0 : Math.round(avg*10)/10,
+    qaDue: (S.qa||[]).filter(function(q){ return (q.due||'') <= t; }).length
+  };
+}
 function chatContext(){
-  /* الحد الأدنى: أهداف ومهام بس. مفيش اسم ولا تليفون ولا إيميل ولا محادثة ولا مذكرات ولا فلوس ولا امتحانات. */
+  /* الصفوف اللي الموديل بيشوفها: يومه، أهدافه بتقدمها، عاداته النهارده، مهامه القريبة، مواعيده،
+     أسماء الكمبينز، وأرقام الأسبوع. مفيش اسم ولا تليفون ولا إيميل ولا فلوس ولا رسايل ولا مذكرات. */
   const t = dayKey();
   const nw = new Date();
+  const tree = S.tree||[];
+  const goals = tree.slice(0, 60).map(function(n){
+    let pct = 0;
+    if(n.level !== 'day'){
+      const leaves = leavesOf(n.id).filter(function(x){ return x.level === 'day'; });
+      if(leaves.length) pct = Math.round(leaves.filter(function(x){ return x.done; }).length / leaves.length * 100);
+    }
+    return {level:n.level, text:String(n.text||'').slice(0,120), done:!!n.done, pct:pct};
+  });
+  const habits = (S.habits||[]).filter(function(h){ return dueOn(h, t); }).slice(0,20).map(function(h){
+    return {name:String(h.name||'').slice(0,80), done:habitDone(h.id, t)};
+  });
+  const until = iso(new Date(Date.now() + 4*86400000));
+  const tasks = [];
+  tree.filter(function(n){ return n.level==='day' && n.date && n.date >= t && n.date <= until; }).forEach(function(n){
+    tasks.push({name:String(n.text||'').slice(0,100), done:!!n.done, date:n.date});
+  });
+  (S.tasks||[]).forEach(function(x){
+    const d = String(x.start||'');
+    if(d && (d < t || d > until)) return;
+    if(!d && !dueOn(x, t)) return;
+    tasks.push({name:String(x.name||'').slice(0,100), done:habitDone(x.id, t), date:d || t});
+  });
+  const appts = (S.appts||[]).filter(function(a){ return String(a.when||'') >= t; })
+    .sort(function(a,b){ return String(a.when||'').localeCompare(String(b.when||'')); })
+    .slice(0,8).map(function(a){ return {name:String(a.name||'').slice(0,80), when:String(a.when||'')}; });
+  if(CAMPS === null) loadCamps();
+  const campaigns = (CAMPS||[]).map(function(c){ return String(c.title||c.slug||'').slice(0,120); });
   return {
     today: t,
-    /* ساعة الجهاز بس، عشان يفهم «بكرة» و«الساعة ٩». مفيش أي حاجة تانية بتزيد. */
+    /* ساعة الجهاز بس، عشان يفهم «بكرة» و«الساعة ٩». */
     now: iso() + 'T' + pad(nw.getHours()) + ':' + pad(nw.getMinutes()),
-    goals: (S.tree||[]).map(function(n){ return {level:n.level, text:n.text, done:!!n.done}; }),
-    tasks: (S.tasks||[]).map(function(x){ return {name:x.name, doneToday:habitDone(x.id,t)}; })
+    goals: goals, habits: habits, tasks: tasks.slice(0,24), appts: appts,
+    campaigns: campaigns, numbers: weekNumbers()
   };
 }
 /* ---------- أفعال المساعد: بيقترح كارت، والمستخدم هو اللي بيأكد ---------- */
@@ -1713,6 +1767,27 @@ function applyAction(aid){
   save(); render();
 }
 
+let HO_COPIED = '';
+function copyText(text){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.top='0'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch(e){}
+  try { if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function(){}); } catch(e){}
+}
+function handoffCard(m){
+  const copied = HO_COPIED === m.aid;
+  let h = '<div class="hocard">';
+  h += '<p class="hohead">دي حاجة محتاجة إنستنكت نفسه</p>';
+  h += '<p class="hotext">'+esc(m.handoff)+'</p>';
+  h += '<div class="hoacts"><button class="add" data-act="ho-copy" data-id="'+esc(m.aid)+'">ابعتها لإنستنكت</button>'+
+       (copied ? '<span class="cp-toast">اتنسخت، الصقها في محادثة إنستنكت</span>' : '')+'</div>';
+  return h + '</div>';
+}
+
 function viewChat(scope){
   const isAsst = scope === 'asst';
   const msgs = (S.chat||[]).slice(-40);
@@ -1722,6 +1797,7 @@ function viewChat(scope){
   if(!msgs.length) h += '<p class="chatempty">اتكلم معاه بأي حاجة: بيختبرك، ويسمع، ويجاوب من صفوفك.</p>';
   msgs.forEach(function(m){
     h += '<div class="msg '+(m.role==='assistant'?'bot':'me')+'"><p>'+esc(m.content)+'</p></div>';
+    if(m.handoff) h += handoffCard(m);
     if(m.action && m.action.kind && m.action.kind!=='none') h += actionCard(m);
   });
   if(CHAT_BUSY) h += '<div class="msg bot"><p>بيفكر...</p></div>';
@@ -1730,7 +1806,7 @@ function viewChat(scope){
   const CHIPS = ['إيه اللي ورايا النهارده؟','إيه أهدافي؟','إيه المهام اللي فاضلة؟','ابدأ منين؟'];
   h += '<div class="chips">'+CHIPS.map(function(q){ return '<button class="chip" data-act="ask" data-id="'+esc(q)+'" data-scope="'+(isAsst?'asst':'page')+'">'+esc(q)+'</button>'; }).join('')+'</div>';
   h += '<div class="chatrow"><input id="'+(isAsst?'asstText':'chatText')+'" placeholder="اكتب هنا" autocomplete="off"><button class="add" data-act="chat-send" data-id="'+(isAsst?'asst':'page')+'">ابعت</button></div>';
-  h += '<p class="sfoot">بيرد من صفوفك اللي في التطبيق. لو طلبت منه حاجة، بيوريك كارت بالتفاصيل ومش بيكتب حاجة غير لما تأكد. ومش بيبعت رسايل ولا بيشتري.</p>';
+  h += '<p class="sfoot">شايف يومك وأسبوعك وعاداتك وأهدافك وأرقامك. لو طلبت حاجة، بيوريك كارت بالتفاصيل ومش بيكتب غير لما تأكد. ولو الطلب أكبر منه، بيجهّزلك طلب جاهز تبعته لإنستنكت.</p>';
   h += '</div>';
   return h;
 }
@@ -1766,7 +1842,8 @@ function chatSend(scope){
       else if(j && j.reason === 'not_configured') reply = 'المساعد مش متوصل لسه.';
       else reply = 'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.';
       const act = (j && j.action && j.action.kind && j.action.kind!=='none') ? j.action : null;
-      S.chat.push({role:'assistant', content:reply, ts:Date.now(), aid:uid(), action:act});
+      const ho = (j && j.handoff) ? String(j.handoff).slice(0,400) : '';
+      S.chat.push({role:'assistant', content:reply, ts:Date.now(), aid:uid(), action:act, handoff:ho});
       CHAT_BUSY = false; save(); render();
     })
     .catch(function(){
@@ -3381,6 +3458,15 @@ document.addEventListener('click', function(e){
     return;
   }
   if(act==='chat-send'){ chatSend(id==='asst' ? 'asst' : 'page'); return; }
+  if(act==='ho-copy'){
+    const m = findChatMsg(id);
+    if(m && m.handoff){
+      copyText(m.handoff);
+      HO_COPIED = id; render();
+      setTimeout(function(){ if(HO_COPIED === id){ HO_COPIED = ''; render(); } }, 3000);
+    }
+    return;
+  }
   if(act==='chat-clear'){
     if(!CHAT_CLEAR_ARM){ CHAT_CLEAR_ARM = true; render(); return; }
     S.chat = []; CHAT_CLEAR_ARM = false; save(); render(); return;
