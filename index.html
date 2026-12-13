@@ -2328,9 +2328,13 @@ function viewSelf(){
   const today = iso();
   const j = journalFor(today) || {did:'', avoided:'', hard:''};
   let h = '<h1 class="h1">شخصيتي</h1><p class="sub">أسئلة عنك، مراجعة كل ٣ أيام، وقراية بأدلة من كلامك.</p>';
-  h += '<div class="card">'+section('مين أنا','جاوب في سطر أو سطرين. ده اللي التطبيق بيبني عليه المدرب، وبيتحفظ على جهازك بس.')+
-    PROFILE_Q.map(q=>'<div class="qbox"><label>'+q.q+'</label><textarea id="p-'+q.id+'" rows="2" placeholder="اكتب...">'+esc(profileGet(q.id))+'</textarea></div>').join('')+
-    '</div>';
+  h += '<div class="card">'+section('مين أنا','كل سؤال بيفتح صفحته. جاوب في سطر أو سطرين، وبيتحفظ على جهازك بس.')+'<div class="list">';
+  PROFILE_Q.forEach(function(q){
+    const ans = profileGet(q.id);
+    h += '<div class="lcard"><button class="lopen" data-act="open-pq" data-id="'+q.id+'"><b>'+esc(q.q.split('؟')[0])+'</b>'+
+      '<span class="ltag">'+(ans?'متجاوب':'لسه')+'</span></button></div>';
+  });
+  h += '</div></div>';
 
   if(checkinDue()){
     const from = (function(){ const d=new Date(); d.setDate(d.getDate()-2); return iso(d); })();
@@ -2347,7 +2351,10 @@ function viewSelf(){
 
   const recent = S.journal.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
   h += '<div class="card">'+section('آخر أيام كتبتها','أي يوم تقدر تفتحه وتعدله.')+
-    (recent.length ? '<div class="list">'+recent.map(e=>'<div class="item"><span class="tname">'+esc(e.date)+(e.from?(' <span class="from">من '+esc(e.from)+'</span>'):'')+'<span class="from">'+esc((e.did||e.avoided||e.hard||'').slice(0,80))+'</span></span></div>').join('')+'</div>'
+    (recent.length ? '<div class="list">'+recent.map(function(e){
+        return '<div class="lcard"><button class="lopen" data-act="open-jd" data-id="'+esc(e.date)+'"><b>'+esc(e.date)+'</b>'+
+          '<span class="ltag">'+esc((e.did||e.avoided||e.hard||'').slice(0,28))+'</span></button></div>';
+      }).join('')+'</div>'
       : '<p class="empty">لسه مفيش يوميات.</p>')+'</div>';
 
   const obs = personalityRead();
@@ -2393,6 +2400,8 @@ function pageItem(){
   if(PAGE.kind === 'person') return (S.people||[]).find(x=>x.id===PAGE.id) || null;
   if(PAGE.kind === 'dec') return (S.decisions||[]).find(x=>x.id===PAGE.id) || null;
   if(PAGE.kind === 'tlog') return {id:'tlog'};
+  if(PAGE.kind === 'pq') return PROFILE_Q.filter(q=>q.id===PAGE.id)[0] || null;
+  if(PAGE.kind === 'jd') return {id:PAGE.id, date:PAGE.id};
   return null;
 }
 function pageName(kind){
@@ -2409,6 +2418,8 @@ function pageTitle(kind, it){
   if(kind==='person') return it.name || 'التزام';
   if(kind==='dec') return it.title || 'قرار';
   if(kind==='tlog') return 'آخر التسجيلات';
+  if(kind==='pq') return 'سؤال عنك';
+  if(kind==='jd') return it.date || 'يوم';
   return 'تفاصيل';
 }
 function pageSub(kind, it){
@@ -2422,6 +2433,8 @@ function pageSub(kind, it){
   if(kind==='person') return 'مين مستني إيه، ومعاده امتى.';
   if(kind==='dec') return 'الخيارات جنب بعض، وقيّم كل واحد من ٥.';
   if(kind==='tlog') return 'كل تسجيل وقت، ومعاه حذف.';
+  if(kind==='pq') return 'اكتب اللي في دماغك، بيتحفظ على جهازك بس.';
+  if(kind==='jd') return 'اليوم ده: اللي مشي كويس، اللي اتجنبته، واللي كان صعب.';
   return '';
 }
 function pageBody(kind, it){
@@ -2539,6 +2552,17 @@ function pageBody(kind, it){
     });
     h += '</div>';
     return h;
+  }
+  if(kind==='pq'){
+    return '<div class="qbox"><label>'+esc(it.q)+'</label><textarea id="p-'+it.id+'" rows="8" placeholder="اكتب...">'+esc(profileGet(it.id))+'</textarea></div>'+
+      '<p class="sfoot">بيتحفظ لوحده وانت بتكتب.</p>';
+  }
+  if(kind==='jd'){
+    const e = journalFor(it.date) || {did:'', avoided:'', hard:''};
+    return '<div class="qbox"><label>إيه اللي مشي كويس فيهم</label><textarea id="jd-'+it.date+'-did" rows="3" placeholder="...">'+esc(e.did)+'</textarea></div>'+
+      '<div class="qbox"><label>إيه اللي اتجنبته</label><textarea id="jd-'+it.date+'-avoided" rows="3" placeholder="...">'+esc(e.avoided)+'</textarea></div>'+
+      '<div class="qbox"><label>إيه اللي كان صعب</label><textarea id="jd-'+it.date+'-hard" rows="3" placeholder="...">'+esc(e.hard)+'</textarea></div>'+
+      '<p class="sfoot">بيتحفظ لوحده وانت بتكتب.</p>';
   }
   return '<p class="empty">مفيش تفاصيل لسه.</p>';
 }
@@ -3514,6 +3538,8 @@ document.addEventListener('click', function(e){
   if(act==='open-person'){ PAGE={kind:'person', id:id}; render(); return; }
   if(act==='open-dec'){ PAGE={kind:'dec', id:id}; render(); return; }
   if(act==='open-tlog'){ PAGE={kind:'tlog', id:'tlog'}; render(); return; }
+  if(act==='open-pq'){ PAGE={kind:'pq', id:id}; render(); return; }
+  if(act==='open-jd'){ PAGE={kind:'jd', id:id}; render(); return; }
   if(act==='open-topic'){ PAGE={kind:'topic', id:id}; render(); return; }
   if(act==='open-shop'){ PAGE={kind:'shop', id:'shop'}; render(); return; }
   if(act==='study-save'){
@@ -3585,6 +3611,12 @@ document.addEventListener('input', function(e){
   if(el.id && el.id.indexOf('sp-ideas-')===0){ const e = S.space.ideas.find(x=>x.id===el.id.slice(9)); if(e){ e.text = el.value; save(); } return; }
   if(el.id==='pg-notes'){ const it = pageItem(); if(it){ it.notes = el.value; save(); } return; }
   if(el.id==='plan'){ S.plans[weekKey()] = el.value; save(); return; }
+  if(el.id && el.id.indexOf('jd-')===0){
+    const rest = el.id.slice(3); const k = rest.lastIndexOf('-');
+    const d = rest.slice(0, k), field = rest.slice(k+1);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d) && ['did','avoided','hard'].indexOf(field)>-1){ journalSet(d, field, el.value); }
+    return;
+  }
   if(el.id && el.id.indexOf('p-')===0){
     S.profile = S.profile || {};
     S.profile[el.id.slice(2)] = el.value; save(); return;
