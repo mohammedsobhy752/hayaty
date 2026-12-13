@@ -3625,15 +3625,18 @@ document.addEventListener('click', function(e){
   if(act==='open-camp'){ PAGE={kind:'camp', id:id}; render(); return; }
   if(act==='camp-share'){
     const url = campShareUrl(id);
-    const done = function(){ CAMP_COPIED = true; render(); setTimeout(function(){ CAMP_COPIED = false; }, 2500); };
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(done).catch(done);
-    } else {
-      const ta = document.createElement('textarea'); ta.value = url; ta.style.position='fixed'; ta.style.opacity='0';
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); }catch(e){}
-      document.body.removeChild(ta); done();
-    }
+    /* بننسخ بالطريقة القديمة الأول (بتشتغل مع الضغطة على طول) وبعدين بنجرّب الـclipboard،
+       والتأكيد بيظهر فورًا عشان لو المتصفح سأل صلاحية ما يبقاش مفيش رد فعل. */
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.position='fixed'; ta.style.top='0'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch(e){}
+    try { if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(function(){}); } catch(e){}
+    CAMP_COPIED = true; render();
+    setTimeout(function(){ CAMP_COPIED = false; }, 2500);
     return;
   }
   if(act==='open-topic'){ PAGE={kind:'topic', id:id}; render(); return; }
