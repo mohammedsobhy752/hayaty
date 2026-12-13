@@ -513,7 +513,14 @@ document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); openPal(); }
   if(e.key==='Escape'){ closePal(); closeSheet(); }
 });
+/* deep links: #goals #habits #review #assistant */
+(function(){
+  const h=(location.hash||'').replace('#','');
+  if(['home','goals','habits','review','study','money','topics','self','space','session','guide'].indexOf(h)>-1) ST.section=h;
+  if(h==='assistant'){ ST.asstOpen=true; }
+})();
 render();
+if(ST.asstOpen){ el('asst').classList.add('open'); }
 </script>
 </body>
 </html>
