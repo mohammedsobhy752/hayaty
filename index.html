@@ -2367,7 +2367,10 @@ function fbSignUp(){
   FBA.auth().createUserWithEmailAndPassword(em, pw).then(function(cred){
     const u = cred.user;
     window.AUTH_EMAIL = u.email || em;
-    return docRef(u.uid).set({name:name, phone:phone, email:u.email||em, updatedAt:Date.now()}, {merge:true}).then(function(){
+    window.SIGNUP_PROFILE = {name:name, phone:phone, email:u.email||em};
+    return u.getIdToken(true).then(function(){
+      return docRef(u.uid).set(window.SIGNUP_PROFILE, {merge:true});
+    }).then(function(){
       return u.sendEmailVerification().catch(function(){});
     }).then(function(){
       window.AUTH_GATE = 'verify'; window.AUTH_MODE = 'verify'; render();
@@ -2445,8 +2448,8 @@ function fbPushNow(){
   if(!FBUSER || !FDB) return;
   S.stamp = Date.now();
   saveLocalOnly();
-  let prof = null;
-  try { prof = JSON.parse(localStorage.getItem('hayaty.profile') || 'null'); } catch(e){ prof = null; }
+  let prof = window.SIGNUP_PROFILE || null;
+  if(!prof){ try { prof = JSON.parse(localStorage.getItem('hayaty.profile') || 'null'); } catch(e){ prof = null; } }
   const payload = Object.assign({state: S, stamp: S.stamp, updatedAt: Date.now()}, prof || {});
   docRef(FBUSER.uid).set(payload, {merge:true}).then(function(){ PENDING = false; }).catch(function(){
     PENDING = true; /* Firestore offline queue keeps it and retries */
