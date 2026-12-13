@@ -10,5 +10,17 @@
   "sections": 5,
   "claims": 10,
   "sources": 23
+ },
+ {
+  "slug": "paths",
+  "id": "campaign-02-path",
+  "title": "مفيش طريق مضمون.",
+  "kicker": "كمبين ٠٢ · الطريق",
+  "subtitle": "فيه حاجات بترفع الاحتمال.",
+  "area": "work",
+  "reading_minutes": 14,
+  "sections": 5,
+  "claims": 9,
+  "sources": 23
  }
 ]
