@@ -2363,6 +2363,7 @@ function fbSignUp(){
   if(!em){ authErr('Write your email.'); return; }
   if(pw.length < 6){ authErr('Password needs at least 6 characters.'); return; }
   authErr('Creating your account...');
+  try { localStorage.setItem('hayaty.profile', JSON.stringify({name:name, phone:phone, email:em})); } catch(e){}
   FBA.auth().createUserWithEmailAndPassword(em, pw).then(function(cred){
     const u = cred.user;
     window.AUTH_EMAIL = u.email || em;
@@ -2444,7 +2445,9 @@ function fbPushNow(){
   if(!FBUSER || !FDB) return;
   S.stamp = Date.now();
   saveLocalOnly();
-  const payload = {state: S, stamp: S.stamp, updatedAt: Date.now()};
+  let prof = null;
+  try { prof = JSON.parse(localStorage.getItem('hayaty.profile') || 'null'); } catch(e){ prof = null; }
+  const payload = Object.assign({state: S, stamp: S.stamp, updatedAt: Date.now()}, prof || {});
   docRef(FBUSER.uid).set(payload, {merge:true}).then(function(){ PENDING = false; }).catch(function(){
     PENDING = true; /* Firestore offline queue keeps it and retries */
   });
