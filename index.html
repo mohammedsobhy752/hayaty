@@ -2134,6 +2134,8 @@ function viewReports(){
     '<textarea id="rev-monthly" rows="3" placeholder="ملاحظات على الشهر">'+esc(reviewOf('monthly'))+'</textarea></div>';
   h += '</div></div>';
   h += scoreCard();
+  h += '<div class="card">'+section('المراجعة الشهرية','الشهر بالأرقام، وقرار واحد بيعدّل الخطة.')+
+    '<div class="lcard"><button class="lopen" data-act="open-monthly"><b>المراجعة الشهرية</b><span class="ltag">'+esc(iso().slice(0,7))+'</span></button></div></div>';
   return h;
 }
 
@@ -2410,6 +2412,7 @@ function pageItem(){
     return e ? {id:id2, kind:k, text:e.text, date:e.date} : null;
   }
   if(PAGE.kind === 'gd') return (GUIDE_DATA.filter(g=>g[0]===PAGE.id)[0]) ? {id:PAGE.id, name:PAGE.id} : null;
+  if(PAGE.kind === 'monthly') return {id:'m'};
   return null;
 }
 function pageName(kind){
@@ -2430,6 +2433,7 @@ function pageTitle(kind, it){
   if(kind==='jd') return it.date || 'يوم';
   if(kind==='sp') return it.kind==='ideas' ? 'فكرة' : 'خاطرة';
   if(kind==='gd') return it.name || 'الدليل';
+  if(kind==='monthly') return 'المراجعة الشهرية';
   return 'تفاصيل';
 }
 function pageSub(kind, it){
@@ -2447,6 +2451,7 @@ function pageSub(kind, it){
   if(kind==='jd') return 'اليوم ده: اللي مشي كويس، اللي اتجنبته، واللي كان صعب.';
   if(kind==='sp') return 'اكتب براحتك، وبيتحفظ لوحده.';
   if(kind==='gd') return 'كل اللي يخص القسم ده.';
+  if(kind==='monthly') return 'الشهر اللي فات بالأرقام، وقرار واحد بيعدّل الخطة.';
   return '';
 }
 function pageBody(kind, it){
@@ -2583,6 +2588,7 @@ function pageBody(kind, it){
       '<button class="del" data-act="copy-space" data-kind="'+it.kind+'" data-id="'+it.id+'">نسخ</button>'+
       '<button class="del" data-act="del-space" data-kind="'+it.kind+'" data-id="'+it.id+'">حذف</button></div></div>';
   }
+  if(kind==='monthly') return cardMonthly();
   if(kind==='gd'){
     const g = GUIDE_DATA.filter(x=>x[0]===it.id)[0];
     let h = '<div class="guide">';
@@ -3049,7 +3055,7 @@ function cardMonthly(){
   return h;
 }
 
-const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:function(){ return viewReports()+cardMonthly(); }, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide};
+const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide};
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
 /* ===== الشكل الجديد: الشريط الجانبي، لوحة الأوامر، لوحة المساعد ===== */
@@ -3566,6 +3572,7 @@ document.addEventListener('click', function(e){
   if(act==='open-jd'){ PAGE={kind:'jd', id:id}; render(); return; }
   if(act==='open-sp'){ PAGE={kind:'sp', id:id}; render(); return; }
   if(act==='open-gd'){ PAGE={kind:'gd', id:id}; render(); return; }
+  if(act==='open-monthly'){ PAGE={kind:'monthly', id:'m'}; render(); return; }
   if(act==='open-topic'){ PAGE={kind:'topic', id:id}; render(); return; }
   if(act==='open-shop'){ PAGE={kind:'shop', id:'shop'}; render(); return; }
   if(act==='study-save'){
