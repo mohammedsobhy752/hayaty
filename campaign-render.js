@@ -171,7 +171,6 @@
     var bits = [];
     if (camp.reading_minutes) bits.push(arNum(camp.reading_minutes) + ' دقايق قراية');
     if (camp.meta) bits.push(esc(camp.meta));
-    else if (camp.locale) bits.push(esc(camp.locale));
     if (bits.length) h += '<p class="cp-meta">' + bits.join(' · ') + '</p>';
     h += '</div>';
     (camp.sections || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).forEach(function (sec) {
