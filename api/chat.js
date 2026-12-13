@@ -62,7 +62,7 @@ module.exports = async function handler(req, res) {
     '\n\n---\n## صفوفه دلوقتي (JSON)\n' + rows +
     '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.';
 
-  let upstream = null, data = null, lastStatus = 0, usedModel = '';
+  let upstream = null, data = null, lastStatus = 0, usedModel = '', upstreamDetail = '';
   /* مفيش استنزاف: كل نداء ليه سقف وقت، والمجموع كله ليه سقف كمان،
      عشان لو موديل علّق المستخدم ميقعدش مستني دقيقة ونص على شاشة فاضية. */
   const DEADLINE = Date.now() + 20000;
@@ -95,7 +95,10 @@ module.exports = async function handler(req, res) {
       try { upstream = await call(CANDIDATES[i], budget); }
       catch (e) { continue; }
       lastStatus = upstream.status;
-      if (!upstream.ok) continue;
+      if (!upstream.ok) {
+        try { upstreamDetail = await upstream.text(); } catch (e) { upstreamDetail = ''; }
+        continue;
+      }
       try { data = await upstream.json(); } catch (e) { data = null; }
       if (data) { usedModel = CANDIDATES[i]; break; }
     }
@@ -126,6 +129,7 @@ module.exports = async function handler(req, res) {
           try {
             const r2 = await call(pick, null);
             lastStatus = r2.status;
+            if (!r2.ok) { try { upstreamDetail = await r2.text(); } catch (e) {} }
             if (r2.ok) {
               const d2 = await r2.json().catch(function () { return null; });
               if (d2) { data = d2; usedModel = pick; }
@@ -135,7 +139,11 @@ module.exports = async function handler(req, res) {
       }
     } catch (e) { }
   }
-  if (!data) return json(res, 502, { ok: false, reason: 'upstream_error', status: lastStatus });
+  if (!data) {
+    let detail = '';
+    try { detail = String(upstreamDetail || '').slice(0, 300); } catch (e) { detail = ''; }
+    return json(res, 502, { ok: false, reason: 'upstream_error', status: lastStatus, detail: detail });
+  }
 
   const cand = (data.candidates && data.candidates[0]) || null;
   const parts = (cand && cand.content && cand.content.parts) || [];
