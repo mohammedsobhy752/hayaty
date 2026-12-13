@@ -660,6 +660,11 @@ body.gated #rail,body.gated .topbar{display:none}
 .frow.wrap .fld{flex:1 1 42%}
 .frow.wrap .fbtn{flex:1 1 100%}
 .fbtn{flex:0 0 auto}
+.bset{margin-top:12px; border-top:1px solid var(--line); padding-top:10px}
+.bseth{font-size:12px; color:var(--muted); font-weight:500; margin-bottom:6px}
+.brow{display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; background:var(--card2); border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:9px 11px; font-family:inherit; font-size:13.5px; margin-bottom:6px; cursor:pointer}
+.brow b{font-size:12px; font-weight:600; color:var(--muted)}
+.brow b.on{color:var(--accent)}
 .nrow{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); margin-top:10px}
 .nrow b{color:var(--ink); font-weight:600}
 </style>
@@ -740,6 +745,7 @@ function migrate(d){
   if(!d.journal) d.journal = [];
   if(!d.range) d.range = 30;
   if(!d.bell) d.bell = {off:{}};
+  if(!d.bell.types) d.bell.types = {};
   if(!d.sessions) d.sessions = [];
   if(!d.chat) d.chat = [];
   if(!d.inbox) d.inbox = [];
@@ -1292,20 +1298,22 @@ function bellItems(){
   const out = [];
   const off = (S.bell && S.bell.off) || {};
   const today = iso();
-  const add = function(it){ if(off[it.id] !== today) out.push(it); };
+  const types = (S.bell && S.bell.types) || {};
+  const typeOn = function(ty){ return ty ? types[ty] !== false : true; };
+  const add = function(it){ if(off[it.id] !== today && typeOn(it.type)) out.push(it); };
   const revs = (S.reviews||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
   const last = revs.length ? revs[revs.length-1].date : null;
   const since = last ? Math.floor((new Date(today+'T00:00:00') - new Date(last+'T00:00:00'))/86400000) : null;
   const hasData = Object.keys(S.log||{}).length > 0 || S.tree.length > 0;
   if(hasData && (last === null || since >= 3)){
-    add({id:'review', act:'tab', arg:'reports',
+    add({id:'review', type:'review', act:'tab', arg:'reports',
       text: last ? ('آخر مراجعة كانت قبل '+ard(since)+' يوم، والمراجعة كل ٣ أيام.') : 'لسه معملتش مراجعة، والمراجعة كل ٣ أيام.'});
   }
   const t = dayKey();
   const dueList = (S.habits||[]).filter(x=>dueOn(x, t)).concat((S.tasks||[]).filter(x=>dueOn(x, t)));
   const doneCount = dueList.filter(x=>habitDone(x.id, t)).length;
   if(dueList.length && doneCount === 0 && !S.day.open && new Date().getHours() >= 14){
-    add({id:'day', act:'tab', arg:'today', text:'يومك لسه مبدأش، و'+ard(dueList.length)+' حاجة مستحقة النهارده.'});
+    add({id:'day', type:'day', act:'tab', arg:'today', text:'يومك لسه مبدأش، و'+ard(dueList.length)+' حاجة مستحقة النهارده.'});
   }
   /* تنبيه قبل الموعد — الأولوية الأولى، لأنه الوحيد اللي بيضيع وقته */
   const apptItems = [];
@@ -1314,20 +1322,34 @@ function bellItems(){
     if(!mins || !a.when) return;
     const diff = (new Date(a.when).getTime() - Date.now())/60000;
     if(diff > 0 && diff <= mins){
-      const it = {id:'appt-'+a.id, act:'tab', arg:'today',
+      const it = {id:'appt-'+a.id, type:'appt', act:'tab', arg:'today',
         text:'موعد «'+a.name+'» بعد '+ard(Math.max(1,Math.round(diff)))+' دقيقة.'};
-      if(off[it.id] !== today) apptItems.push(it);
+      if(off[it.id] !== today && typeOn('appt')) apptItems.push(it);
     }
   });
   const y = iso(new Date(Date.now()-86400000));
   for(let i=0;i<(S.habits||[]).length;i++){
     const hb = S.habits[i];
     if(dueOn(hb, y) && !habitDone(hb.id, y)){
-      add({id:'habit-'+hb.id, act:'tab', arg:'today', text:'«'+hb.name+'» فات أمس.'});
+      add({id:'habit-'+hb.id, type:'habit', act:'tab', arg:'today', text:'«'+hb.name+'» فات أمس.'});
       break;
     }
   }
-  return apptItems.concat(out).slice(0,2);
+  /* أسئلة المراجعة المستحقة */
+  const qDue = (S.qa||[]).filter(function(q){ return (q.due||'') <= t; }).length;
+  const qaItems = [];
+  if(qDue && typeOn('qa')){
+    const it = {id:'qa', type:'qa', act:'tab', arg:'study', text:'فيه '+ard(qDue)+' سؤال مستحق النهارده في المذاكرة.'};
+    if(off[it.id] !== today) qaItems.push(it);
+  }
+  /* القراية لو الكتاب مفتوح والنهارده لسه فاضي بعد ٧ بالليل */
+  const rd = S.reading || {};
+  const readItems = [];
+  if(rd.book && !(rd.pages||{})[t] && new Date().getHours() >= 19 && typeOn('read')){
+    const it = {id:'read', type:'read', act:'tab', arg:'today', text:'لسه مسجلتش قراية النهارده، وكتابك «'+rd.book+'».'};
+    if(off[it.id] !== today) readItems.push(it);
+  }
+  return apptItems.concat(qaItems).concat(out).concat(readItems).slice(0,2);
 }
 function bellPanelHtml(){
   const items = bellItems();
@@ -1337,6 +1359,21 @@ function bellPanelHtml(){
     h += '<div class="bitem"><span class="btext" data-act="'+it.act+'" data-id="'+it.arg+'">'+esc(it.text)+'</span>'+
          '<button class="del" data-act="bell-off" data-id="'+it.id+'" aria-label="إخفاء">×</button></div>';
   });
+  const types = (S.bell && S.bell.types) || {};
+  const ROWS = [
+    {k:'appt', n:'موعد قبل معاده'},
+    {k:'qa', n:'أسئلة مراجعة مستحقة'},
+    {k:'day', n:'يومك لسه مبدأش'},
+    {k:'habit', n:'عادة فاتت امبارح'},
+    {k:'read', n:'قراية النهارده'},
+    {k:'review', n:'موعد المراجعة'}
+  ];
+  h += '<div class="bset"><div class="bseth">إيه اللي يجيلك تنبيه بيه</div>';
+  ROWS.forEach(function(r){
+    const on = types[r.k] !== false;
+    h += '<button class="brow" data-act="bell-type" data-id="'+r.k+'"><span>'+r.n+'</span><b class="'+(on?'on':'')+'">'+(on?'شغال':'مقفول')+'</b></button>';
+  });
+  h += '<p class="sfoot">أكتر من تنبيهين في نفس الوقت مش هيوصلك: التطبيق بيبعت أهم اتنين بس.</p></div>';
   return h + '</div>';
 }
 
@@ -2866,6 +2903,12 @@ document.addEventListener('click', function(e){
     render(); return;
   }
   if(act==='bell'){ BELL_OPEN = !BELL_OPEN; render(); return; }
+  if(act==='bell-type'){
+    if(!S.bell) S.bell = {off:{}, types:{}};
+    if(!S.bell.types) S.bell.types = {};
+    S.bell.types[id] = (S.bell.types[id] === false);
+    save(); render(); return;
+  }
   if(act==='bell-off'){
     S.bell = S.bell || {off:{}};
     S.bell.off[id] = iso();
