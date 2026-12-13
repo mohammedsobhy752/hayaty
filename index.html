@@ -574,6 +574,8 @@ body.gated #rail,body.gated .topbar{display:none}
 .acard .acts .add{flex:1 1 auto;min-height:40px;font-size:13px}
 .acard .acts .mini{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--muted)}
 .acard.done{border-color:var(--line)}
+.chclear{display:flex;justify-content:flex-start;margin-top:10px}
+.chclear .mini{background:none;border:1px solid var(--line);color:var(--muted);font-size:11.5px;min-height:32px}
 .acard.done .ahead{color:var(--muted)}
 .abody .acard{align-self:flex-end;max-width:92%;font-size:12.5px}
 .pal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:50;padding-top:11vh;justify-content:center}
@@ -1715,6 +1717,7 @@ function viewChat(scope){
   });
   if(CHAT_BUSY) h += '<div class="msg bot"><p>بيفكر...</p></div>';
   h += '</div>';
+  if(msgs.length) h += '<div class="chclear"><button class="mini" data-act="chat-clear">'+(CHAT_CLEAR_ARM?'متأكد؟ امسح':'امسح المحادثة')+'</button></div>';
   const CHIPS = ['إيه اللي ورايا النهارده؟','إيه أهدافي؟','إيه المهام اللي فاضلة؟','ابدأ منين؟'];
   h += '<div class="chips">'+CHIPS.map(function(q){ return '<button class="chip" data-act="ask" data-id="'+esc(q)+'" data-scope="'+(isAsst?'asst':'page')+'">'+esc(q)+'</button>'; }).join('')+'</div>';
   h += '<div class="chatrow"><input id="'+(isAsst?'asstText':'chatText')+'" placeholder="اكتب هنا" autocomplete="off"><button class="add" data-act="chat-send" data-id="'+(isAsst?'asst':'page')+'">ابعت</button></div>';
@@ -1726,6 +1729,7 @@ function chatInput(scope){
   const box = scope==='asst' ? document.querySelector('#asst #asstText') : document.querySelector('#view #chatText');
   return box || document.getElementById(scope==='asst' ? 'asstText' : 'chatText');
 }
+let CHAT_CLEAR_ARM = false;
 let LAST_SEND = {t:0, text:''};
 function chatSend(scope){
   if(CHAT_BUSY) return;
@@ -3128,6 +3132,10 @@ document.addEventListener('click', function(e){
     return;
   }
   if(act==='chat-send'){ chatSend(id==='asst' ? 'asst' : 'page'); return; }
+  if(act==='chat-clear'){
+    if(!CHAT_CLEAR_ARM){ CHAT_CLEAR_ARM = true; render(); return; }
+    S.chat = []; CHAT_CLEAR_ARM = false; save(); render(); return;
+  }
   if(act==='prayer-city'){
     const el = document.getElementById('prayerCity');
     const v = el ? (el.value||'').trim() : '';
