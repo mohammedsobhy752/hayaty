@@ -2350,7 +2350,7 @@ function authScreenHtml(){
   if(mode === 'reset'){
     const sent = window.AUTH_RESET_SENT;
     return '<div class="card authcard" dir="ltr">'+
-      '<p class="authnote">'+(sent ? 'If that email has an account, a reset link is on its way. Open it, set a new password, then sign in.' : 'Type the email you signed up with and we will send a reset link.')+'</p>'+
+      '<p class="authnote">'+(sent ? (window.AUTH_RESET_WAIT ? 'We already sent a reset link a few minutes ago. Check the newest email: an older link stops working as soon as a newer one is sent.' : 'A reset link is on its way. Use the newest email only: every new request cancels the link sent before it.') : 'Type the email you signed up with and we will send a reset link. Each new request cancels the link before it.')+'</p>'+
       '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
       '<button class="add authbtn" data-act="auth-reset-send">Send reset link</button>'+
       '<p class="autherr" id="authErr"></p>'+
@@ -2410,8 +2410,19 @@ function fbSendReset(){
   const el = document.getElementById('authEmail');
   const em = el ? (el.value||'').trim() : '';
   if(!em){ authErr('Write your email first.'); return; }
+  const WAIT = 15*60*1000;
+  let last = 0;
+  try { last = parseInt(localStorage.getItem('hayaty_reset_ts')||'0', 10) || 0; } catch(e){ last = 0; }
+  if(last && (Date.now() - last) < WAIT){
+    window.AUTH_RESET_SENT = true;
+    window.AUTH_RESET_WAIT = true;
+    render();
+    return;
+  }
+  window.AUTH_RESET_WAIT = false;
   authErr('Sending...');
   FBA.auth().sendPasswordResetEmail(em).then(function(){
+    try { localStorage.setItem('hayaty_reset_ts', String(Date.now())); } catch(e){}
     window.AUTH_RESET_SENT = true;
     render();
   }).catch(function(e){
