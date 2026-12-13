@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const MODEL = process.env.GEMINI_MODEL || '';
-const CANDIDATES = [MODEL, 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-1.5-flash']
+const CANDIDATES = [MODEL, 'gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-1.5-flash']
   .filter(function (m, i, a) { return m && a.indexOf(m) === i; });
 const MAX_TURNS = 12;
 const MAX_CHARS = 4000;
