@@ -486,6 +486,18 @@ body.gated .authcard{width:100%}
 .sfoot{margin:calc(var(--g)*2) 0 0; font-size:var(--t-label); color:var(--muted); letter-spacing:.02em; line-height:1.6}
 .sline{margin:0 0 var(--g); font-size:var(--t-body); color:var(--muted)}
 
+/* المساعد */
+.chatcard{padding:calc(var(--g)*3)}
+.chatlist{display:flex; flex-direction:column; gap:var(--g); margin:var(--g) 0 calc(var(--g)*2)}
+.msg{max-width:88%; padding:10px 12px; border-radius:14px; font-size:var(--t-body); line-height:1.6}
+.msg p{margin:0; white-space:pre-wrap}
+.msg.me{align-self:flex-start; background:var(--accent-soft); color:#f0d9a8; border:1px solid #57431a}
+.msg.bot{align-self:flex-end; background:var(--card); border:1px solid var(--line); color:var(--ink)}
+.chatempty{margin:0; color:var(--muted); font-size:var(--t-body)}
+.chatrow{display:flex; gap:var(--g); align-items:center}
+.chatrow input{flex:1 1 auto; min-height:46px; background:var(--card2); border:1px solid var(--line); color:var(--ink);
+  border-radius:12px; padding:0 12px; font-family:inherit; font-size:var(--t-body)}
+
 </style>
 </head>
 <body>
@@ -528,6 +540,7 @@ const MAIN_TABS = [
   {id:'reports',name:'المراجعة'}
 ];
 const MORE = [
+  {id:'chat',   name:'المساعد',   line:'بتتكلم معاه، بيختبرك وبيتختبر، من صفوفك بس'},
   {id:'session',name:'جلسة شغل',  line:'تقول بتعمل إيه، والعداد يمشي، والتطبيق يغذّيك بأسئلة ووقفات'},
   {id:'goals',  name:'الأهداف',   line:'شجرة: سنة ← ربع ← أسبوع ← مهام يومية'},
   {id:'areas',  name:'العادات',   line:'العادات والمحاور السبعة'},
@@ -541,7 +554,7 @@ const MORE = [
 const KEY = 'hayaty.v1';
 
 function blank(){
-  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}]};
+  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}]};
 }
 let S = (function(){
   try { const r = localStorage.getItem(KEY); if(!r) return blank(); return migrate(Object.assign(blank(), JSON.parse(r))); }
@@ -559,6 +572,7 @@ function migrate(d){
   if(!d.range) d.range = 30;
   if(!d.bell) d.bell = {off:{}};
   if(!d.sessions) d.sessions = [];
+  if(!d.chat) d.chat = [];
   if(!d.inbox) d.inbox = [];
   if(!d.space) d.space = {thoughts:[],ideas:[]};
   if(!d.space.thoughts) d.space.thoughts = [];
@@ -1220,6 +1234,71 @@ function sessClock(){
   paint();
   SESS_TICK = setInterval(paint, 1000);
 }
+/* ---------- المساعد ---------- */
+let CHAT_BUSY = false;
+function chatContext(){
+  const t = dayKey();
+  const sc = overallScore();
+  return {
+    today: t,
+    yearPct: sc.pct,
+    done: sc.done, due: sc.due,
+    pace21: Math.round(pacePerDay(21)*10)/10,
+    goals: (S.tree||[]).slice(0,40).map(function(n){ return {level:n.level, text:n.text, done:!!n.done, date:n.date||''}; }),
+    dueToday: (S.habits||[]).filter(function(x){ return dueOn(x,t); }).map(function(x){ return {name:x.name, done:habitDone(x.id,t)}; })
+      .concat((S.tasks||[]).filter(function(x){ return dueOn(x,t); }).map(function(x){ return {name:x.name, done:habitDone(x.id,t)}; })),
+    topics: (S.topics||[]).map(function(x){ return {name:x.name, why:x.why, method:x.method, progress:x.progress}; }),
+    study: (S.study||[]).map(function(x){ return {subject:x.subject, done:x.done, target:x.target, unit:x.unit}; }),
+    sessions: (S.sessions||[]).slice(-5),
+    reviews: (S.reviews||[]).slice(-2).map(function(r){ return {period:r.period, date:r.date, notes:r.notes}; })
+  };
+}
+function viewChat(){
+  const msgs = (S.chat||[]).slice(-40);
+  let h = '<div class="card chatcard">';
+  h += '<p class="slabel">المساعد</p>';
+  h += '<div class="chatlist" id="chatList">';
+  if(!msgs.length) h += '<p class="chatempty">اتكلم معاه بأي حاجة: بيختبرك، ويسمع، ويجاوب من صفوفك.</p>';
+  msgs.forEach(function(m){
+    h += '<div class="msg '+(m.role==='assistant'?'bot':'me')+'"><p>'+esc(m.content)+'</p></div>';
+  });
+  if(CHAT_BUSY) h += '<div class="msg bot"><p>بيفكر...</p></div>';
+  h += '</div>';
+  h += '<div class="chatrow"><input id="chatText" placeholder="اكتب هنا" autocomplete="off"><button class="add" data-act="chat-send">ابعت</button></div>';
+  h += '<p class="sfoot">بيرد من صفوفك اللي في التطبيق. مش بيعمل أي حاجة لوحده، ومش بيبعت رسايل ولا بيشتري.</p>';
+  h += '</div>';
+  return h;
+}
+function chatSend(){
+  if(CHAT_BUSY) return;
+  const inp = document.getElementById('chatText');
+  const text = inp ? (inp.value||'').trim() : '';
+  if(!text) return;
+  S.chat = S.chat || [];
+  S.chat.push({role:'user', content:text, ts:Date.now()});
+  if(S.chat.length > 60) S.chat = S.chat.slice(-60);
+  CHAT_BUSY = true;
+  save(); render();
+  const history = S.chat.slice(-12).map(function(m){ return {role:m.role, content:m.content}; });
+  fetch('/api/chat', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({messages: history, context: chatContext()})
+  }).then(function(r){ return r.json().catch(function(){ return {ok:false, reason:'bad_json'}; }); })
+    .then(function(j){
+      let reply;
+      if(j && j.ok && j.reply) reply = j.reply;
+      else if(j && j.reason === 'not_configured') reply = 'المساعد مش متوصل لسه.';
+      else reply = 'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.';
+      S.chat.push({role:'assistant', content:reply, ts:Date.now()});
+      CHAT_BUSY = false; save(); render();
+    })
+    .catch(function(){
+      S.chat.push({role:'assistant', content:'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.', ts:Date.now()});
+      CHAT_BUSY = false; save(); render();
+    });
+}
+
 function viewSession(){
   let h = '';
   if(!S.sess){
@@ -1263,7 +1342,8 @@ function viewToday(){
   h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p>'+
        '<div class="cdrow"><div class="cd"><span id="cdlbl">فاضل من يومك</span><b id="cd">--:--:--</b></div>'+
        '<div class="miniring">'+svgRing(weekScore(), 'الأسبوع', 58)+'</div></div>'+dayBar()+
-       '<div class="sessrow"><button class="mini" data-act="tab" data-id="session">'+(S.sess?('جلسة شغالة · '+esc(S.sess.topic)):'جلسة شغل')+'</button></div></div>';
+       '<div class="sessrow"><button class="mini" data-act="tab" data-id="session">'+(S.sess?('جلسة شغالة · '+esc(S.sess.topic)):'جلسة شغل')+'</button>'+
+       '<button class="mini" data-act="tab" data-id="chat">المساعد</button></div></div>';
   if(!planned){
     h += '<div class="note">الأسبوع بدأ. أهدافك السبعة الأول قبل ما تخطط. <button class="mini" data-act="tab" data-id="week">خطة الأسبوع</button></div>';
   }
@@ -1860,7 +1940,7 @@ function viewGuide(){
   return h;
 }
 
-const VIEWS = {more:viewMore, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:viewStudy, money:viewMoney, guide:viewGuide};
+const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:viewStudy, money:viewMoney, guide:viewGuide};
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
 function render(){
@@ -1991,6 +2071,7 @@ document.addEventListener('click', function(e){
     PENDING_NODE = null; ADD_UNDER = null; save(); render(); return;
   }
   if(act==='node-review-edit'){ const p = PENDING_NODE; PENDING_NODE = null; ADD_UNDER = p ? p.parent : null; render(); return; }
+  if(act==='chat-send'){ chatSend(); return; }
   if(act==='sess-start'){
     const inp = document.getElementById('sessTopic');
     const t = inp ? (inp.value||'').trim() : '';
@@ -2104,6 +2185,10 @@ document.addEventListener('click', function(e){
     setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
     return;
   }
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.target && e.target.id === 'chatText' && e.key === 'Enter'){ e.preventDefault(); chatSend(); }
 });
 
 document.addEventListener('input', function(e){
