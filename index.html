@@ -1797,6 +1797,7 @@ function viewChat(scope){
   if(!msgs.length) h += '<p class="chatempty">اتكلم معاه بأي حاجة: بيختبرك، ويسمع، ويجاوب من صفوفك.</p>';
   msgs.forEach(function(m){
     h += '<div class="msg '+(m.role==='assistant'?'bot':'me')+'"><p>'+esc(m.content)+'</p></div>';
+    if(m.light) h += '<p class="lightnote">'+esc(m.light)+'</p>';
     if(m.handoff) h += handoffCard(m);
     if(m.action && m.action.kind && m.action.kind!=='none') h += actionCard(m);
   });
@@ -1843,7 +1844,8 @@ function chatSend(scope){
       else reply = 'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.';
       const act = (j && j.action && j.action.kind && j.action.kind!=='none') ? j.action : null;
       const ho = (j && j.handoff) ? String(j.handoff).slice(0,400) : '';
-      S.chat.push({role:'assistant', content:reply, ts:Date.now(), aid:uid(), action:act, handoff:ho});
+      const lightNote = (j && j.light) ? 'بردّ بالموديل الأخف دلوقتي، الأول مش متاح في اللحظة دي.' : '';
+      S.chat.push({role:'assistant', content:reply, ts:Date.now(), aid:uid(), action:act, handoff:ho, light:lightNote});
       CHAT_BUSY = false; save(); render();
     })
     .catch(function(){
