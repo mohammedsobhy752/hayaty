@@ -92,7 +92,12 @@ function cleanAction(a) {
   if (kind === 'goal') {
     const name = clipText(a.name, 120);
     if (!name) return { kind: 'none' };
-    const cadence = ['daily', 'weekly', 'once'].indexOf(a.cadence) > -1 ? a.cadence : 'weekly';
+    let cadence = ['daily', 'weekly', 'once'].indexOf(a.cadence) > -1 ? a.cadence : 'weekly';
+    /* التكرار بنقراه من كلامه هو، مش من تخمين الموديل */
+    const src = clipText(name + ' ' + (a.cadence || ''), 240);
+    if (/كل\s*يوم|يومي|يومياً|يوميا/i.test(src)) cadence = 'daily';
+    else if (/كل\s*أسبوع|كل\s*اسبوع|أسبوعي|اسبوعي/i.test(src)) cadence = 'weekly';
+    else if (/مرة\s*واحدة/i.test(src)) cadence = 'once';
     return { kind: 'goal', name: name, cadence: cadence };
   }
   if (kind === 'task') {
