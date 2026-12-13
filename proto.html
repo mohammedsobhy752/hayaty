@@ -105,6 +105,8 @@ button{font-family:inherit;color:inherit}
 .pick .n{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;width:20px;height:20px;display:grid;place-items:center}
 .pick.on .n{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 /* assistant */
+.asstbg{position:fixed;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .18s;z-index:35}
+.asstbg.on{opacity:1;pointer-events:auto}
 .asst{position:fixed;inset-block:0;inset-inline-end:0;width:390px;max-width:92vw;background:#0e0e12;border-inline-start:1px solid var(--line);transform:translateX(-102%);transition:transform .18s ease;z-index:40;display:flex;flex-direction:column}
 .asst.open{transform:none}
 .asst .ah{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -170,6 +172,7 @@ button{font-family:inherit;color:inherit}
 </div>
 <div class="mbar" id="mbar"></div>
 
+<div class="asstbg" id="asstbg" onclick="toggleAsst(false)"></div>
 <div class="asst" id="asst">
   <div class="ah"><b>المساعد</b><span class="badge">من صفوفك بس</span><button class="tbtn" style="margin-inline-start:auto" onclick="toggleAsst()">×</button></div>
   <div class="msgs" id="msgs"></div>
@@ -344,7 +347,9 @@ function viewGoals(){
   h+='</div>';
   const s=ST.tree.find(n=>n.id===ST.sel)||nodes[0];
   if(s){
-    const ch=ST.tree.filter(n=>n.parent===s.id), ts=ST.tasks.filter(x=>x.parent===s.id);
+    const ch=ST.tree.filter(n=>n.parent===s.id);
+    const desc=[]; (function walk(id){ ST.tree.filter(n=>n.parent===id).forEach(n=>{ desc.push(n); walk(n.id); }); })(s.id);
+    const ts=ST.tasks.filter(x=>desc.some(d=>d.id===x.parent));
     h+='<div class="panel"><h2>'+s.text+'</h2><p class="pm">'+(s.lvl===1?'سنوي':s.lvl===2?'ربع سنوي':'أسبوعي')+' · '+areaOf(s.area).name+'</p>'+
        '<div class="kv"><span>التقدم</span><span>'+s.pct+'%</span></div>'+
        '<div class="kv"><span>تحته مباشرة</span><span>'+ch.length+'</span></div>'+
@@ -446,6 +451,7 @@ function quickCapture(){
 function toggleAsst(force){
   ST.asstOpen = force===true? true : !ST.asstOpen;
   el('asst').classList.toggle('open',ST.asstOpen);
+  el('asstbg').classList.toggle('on',ST.asstOpen);
   if(ST.asstOpen) setTimeout(()=>el('asstIn').focus(),120);
 }
 function asstAnswer(q){
