@@ -530,23 +530,88 @@ body.gated .authcard{width:100%}
   main p, main li, main .authnote{max-width:74ch}
   .rows{max-width:74ch}
 }
+
+/* ===== الشكل الجديد: شريط جانبي + شريط علوي + لوحة المساعد ===== */
+.shell{display:grid; grid-template-columns:250px minmax(0,1fr); min-height:100vh}
+#rail{background:#0e0e12; border-left:1px solid var(--line); padding:14px 10px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:2px; overflow-y:auto}
+#rail .brand{display:flex; align-items:center; gap:9px; padding:4px 10px 12px; font-weight:700; font-size:16px}
+#rail .dot{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.ritem{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:9px; color:#cfcac2; font-size:14.5px; cursor:pointer; border:0; background:none; width:100%; text-align:start; font-family:inherit}
+.ritem:hover{background:var(--card)}
+.ritem.on{background:var(--accent-soft); color:var(--ink); box-shadow:inset -2px 0 0 var(--accent)}
+.ritem .ric{width:15px;height:15px;border-radius:5px;border:1.5px solid #5c574f;flex:0 0 auto}
+.ritem.on .ric{border-color:var(--accent); background:rgba(224,160,42,.25)}
+.rlbl{font-size:11px;color:var(--muted);padding:14px 10px 6px;letter-spacing:.4px}
+.col{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:11px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;background:rgba(11,11,14,.94);backdrop-filter:blur(8px)}
+.topbar .search{flex:1;max-width:520px;display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 12px;color:var(--muted);font-size:13.5px;cursor:text;white-space:nowrap;overflow:hidden}
+.topbar .search kbd{margin-inline-start:auto;font-family:inherit;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--muted)}
+.topbar .tbtn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+main#view{padding:22px 24px 40px;max-width:1120px;width:100%;margin:0 auto}
+body.gated .shell{grid-template-columns:minmax(0,1fr)}
+body.gated #rail,body.gated .topbar{display:none}
+.mbar{display:none}
+.asstbg{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .18s;z-index:35}
+.asstbg.on{opacity:1;pointer-events:auto}
+.asst{position:fixed;inset-block:0;inset-inline-end:0;width:400px;max-width:94vw;background:#0e0e12;border-inline-start:1px solid var(--line);transform:translateX(-102%);transition:transform .18s ease;z-index:40;display:flex;flex-direction:column}
+.asst.open{transform:none}
+.asst .ah{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.asst .abadge{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.asst .ah .tbtn{margin-inline-start:auto}
+.abody{flex:1;overflow-y:auto;padding:12px 14px}
+.abody .chatcard{background:none;border:0;padding:0;margin:0}
+.abody .slabel{display:none}
+.abody .chatlist{display:flex;flex-direction:column;gap:9px}
+.abody .msg{max-width:92%;padding:9px 11px;border-radius:11px;font-size:13.5px}
+.abody .msg.me{background:var(--card2);align-self:flex-start}
+.abody .msg.bot{background:var(--accent-soft);border:1px solid #3a2d12;align-self:flex-end}
+.abody .chatrow{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;background:#0e0e12;padding-top:8px}
+.abody .chatrow input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink);font-family:inherit;font-size:13.5px}
+.abody .sfoot{font-size:11.5px;color:var(--muted);margin-top:10px}
+.pal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:50;padding-top:11vh;justify-content:center}
+.pal.open{display:flex}
+.palbox{width:560px;max-width:92vw;background:#14141a;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5);height:fit-content}
+.palbox input{width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 16px;color:var(--ink);font-family:inherit;font-size:15px;outline:none}
+.palist{max-height:46vh;overflow-y:auto;padding:6px}
+.pitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:14px;cursor:pointer}
+.pitem.on,.pitem:hover{background:var(--accent-soft)}
+.pitem .k{margin-inline-start:auto;font-size:11px;color:var(--muted)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:45;align-items:flex-end}
+.sheet.open{display:flex}
+.sheetbox{width:100%;background:#111116;border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:10px 12px 18px;max-height:70vh;overflow-y:auto}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #rail{display:none}
+  .topbar{padding:10px 12px;gap:8px}
+  .topbar .search kbd{display:none}
+  main#view{padding:14px 12px 84px}
+  .mbar{display:flex;position:fixed;inset-inline:0;bottom:0;background:#0e0e12;border-top:1px solid var(--line);padding:6px 8px;gap:4px;z-index:30}
+  .mbar .mb{flex:1;text-align:center;font-size:11px;color:var(--muted);padding:6px 0;border-radius:9px;background:none;border:0;font-family:inherit}
+  .mbar .mb.on{color:var(--accent);background:var(--accent-soft)}
+  .asst{width:100%;max-width:100%}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="hrow2">
-    <div class="htext">
-      <h1>نظام حياتي</h1>
-    </div>
-    <div class="hbtns">
+<div class="shell">
+  <aside id="rail"></aside>
+  <div class="col">
+    <div class="topbar">
+      <div class="search" data-act="palette">⌕ دوّر على حاجة…<kbd>⌘K</kbd></div>
       <button class="bellbtn" data-act="bell" aria-label="التنبيهات"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15v-4a6 6 0 1 0-12 0v4l-1.6 2.5h15.2L18 15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bdot" id="bellDot" hidden></span></button>
-      <button class="ghostbtn" data-act="tab" data-id="guide">الدليل</button>
-      <button class="iconbtn" id="moreBtn" data-act="tab" data-id="more" aria-label="المزيد">⋯</button>
+      <button class="tbtn" data-act="asst">المساعد</button>
     </div>
+    <main id="view"></main>
   </div>
-</header>
-<nav id="tabs"></nav>
-<main id="view"></main>
+</div>
+<div class="mbar" id="mbar"></div>
+<div class="asstbg" id="asstbg" data-act="asst-close"></div>
+<div class="asst" id="asst">
+  <div class="ah"><b>المساعد</b><span class="abadge">من صفوفك بس</span><button class="tbtn" data-act="asst-close" aria-label="اقفل">×</button></div>
+  <div class="abody" id="asstBody"></div>
+</div>
+<div class="pal" id="pal"><div class="palbox"><input id="palIn" placeholder="اكتب اسم صفحة، أو أمر…" autocomplete="off"><div class="palist" id="palList"></div></div></div>
+<div class="sheet" id="sheet"><div class="sheetbox" id="sheetBox"></div></div>
 <script>window.AUTH_GATE = "pending";</script>
 <script>
 /* نظام حياتي — تطبيق ويب شخصي، بيانات محلية على الجهاز */
@@ -1984,9 +2049,95 @@ function viewGuide(){
 const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:viewStudy, money:viewMoney, guide:viewGuide};
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
+/* ===== الشكل الجديد: الشريط الجانبي، لوحة الأوامر، لوحة المساعد ===== */
+const RAIL=[{id:'today',name:'الرئيسية'},{id:'goals',name:'الأهداف'},{id:'areas',name:'العادات'},{id:'study',name:'المذاكرة'},{id:'money',name:'الفلوس'},{id:'topics',name:'المواضيع'},{id:'self',name:'شخصيتي'},{id:'space',name:'المساحة الحرة'},{id:'reports',name:'المراجعة'}];
+const RAILTOOLS=[{id:'session',name:'جلسة شغل'},{id:'guide',name:'الدليل'},{id:'more',name:'كل الأدوات'}];
+let ASST_OPEN=false, PAL_OPEN=false, PAL_ITEMS=[], PAL_IDX=0, SHEET_OPEN=false;
+function renderRail(active){
+  const rl=document.getElementById('rail'); if(!rl) return;
+  let h='<div class="brand"><span class="dot"></span>نظام حياتي</div>';
+  RAIL.forEach(function(x){ h+='<button class="ritem'+(active===x.id?' on':'')+'" data-act="go" data-id="'+x.id+'"><span class="ric"></span>'+x.name+'</button>'; });
+  h+='<div class="rlbl">أدوات</div>';
+  RAILTOOLS.forEach(function(x){ h+='<button class="ritem'+(active===x.id?' on':'')+'" data-act="go" data-id="'+x.id+'"><span class="ric"></span>'+x.name+'</button>'; });
+  rl.innerHTML=h;
+}
+function renderMbar(active){
+  const mb=document.getElementById('mbar'); if(!mb) return;
+  const items=[{id:'today',n:'الرئيسية'},{id:'goals',n:'الأهداف'},{id:'areas',n:'العادات'},{id:'reports',n:'المراجعة'}];
+  let h=items.map(function(x){ return '<button class="mb'+(active===x.id?' on':'')+'" data-act="go" data-id="'+x.id+'">'+x.n+'</button>'; }).join('');
+  h+='<button class="mb" data-act="sheet">⋯</button>';
+  mb.innerHTML=h;
+}
+function goTab(id){
+  TAB=id; PAGE=null;
+  try{ history.replaceState(null,'','#'+id); }catch(e){}
+  closePal(); closeSheet(); closeAsst();
+  render(); window.scrollTo(0,0);
+}
+function openAsst(){
+  ASST_OPEN=true;
+  document.getElementById('asst').classList.add('open');
+  document.getElementById('asstbg').classList.add('on');
+  document.getElementById('asstBody').innerHTML=viewChat();
+  const l=document.getElementById('chatList'); if(l) l.scrollTop=l.scrollHeight;
+}
+function closeAsst(){
+  ASST_OPEN=false;
+  const a=document.getElementById('asst'); if(a) a.classList.remove('open');
+  const g=document.getElementById('asstbg'); if(g) g.classList.remove('on');
+}
+function openPal(){
+  PAL_OPEN=true; PAL_IDX=0;
+  document.getElementById('pal').classList.add('open');
+  const i=document.getElementById('palIn'); if(i){ i.value=''; i.focus(); }
+  palRender();
+}
+function closePal(){ PAL_OPEN=false; const p=document.getElementById('pal'); if(p) p.classList.remove('open'); }
+function palItems(){
+  const out=[];
+  RAIL.concat(RAILTOOLS).forEach(function(x){ out.push({k:'صفحة', t:x.name, run:function(){ goTab(x.id); }}); });
+  out.push({k:'أمر', t:'افتح المساعد', run:openAsst});
+  out.push({k:'أمر', t:'خطة الأسبوع', run:function(){ goTab('week'); }});
+  (S.tree||[]).filter(function(n){return n.level==='year';}).forEach(function(n){ out.push({k:'هدف', t:n.text, run:function(){ goTab('goals'); }}); });
+  (S.habits||[]).forEach(function(h){ out.push({k:'عادة', t:h.name, run:function(){ goTab('areas'); }}); });
+  (S.topics||[]).forEach(function(t){ out.push({k:'موضوع', t:t.name, run:function(){ goTab('topics'); }}); });
+  return out;
+}
+function palRender(){
+  const q=((document.getElementById('palIn')||{}).value||'').trim();
+  PAL_ITEMS=palItems().filter(function(x){ return !q || x.t.indexOf(q)>-1 || x.k.indexOf(q)>-1; }).slice(0,9);
+  const l=document.getElementById('palList'); if(!l) return;
+  l.innerHTML=PAL_ITEMS.length
+    ? PAL_ITEMS.map(function(x,i){ return '<div class="pitem'+(i===PAL_IDX?' on':'')+'" data-act="pal-run" data-id="'+i+'"><span>'+esc(x.t)+'</span><span class="k">'+x.k+'</span></div>'; }).join('')
+    : '<div class="pitem" style="color:var(--muted)">مفيش نتايج</div>';
+}
+function palRun(i){ const it=PAL_ITEMS[i]; if(!it) return; closePal(); it.run(); }
+function openSheet(){
+  SHEET_OPEN=true; document.getElementById('sheet').classList.add('open');
+  document.getElementById('sheetBox').innerHTML='<div class="rlbl" style="padding:4px 6px 8px">كل الأقسام</div>'+
+    RAIL.concat(RAILTOOLS).map(function(x){ return '<button class="ritem" data-act="go" data-id="'+x.id+'">'+x.name+'</button>'; }).join('')+
+    '<button class="ritem" data-act="asst">المساعد</button>';
+}
+function closeSheet(){ SHEET_OPEN=false; const s=document.getElementById('sheet'); if(s) s.classList.remove('open'); }
+document.addEventListener('keydown', function(e){
+  if((e.metaKey||e.ctrlKey) && (e.key==='k'||e.key==='K')){ e.preventDefault(); openPal(); return; }
+  if(e.key==='Escape'){ closePal(); closeSheet(); closeAsst(); return; }
+  if(PAL_OPEN){
+    if(e.key==='ArrowDown'){ PAL_IDX=Math.min(PAL_IDX+1,PAL_ITEMS.length-1); palRender(); e.preventDefault(); }
+    if(e.key==='ArrowUp'){ PAL_IDX=Math.max(PAL_IDX-1,0); palRender(); e.preventDefault(); }
+    if(e.key==='Enter'){ palRun(PAL_IDX); e.preventDefault(); }
+  }
+});
+document.addEventListener('input', function(e){
+  if(e.target && e.target.id==='palIn'){ PAL_IDX=0; palRender(); }
+});
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id==='pal'){ closePal(); }
+});
+
 function render(){
   if(window.AUTH_GATE && window.AUTH_GATE !== 'ready'){
-    document.getElementById('tabs').innerHTML = '';
+    const rl=document.getElementById('rail'); if(rl) rl.innerHTML='';
     document.getElementById('view').innerHTML = (window.authScreenHtml ? window.authScreenHtml() : '');
     document.body.classList.add('gated');
     return;
@@ -1995,8 +2146,7 @@ function render(){
   document.body.setAttribute('data-screen', (typeof TAB==='string'? TAB : 'today'));
   const inMore = MORE.some(m=>m.id===TAB);
   const active = inMore ? 'more' : TAB;
-  const mb = document.getElementById('moreBtn'); if(mb){ if(active==='more') mb.classList.add('on'); else mb.classList.remove('on'); }
-  document.getElementById('tabs').innerHTML = MAIN_TABS.map(t=>'<button class="tab'+(t.id===active?' active':'')+'" data-act="tab" data-id="'+t.id+'">'+t.name+'</button>').join('');
+  renderRail(active); renderMbar(active);
   let body = PAGE ? viewPage() : VIEWS[TAB]();
   if(inMore && !PAGE) body = '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + body;
   let pre = '';
@@ -2025,7 +2175,13 @@ document.addEventListener('click', function(e){
   if(!el) return;
   const act = el.dataset.act;
   const id = el.dataset.id;
-  if(act==='tab'){ TAB = id; ADD_UNDER = null; render(); return; }
+  if(act==='go'){ e.preventDefault(); goTab(id); return; }
+  if(act==='palette'){ e.preventDefault(); openPal(); return; }
+  if(act==='asst'){ e.preventDefault(); openAsst(); return; }
+  if(act==='asst-close'){ e.preventDefault(); closeAsst(); return; }
+  if(act==='sheet'){ e.preventDefault(); openSheet(); return; }
+  if(act==='pal-run'){ e.preventDefault(); palRun(parseInt(id,10)); return; }
+  if(act==='tab'){ TAB = id; ADD_UNDER = null; closePal(); closeSheet(); render(); return; }
   if(act==='capture'){
     const v = (document.getElementById('capText').value||'').trim();
     if(!v) return;
