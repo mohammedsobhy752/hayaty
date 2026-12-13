@@ -52,7 +52,7 @@ module.exports = async function handler(req, res) {
     '\n\n---\n## صفوفه دلوقتي (JSON)\n' + rows +
     '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.';
 
-  let upstream = null, data = null, lastStatus = 0;
+  let upstream = null, data = null, lastStatus = 0, usedModel = '';
   for (let i = 0; i < CANDIDATES.length; i++) {
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + CANDIDATES[i] + ':generateContent';
     try {
@@ -71,7 +71,7 @@ module.exports = async function handler(req, res) {
     lastStatus = upstream.status;
     if (upstream.ok) {
       try { data = await upstream.json(); } catch (e) { data = null; }
-      if (data) break;
+      if (data) { usedModel = CANDIDATES[i]; break; }
     }
   }
   if (!data) return json(res, 502, { ok: false, reason: 'upstream_error', status: lastStatus });
@@ -81,5 +81,5 @@ module.exports = async function handler(req, res) {
   const reply = parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
   if (!reply) return json(res, 502, { ok: false, reason: 'empty_reply' });
 
-  return json(res, 200, { ok: true, reply: reply });
+  return json(res, 200, { ok: true, reply: reply, model: usedModel });
 };
