@@ -497,6 +497,8 @@ body.gated .authcard{width:100%}
 .chatrow{display:flex; gap:var(--g); align-items:center}
 .chatrow input{flex:1 1 auto; min-height:46px; background:var(--card2); border:1px solid var(--line); color:var(--ink);
   border-radius:12px; padding:0 12px; font-family:inherit; font-size:var(--t-body)}
+.authnote{margin:0 0 4px; font-size:var(--t-body); color:var(--muted); line-height:1.55; text-align:start}
+.authnote b{color:var(--ink); font-weight:600; word-break:break-all}
 
 </style>
 </head>
@@ -2304,14 +2306,38 @@ function fbReady(){
 }
 
 function authScreenHtml(){
+  const mode = window.AUTH_MODE || 'signin';
+  if(mode === 'signup'){
+    return '<div class="card authcard" dir="ltr">'+
+      '<input id="authName" class="authfield" type="text" dir="ltr" autocomplete="name" placeholder="Full name" aria-label="Full name">'+
+      '<input id="authPhone" class="authfield" type="tel" dir="ltr" autocomplete="tel" placeholder="Phone number" aria-label="Phone number">'+
+      '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
+      '<input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="new-password" placeholder="Password" aria-label="Password">'+
+      '<button class="add authbtn" id="authUpGo" data-act="auth-up">Create account</button>'+
+      '<p class="autherr" id="authErr"></p>'+
+      '<button class="linkbtn" data-act="auth-mode-in">I already have an account</button>'+
+      '</div>';
+  }
+  if(mode === 'verify'){
+    const em = String(window.AUTH_EMAIL || '').replace(/[<>&]/g,'');
+    return '<div class="card authcard" dir="ltr">'+
+      '<p class="authnote">We sent a verification link to <b dir="ltr">'+em+'</b>. Open it, then tap the button below.</p>'+
+      '<button class="add authbtn" data-act="auth-check">I have verified</button>'+
+      '<p class="autherr" id="authErr"></p>'+
+      '<button class="linkbtn" data-act="auth-resend">Resend the email</button>'+
+      '<button class="linkbtn" data-act="auth-skip">Continue for now</button>'+
+      '<button class="linkbtn" data-act="sign-out">Sign out</button>'+
+      '</div>';
+  }
   return '<div class="card authcard" dir="ltr">'+
     '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
     '<input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="current-password" placeholder="Password" aria-label="Password">'+
     '<button class="add authbtn" id="authIn" data-act="auth-in">Sign in</button>'+
     '<p class="autherr" id="authErr"></p>'+
-    '<button class="linkbtn" id="authUp" data-act="auth-up">First time? Create an account</button>'+
+    '<button class="linkbtn" data-act="auth-mode-up">First time? Create an account</button>'+
     '</div>';
 }
+
 function authErr(msg){
   const e = document.getElementById('authErr');
   if(e) e.textContent = msg || '';
@@ -2329,12 +2355,42 @@ function fbSignIn(){
   });
 }
 function fbSignUp(){
-  const em = (document.getElementById('authEmail')||{}).value || '';
-  const pw = (document.getElementById('authPass')||{}).value || '';
-  if(!em || !pw){ authErr('Enter your email and password.'); return; }
+  const g = function(id){ const el = document.getElementById(id); return el ? (el.value||'').trim() : ''; };
+  const pwEl = document.getElementById('authPass');
+  const name = g('authName'), phone = g('authPhone'), em = g('authEmail'), pw = pwEl ? (pwEl.value||'') : '';
+  if(name.length < 2){ authErr('Write your full name.'); return; }
+  if(phone.replace(/[^0-9]/g,'').length < 8){ authErr('Write a phone number with country code.'); return; }
+  if(!em){ authErr('Write your email.'); return; }
   if(pw.length < 6){ authErr('Password needs at least 6 characters.'); return; }
   authErr('Creating your account...');
-  FBA.auth().createUserWithEmailAndPassword(em.trim(), pw).catch(function(err){ authErr(authMsg(err)); });
+  FBA.auth().createUserWithEmailAndPassword(em, pw).then(function(cred){
+    const u = cred.user;
+    window.AUTH_EMAIL = u.email || em;
+    return docRef(u.uid).set({name:name, phone:phone, email:u.email||em, updatedAt:Date.now()}, {merge:true}).then(function(){
+      return u.sendEmailVerification().catch(function(){});
+    }).then(function(){
+      window.AUTH_GATE = 'verify'; window.AUTH_MODE = 'verify'; render();
+    });
+  }).catch(function(err){ authErr(authMsg(err)); });
+}
+function fbResendVerify(){
+  const u = FBA.auth().currentUser;
+  if(!u){ authErr('Sign in first.'); return; }
+  u.sendEmailVerification().then(function(){ authErr('Sent again. Check your inbox and spam.'); })
+    .catch(function(e){ authErr(authMsg(e)); });
+}
+function fbCheckVerified(){
+  const u = FBA.auth().currentUser;
+  if(!u){ authErr('Sign in first.'); return; }
+  authErr('Checking...');
+  u.reload().then(function(){
+    if(FBA.auth().currentUser.emailVerified){
+      window.AUTH_MODE = 'signin'; window.AUTH_GATE = 'pending'; render();
+      fbLoad().then(function(){ window.AUTH_GATE = 'ready'; render(); });
+    } else {
+      authErr('Still not verified. Open the link in the email first.');
+    }
+  }).catch(function(e){ authErr(authMsg(e)); });
 }
 function authMsg(err){
   const c = (err && err.code) || '';
@@ -2408,7 +2464,11 @@ function fbBoot(){
   FBA.auth().onAuthStateChanged(function(u){
     settled = true;
     FBUSER = u || null;
-    if(!u){ window.AUTH_GATE = 'signin'; render(); return; }
+    if(!u){ window.AUTH_GATE = 'signin'; window.AUTH_MODE = 'signin'; render(); return; }
+    if(!u.emailVerified && !window.AUTH_SKIP_VERIFY){
+      window.AUTH_EMAIL = u.email || '';
+      window.AUTH_GATE = 'verify'; window.AUTH_MODE = 'verify'; render(); return;
+    }
     window.AUTH_GATE = 'pending'; render();
     fbLoad().then(function(){
       window.AUTH_GATE = 'ready';
@@ -2424,6 +2484,11 @@ document.addEventListener('click', function(e){
   const act = el.dataset.act;
   if(act === 'auth-in'){ e.preventDefault(); fbSignIn(); return; }
   if(act === 'auth-up'){ e.preventDefault(); fbSignUp(); return; }
+  if(act === 'auth-mode-up'){ e.preventDefault(); window.AUTH_MODE = 'signup'; render(); return; }
+  if(act === 'auth-mode-in'){ e.preventDefault(); window.AUTH_MODE = 'signin'; render(); return; }
+  if(act === 'auth-resend'){ e.preventDefault(); fbResendVerify(); return; }
+  if(act === 'auth-check'){ e.preventDefault(); fbCheckVerified(); return; }
+  if(act === 'auth-skip'){ e.preventDefault(); window.AUTH_SKIP_VERIFY = true; window.AUTH_GATE = 'pending'; render(); fbLoad().then(function(){ window.AUTH_GATE='ready'; render(); }); return; }
   if(act === 'sign-out'){ fbSignOut(); return; }
 });
 
