@@ -53,23 +53,25 @@ module.exports = async function handler(req, res) {
     '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.';
 
   let upstream = null, data = null, lastStatus = 0, usedModel = '';
-  for (let i = 0; i < CANDIDATES.length; i++) {
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + CANDIDATES[i] + ':generateContent';
-    try {
-      upstream = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: instruction }] },
-          contents: contents,
-          generationConfig: { temperature: 0.4, maxOutputTokens: 700 }
-        })
-      });
-    } catch (e) {
-      return json(res, 502, { ok: false, reason: 'upstream_unreachable' });
-    }
-    lastStatus = upstream.status;
-    if (upstream.ok) {
+  const call = async function (model, budget) {
+    const gen = { temperature: 0.4, maxOutputTokens: 700 };
+    if (budget !== null) gen.thinkingConfig = { thinkingBudget: budget };
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: instruction }] },
+        contents: contents,
+        generationConfig: gen
+      })
+    });
+  };
+  for (let i = 0; i < CANDIDATES.length && !data; i++) {
+    for (const budget of [0, null]) {
+      try { upstream = await call(CANDIDATES[i], budget); }
+      catch (e) { return json(res, 502, { ok: false, reason: 'upstream_unreachable' }); }
+      lastStatus = upstream.status;
+      if (!upstream.ok) continue;
       try { data = await upstream.json(); } catch (e) { data = null; }
       if (data) { usedModel = CANDIDATES[i]; break; }
     }
