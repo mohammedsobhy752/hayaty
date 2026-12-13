@@ -2407,19 +2407,26 @@ function pageItem(){
   if(PAGE.kind === 'task') return S.tasks.find(t=>t.id===PAGE.id) || null;
   if(PAGE.kind === 'study') return (S.study||[]).find(x=>x.id===PAGE.id) || null;
   if(PAGE.kind === 'topic') return (S.topics||[]).find(x=>x.id===PAGE.id) || null;
+  if(PAGE.kind === 'day') return WDAYS.filter(x=>x.k===PAGE.id)[0] || null;
+  if(PAGE.kind === 'shop') return {id:'shop'};
   return null;
 }
 function pageName(kind){
-  return {study:'المذاكرة', topic:'المواضيع'}[kind] || 'رجوع';
+  const hit = RAIL.concat(RAILTOOLS).filter(function(x){ return x.id===TAB; })[0];
+  return hit ? hit.name : 'رجوع';
 }
 function pageTitle(kind, it){
   if(kind==='study') return it.subject || 'مادة';
   if(kind==='topic') return it.name || 'موضوع';
+  if(kind==='day') return it.n || 'يوم';
+  if(kind==='shop') return 'قائمة المشتريات';
   return 'تفاصيل';
 }
 function pageSub(kind, it){
   if(kind==='study') return 'المستهدف والمنجز، ومن هنا تعدّلهم.';
   if(kind==='topic') return 'ليه مهم، وطريقتك الثابتة، والتقدم.';
+  if(kind==='day') return 'وجبات اليوم ده. اكتبها مرة واحدة وارجع لها.';
+  if(kind==='shop') return 'اللي خلص بيتشطب، والعداد بيقل لوحده.';
   return '';
 }
 function pageBody(kind, it){
@@ -2432,6 +2439,24 @@ function pageBody(kind, it){
     h += '<div class="sitem"><div class="shead"><b>المنجز</b><span>'+ard(num(it.done))+' من '+ard(num(it.target))+' '+esc(it.unit)+'</span></div>'+bar(pct,'#7c3aed')+
       '<div class="srow"><button class="mini" data-act="study-plus" data-id="'+it.id+'">+1</button><button class="mini" data-act="study-minus" data-id="'+it.id+'">−1</button><span class="pct">'+ard(pct)+'%</span></div></div>';
     h += '<div class="ractions"><button class="del" data-act="del-study" data-id="'+it.id+'">حذف المادة</button></div>';
+    return h;
+  }
+  if(kind==='day'){
+    const p = ((S.meals&&S.meals.plan)||{})[it.k] || {};
+    return '<div class="fld"><label>فطار</label><input id="fm-'+it.k+'-b" value="'+esc(p.b||'')+'"></div>'+
+      '<div class="fld"><label>غدا</label><input id="fm-'+it.k+'-l" value="'+esc(p.l||'')+'"></div>'+
+      '<div class="fld"><label>عشا</label><input id="fm-'+it.k+'-d" value="'+esc(p.d||'')+'"></div>'+
+      '<div class="frow"><button class="add fbtn" data-act="food-meal" data-id="'+it.k+'">احفظ</button></div>';
+  }
+  if(kind==='shop'){
+    const shop = S.shop||[];
+    let h = '<div class="row"><input id="shopName" placeholder="حاجة تشتريها" autocomplete="off"><button class="add" data-act="shop-add">ضيف</button></div><div class="list">';
+    if(!shop.length) h += '<p class="empty">مفيش حاجات في القايمة.</p>';
+    shop.forEach(function(x){
+      h += '<div class="crow"><button class="chk2'+(x.done?' on':'')+'" data-act="shop-toggle" data-id="'+x.id+'">'+(x.done?'✓':'')+'</button><span class="tname">'+esc(x.name)+'</span><button class="del" data-act="shop-del" data-id="'+x.id+'">حذف</button></div>';
+    });
+    h += '</div>';
+    if(shop.filter(function(x){ return x.done; }).length) h += '<button class="mini" data-act="shop-clear">امسح اللي خلص</button>';
     return h;
   }
   return '<p class="empty">مفيش تفاصيل لسه.</p>';
@@ -2726,29 +2751,18 @@ function viewFood(){
   const plan = (S.meals && S.meals.plan) || {};
   const shop = S.shop || [];
   let h = '<h1 class="h1">الأكل</h1><p class="sub">أكل الأسبوع مرة واحدة، وقائمة مشتريات واحدة.</p>';
-  h += '<div class="card">'+section('أكل الأسبوع','اكتب الوجبة مرة واحدة، وارجع لها طول الأسبوع.')+'<div class="mealw">';
+  h += '<div class="card">'+section('أكل الأسبوع','اختار اليوم واكتب وجباته.')+'<div class="list">';
   WDAYS.forEach(function(d){
     const p = plan[d.k] || {};
-    h += '<div class="mealday'+(d.k===todayWD()?' on':'')+'"><div class="mday">'+d.n+'</div>'+
-      '<div class="fld"><label>فطار</label><input id="fm-'+d.k+'-b" value="'+esc(p.b||'')+'"></div>'+
-      '<div class="fld"><label>غدا</label><input id="fm-'+d.k+'-l" value="'+esc(p.l||'')+'"></div>'+
-      '<div class="fld"><label>عشا</label><input id="fm-'+d.k+'-d" value="'+esc(p.d||'')+'"></div>'+
-      '<button class="mini" data-act="food-meal" data-id="'+d.k+'">احفظ</button></div>';
+    const parts = [p.b, p.l, p.d].filter(Boolean).join(' · ');
+    h += '<div class="lcard"><button class="lopen" data-act="open-day" data-id="'+d.k+'"><b>'+d.n+(d.k===todayWD()?' · النهارده':'')+'</b>'+
+      '<span class="ltag">'+(parts ? esc(parts.slice(0,42)) : 'مفيش وجبات')+'</span></button></div>';
   });
   h += '</div></div>';
   const left = shop.filter(function(x){ return !x.done; }).length;
   h += '<div class="card">'+section('قائمة المشتريات','اللي خلص بيتشطب، والعداد بيقل لوحده.')+
-    '<div class="row"><input id="shopName" placeholder="حاجة تشتريها" autocomplete="off"><button class="add" data-act="shop-add">ضيف</button></div>'+
-    '<p class="sline">'+(shop.length ? ('فاضل '+ard(left)+' من '+ard(shop.length)+'.') : 'القايمة فاضية.')+'</p>'+
-    '<div class="list">';
-  if(!shop.length) h += '<p class="empty">مفيش حاجات في القايمة.</p>';
-  shop.forEach(function(it){
-    h += '<div class="crow"><button class="chk2'+(it.done?' on':'')+'" data-act="shop-toggle" data-id="'+it.id+'">'+(it.done?'✓':'')+'</button>'+
-      '<span class="tname">'+esc(it.name)+'</span><button class="del" data-act="shop-del" data-id="'+it.id+'">حذف</button></div>';
-  });
-  h += '</div>';
-  if(shop.filter(function(x){ return x.done; }).length) h += '<button class="mini" data-act="shop-clear">امسح اللي خلص</button>';
-  h += '</div>';
+    '<div class="lcard"><button class="lopen" data-act="open-shop"><b>القايمة</b><span class="ltag">'+
+    (shop.length ? ('فاضل '+ard(left)+' من '+ard(shop.length)) : 'فاضية')+'</span></button></div></div>';
   return h;
 }
 
@@ -3422,6 +3436,8 @@ document.addEventListener('click', function(e){
     S.study.push({id:uid(), subject:s, unit:document.getElementById('stUnit').value, target:tg, done:0}); save(); render(); return;
   }
   if(act==='open-study'){ PAGE={kind:'study', id:id}; render(); return; }
+  if(act==='open-day'){ PAGE={kind:'day', id:id}; render(); return; }
+  if(act==='open-shop'){ PAGE={kind:'shop', id:'shop'}; render(); return; }
   if(act==='study-save'){
     const s2 = S.study.find(x=>x.id===id);
     if(s2){
