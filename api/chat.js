@@ -63,23 +63,37 @@ module.exports = async function handler(req, res) {
     '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.';
 
   let upstream = null, data = null, lastStatus = 0, usedModel = '';
+  /* مفيش استنزاف: كل نداء ليه سقف وقت، والمجموع كله ليه سقف كمان،
+     عشان لو موديل علّق المستخدم ميقعدش مستني دقيقة ونص على شاشة فاضية. */
+  const DEADLINE = Date.now() + 20000;
+  const CALL_MS = 9000;
   const call = async function (model, budget) {
+    const left = DEADLINE - Date.now();
+    if (left < 1500) throw new Error('deadline');
     const gen = { temperature: 0.4, maxOutputTokens: 700 };
     if (budget !== null) gen.thinkingConfig = { thinkingBudget: budget };
-    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction }] },
-        contents: contents,
-        generationConfig: gen
-      })
-    });
+    const ac = new AbortController();
+    const timer = setTimeout(function () { ac.abort(); }, Math.min(CALL_MS, left));
+    try {
+      return await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instruction }] },
+          contents: contents,
+          generationConfig: gen
+        }),
+        signal: ac.signal
+      });
+    } finally {
+      clearTimeout(timer);
+    }
   };
   for (let i = 0; i < CANDIDATES.length && !data; i++) {
     for (const budget of [0, null]) {
+      if (Date.now() > DEADLINE - 1500) break;
       try { upstream = await call(CANDIDATES[i], budget); }
-      catch (e) { return json(res, 502, { ok: false, reason: 'upstream_unreachable' }); }
+      catch (e) { continue; }
       lastStatus = upstream.status;
       if (!upstream.ok) continue;
       try { data = await upstream.json(); } catch (e) { data = null; }
