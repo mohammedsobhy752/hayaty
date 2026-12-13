@@ -46,6 +46,13 @@ const ACTION_RULES = [
 ].join('\n');
 
 const KINDS = ['none', 'appt', 'goal', 'task', 'habit'];
+const WEEKDAYS_AR = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+function weekdayAr(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
+  if (!m) return '';
+  const dt = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00');
+  return isNaN(dt.getTime()) ? '' : WEEKDAYS_AR[dt.getDay()];
+}
 function clipText(v, n) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 120); }
 function isoDate(v) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim());
@@ -150,7 +157,9 @@ module.exports = async function handler(req, res) {
   const rows = JSON.stringify(context);
   const instruction = systemInstruction() +
     '\n\n---\n## صفوفه دلوقتي (JSON)\n' + rows +
-    '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.' + ACTION_RULES;
+    '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.' + ACTION_RULES +
+    '\n- النهارده ' + (weekdayAr(raw.today) || '') + ' ' + clip(raw.today) +
+    '. أي يوم أسبوع يقوله احسبه من التاريخ ده: «الخميس» = أول خميس جاي، و«بكرة» = اليوم اللي بعده.';
 
   let upstream = null, data = null, lastStatus = 0, usedModel = '', upstreamDetail = '';
   /* مفيش استنزاف: كل نداء ليه سقف وقت، والمجموع كله ليه سقف كمان،
