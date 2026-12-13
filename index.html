@@ -2445,7 +2445,7 @@ function fbPushNow(){
   S.stamp = Date.now();
   saveLocalOnly();
   const payload = {state: S, stamp: S.stamp, updatedAt: Date.now()};
-  docRef(FBUSER.uid).set(payload).then(function(){ PENDING = false; }).catch(function(){
+  docRef(FBUSER.uid).set(payload, {merge:true}).then(function(){ PENDING = false; }).catch(function(){
     PENDING = true; /* Firestore offline queue keeps it and retries */
   });
 }
