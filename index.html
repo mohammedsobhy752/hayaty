@@ -2006,12 +2006,12 @@ function fbReady(){
 }
 
 function authScreenHtml(){
-  return '<div class="card authcard">'+
-    '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل" aria-label="الإيميل">'+
-    '<input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="current-password" placeholder="الباسورد" aria-label="الباسورد">'+
-    '<button class="add authbtn" id="authIn" data-act="auth-in">دخول</button>'+
+  return '<div class="card authcard" dir="ltr">'+
+    '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
+    '<input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="current-password" placeholder="Password" aria-label="Password">'+
+    '<button class="add authbtn" id="authIn" data-act="auth-in">Sign in</button>'+
     '<p class="autherr" id="authErr"></p>'+
-    '<button class="linkbtn" id="authUp" data-act="auth-up">أول مرة؟ اعمل حساب</button>'+
+    '<button class="linkbtn" id="authUp" data-act="auth-up">First time? Create an account</button>'+
     '</div>';
 }
 function authErr(msg){
@@ -2024,8 +2024,8 @@ function docRef(uid){ return FDB.collection('users').doc(uid); }
 function fbSignIn(){
   const em = (document.getElementById('authEmail')||{}).value || '';
   const pw = (document.getElementById('authPass')||{}).value || '';
-  if(!em || !pw){ authErr('اكتب الإيميل والباسورد.'); return; }
-  authErr('بيدخل...');
+  if(!em || !pw){ authErr('Enter your email and password.'); return; }
+  authErr('Signing you in...');
   FBA.auth().signInWithEmailAndPassword(em.trim(), pw).catch(function(err){
     authErr(authMsg(err));
   });
@@ -2033,20 +2033,20 @@ function fbSignIn(){
 function fbSignUp(){
   const em = (document.getElementById('authEmail')||{}).value || '';
   const pw = (document.getElementById('authPass')||{}).value || '';
-  if(!em || !pw){ authErr('اكتب الإيميل والباسورد.'); return; }
-  if(pw.length < 6){ authErr('الباسورد لازم ٦ حروف على الأقل.'); return; }
-  authErr('بيعمل الحساب...');
+  if(!em || !pw){ authErr('Enter your email and password.'); return; }
+  if(pw.length < 6){ authErr('Password needs at least 6 characters.'); return; }
+  authErr('Creating your account...');
   FBA.auth().createUserWithEmailAndPassword(em.trim(), pw).catch(function(err){ authErr(authMsg(err)); });
 }
 function authMsg(err){
   const c = (err && err.code) || '';
-  if(c.indexOf('invalid-credential')>-1 || c.indexOf('wrong-password')>-1 || c.indexOf('user-not-found')>-1) return 'الإيميل أو الباسورد مش مظبوطين.';
-  if(c.indexOf('email-already-in-use')>-1) return 'الإيميل ده عليه حساب بالفعل، دوس «دخول».';
-  if(c.indexOf('weak-password')>-1) return 'الباسورد ضعيف، خليه ٦ حروف أو أكتر.';
-  if(c.indexOf('invalid-email')>-1) return 'شكل الإيميل مش مظبوط.';
-  if(c.indexOf('network')>-1) return 'مفيش نت. جرّب تاني لما النت يرجع.';
-  if(c.indexOf('operation-not-allowed')>-1) return 'تسجيل الدخول بالإيميل مش مفعّل في المشروع.';
-  return 'حصلت مشكلة: ' + ((err && err.message) || c || 'حاول تاني');
+  if(c.indexOf('invalid-credential')>-1 || c.indexOf('wrong-password')>-1 || c.indexOf('user-not-found')>-1) return 'Email or password is wrong.';
+  if(c.indexOf('email-already-in-use')>-1) return 'This email already has an account. Tap Sign in.';
+  if(c.indexOf('weak-password')>-1) return 'Password needs at least 6 characters.';
+  if(c.indexOf('invalid-email')>-1) return "That email doesn't look right.";
+  if(c.indexOf('network')>-1) return 'No connection. Try again when it is back.';
+  if(c.indexOf('operation-not-allowed')>-1) return 'Email sign-in is not enabled for this project.';
+  return 'Something went wrong. Try again.';
 }
 
 /* أول ما يدخل: هات اللي على السيرفر، وقارنه باللي على الجهاز */
