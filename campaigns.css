@@ -80,3 +80,4 @@
 .hotext{font-size:12.5px;line-height:1.8;color:#d9d5ce;margin:0 0 9px;white-space:pre-wrap}
 .hoacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hoacts .add{min-height:38px;font-size:12.5px}
+.lightnote{font-size:11px;color:var(--muted);margin:6px 0 0;align-self:flex-end}
