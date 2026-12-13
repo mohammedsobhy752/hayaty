@@ -36,16 +36,26 @@ module.exports = async function handler(req, res) {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
   if (!body || typeof body !== 'object') return json(res, 400, { ok: false, reason: 'bad_request' });
 
-  const messages = Array.isArray(body.messages) ? body.messages.slice(-MAX_TURNS) : [];
-  if (!messages.length) return json(res, 400, { ok: false, reason: 'empty' });
+  /* سؤال واحد بس: آخر رسالة من المستخدم. مفيش تاريخ محادثة بيطلع من السيرفر. */
+  const incoming = Array.isArray(body.messages) ? body.messages : [];
+  const lastUser = incoming.slice().reverse().filter(function (m) { return m && m.role !== 'assistant'; })[0];
+  if (!lastUser) return json(res, 400, { ok: false, reason: 'empty' });
+  const contents = [{ role: 'user', parts: [{ text: String(lastUser.content || '').slice(0, MAX_CHARS) }] }];
 
-  const context = (body.context && typeof body.context === 'object') ? body.context : {};
-  const contents = messages.map(function (m) {
-    return {
-      role: m && m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: String((m && m.content) || '').slice(0, MAX_CHARS) }]
-    };
-  });
+  /* السماح بعدد محدود من الحقول: تاريخ النهارده، الأهداف، والمهام. أي حاجة تانية بتتشال قبل ما تطلع. */
+  const raw = (body.context && typeof body.context === 'object') ? body.context : {};
+  const clip = function (v) { return String(v === null || v === undefined ? '' : v).slice(0, 200); };
+  const context = { today: clip(raw.today) };
+  if (Array.isArray(raw.goals)) {
+    context.goals = raw.goals.slice(0, 200).map(function (g) {
+      return { level: clip(g && g.level), text: clip(g && g.text), done: !!(g && g.done) };
+    });
+  }
+  if (Array.isArray(raw.tasks)) {
+    context.tasks = raw.tasks.slice(0, 200).map(function (t) {
+      return { name: clip(t && t.name), doneToday: !!(t && t.doneToday) };
+    });
+  }
 
   const rows = JSON.stringify(context);
   const instruction = systemInstruction() +
