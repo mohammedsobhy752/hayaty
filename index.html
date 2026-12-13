@@ -454,6 +454,38 @@ body.gated .authcard{width:100%}
 .stext{font-size:18px; line-height:1.6; margin:0 0 var(--s2)}
 .sessrow{margin-top:var(--s2)}
 
+/* ===== مراجعة الهدف وجلسة الشغل: مقاسات وميقادير على 8px ===== */
+:root{ --t-display:44px; --t-label:11.5px; --g:8px; }
+.reviewcard,.sesscard{
+  background:var(--card2); border:1px solid #2e2e38; border-radius:18px;
+  box-shadow:0 12px 32px rgba(0,0,0,.45); padding:calc(var(--g)*3);
+}
+.rlabel,.slabel,.skind{
+  font-size:var(--t-label); letter-spacing:.16em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 var(--g);
+}
+.rcmp{display:flex; align-items:flex-end; gap:calc(var(--g)*3); margin:var(--g) 0 calc(var(--g)*2)}
+.rcol{display:flex; flex-direction:column; gap:4px}
+.rlab{font-size:var(--t-label); letter-spacing:.06em; color:var(--muted)}
+.rval{font-size:24px; line-height:1.1; color:var(--ink); font-variant-numeric:tabular-nums; font-feature-settings:"tnum"}
+.rcol.main .rval{font-size:var(--t-display); letter-spacing:-1.5px}
+.rnote{margin:0 0 calc(var(--g)*2); font-size:var(--t-body); color:var(--muted); line-height:1.5}
+.rrow2{display:flex; align-items:center; gap:var(--g); margin:0 0 calc(var(--g)*2)}
+.ractions,.sactions{display:flex; align-items:center; gap:var(--g); margin-top:calc(var(--g)*2); flex-wrap:nowrap}
+.ractions .add,.sactions .add{flex:1 1 auto}
+.ractions .mini,.sactions .mini{flex:0 0 auto; background:none; border:1px solid var(--line); color:var(--muted)}
+.sesshead{display:flex; align-items:flex-start; justify-content:space-between; gap:calc(var(--g)*2); margin-bottom:calc(var(--g)*3)}
+.sessmeta{min-width:0}
+.stopic{font-size:var(--t-card); font-weight:700; margin:0; overflow-wrap:anywhere}
+.sessclock{
+  font-size:52px; line-height:1; color:var(--ink); letter-spacing:-1.5px;
+  font-variant-numeric:tabular-nums; font-feature-settings:"tnum";
+  min-width:5.2ch; text-align:end; flex:0 0 auto;
+}
+.stext{font-size:19px; line-height:1.6; margin:0}
+.sfoot{margin:calc(var(--g)*2) 0 0; font-size:var(--t-label); color:var(--muted); letter-spacing:.02em; line-height:1.6}
+.sline{margin:0 0 var(--g); font-size:var(--t-body); color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -1019,16 +1051,18 @@ function nodeReviewHtml(){
   const sugg = hasPace ? Math.max(1, Math.floor(pace * p.days)) : null;
   const lower = (sugg && p.num && sugg < p.num) ? sugg : null;
   let h = '<div class="card reviewcard">';
-  h += '<div class="sec"><h2>قبل ما نحفظ</h2></div>';
-  if(perDay) h += '<p class="rline">الهدف ده محتاج '+ard(perDay)+' في اليوم على '+ard(p.days)+' يوم فاضل.</p>';
-  h += '<p class="rline">'+(hasPace ? ('ومتوسطك آخر ٣ أسابيع '+ard(Math.round(pace*10)/10)+' حاجة في اليوم.') : 'مفيش بيانات كفاية لآخر ٣ أسابيع.')+'</p>';
+  h += '<p class="rlabel">قبل ما نحفظ</p>';
+  h += '<div class="rcmp">'+
+       '<div class="rcol main"><span class="rlab">المطلوب في اليوم</span><b class="rval">'+(perDay?ard(perDay):'—')+'</b></div>'+
+       '<div class="rcol"><span class="rlab">متوسطك آخر ٣ أسابيع</span><b class="rval">'+(hasPace?ard(Math.round(pace*10)/10):'—')+'</b></div>'+
+       '</div>';
+  h += '<p class="rnote">'+(hasPace ? ('محسوب على '+ard(p.days)+' يوم فاضل.') : ('مفيش بيانات كافية لآخر ٣ أسابيع، والرقم محسوب على '+ard(p.days)+' يوم فاضل.'))+'</p>';
   if(lower){
-    h += '<div class="rrow2"><label>تقلله لـ</label><input id="rvNum" type="number" min="1" value="'+lower+'"><span class="runit">'+fmt(p.days)+' يوم</span></div>';
-    h += '<div class="row"><button class="add" data-act="node-review-save" data-id="sugg">احفظ بالرقم ده</button>'+
-         '<button class="mini" data-act="node-review-save" data-id="same">زي ما هو</button>'+
-         '<button class="mini" data-act="node-review-edit">عدّل</button></div>';
+    h += '<div class="rrow2"><label>تقلله لـ</label><input id="rvNum" type="number" min="1" value="'+lower+'"><span class="runit">'+ard(p.days)+' يوم</span></div>';
+    h += '<div class="ractions"><button class="add" data-act="node-review-save" data-id="sugg">احفظ بالرقم ده</button>'+
+         '<button class="mini" data-act="node-review-save" data-id="same">زي ما هو</button></div>';
   } else {
-    h += '<div class="row"><button class="add" data-act="node-review-save" data-id="same">احفظ</button>'+
+    h += '<div class="ractions"><button class="add" data-act="node-review-save" data-id="same">احفظ</button>'+
          '<button class="mini" data-act="node-review-edit">عدّل</button></div>';
   }
   h += '</div>';
@@ -1081,49 +1115,50 @@ function bellPanelHtml(){
 let SESS_TICK = null;
 const SESS_BANK = [
   {k:['احياء','بايولوجي','خليه','وراثه','تشريح','نبات','حيوان'],
-   q:['اقفل الكتاب واكتب اللي فاكره من آخر جزء في ٣ سطور.',
-      'إيه الفرق بين الحاجتين اللي لسه قريتهم؟ قوله من غير ما تبص.',
-      'ارسم اللي بتذاكره دلوقتي على ورقة من غير كلام.',
-      'إيه المصطلح اللي بيتلخبط عليك؟ عرّفه بكلامك.'],
-   p:['١٠ دقايق تركيز على أصعب جزء، وبعدها وقفة قصيرة.',
-      'اقرا الجزء اللي بعده وحاول تشرحه بصوت عالي.']},
+   q:['إيه الفرق بين الانقسام الميتوزي والميوزي؟ قوله من غير ما تبص.',
+      'إيه وظيفة الميتوكوندريا في الخلية؟',
+      'اشرح الوراثة المندلية في ٣ سطور من غير الكتاب.',
+      'إيه الفرق بين الخلية النباتية والخلية الحيوانية؟'],
+   g:['اقفل الكتاب واكتب اللي فاكره من آخر جزء في ٣ سطور.','إيه المصطلح اللي بيتلخبط عليك؟ عرّفه بكلامك.'],
+   p:['١٠ دقايق تركيز على أصعب جزء، وبعدها وقفة قصيرة.','اقرا الجزء اللي بعده وحاول تشرحه بصوت عالي.']},
   {k:['رياض','ماث','تفاضل','تكامل','جبر','هندسه','احتمالات','احصاء'],
-   q:['حل مسألة واحدة من غير ما تبص للحل.',
-      'إيه الخطوة اللي بتنسى تعملها أول ما تبدأ؟',
-      'اكتب القاعدة اللي بتستخدمها دلوقتي في سطر واحد.'],
-   p:['حل ٣ مسائل ورا بعض، وبعدها صحّح غلطاتك.',
-      'ابدأ بمسألة سهلة عشان تسخن.']},
+   q:['اشتق دالة على ورقة من غير ما تبص للحل.','حل مسألة واحدة كاملة لوحدك، وبعدها صحّح.',
+      'إيه الفرق بين النهاية والاشتقاق؟'],
+   g:['اكتب القاعدة اللي بتستخدمها دلوقتي في سطر واحد.','إيه الخطوة اللي بتنسى تعملها أول ما تبدأ؟'],
+   p:['حل ٣ مسائل ورا بعض، وبعدها صحّح غلطاتك.','ابدأ بمسألة سهلة عشان تسخن.']},
   {k:['فيزياء','كيمياء','علوم'],
-   q:['اكتب القانون اللي بتستخدمه من الذاكرة، وبعدها قارنه.',
-      'إيه اللي بيحصل لو غيّرنا متغير واحد في المسألة؟',
-      'اشرح التجربة أو الفكرة لحد مش دارس.'],
+   q:['اكتب قانون نيوتن التاني من الذاكرة، وبعدها قارنه بالكتاب.','إيه الفرق بين الحرارة ودرجة الحرارة؟',
+      'وازن معادلة كيميائية بسيطة على ورقة.'],
+   g:['إيه اللي بيحصل لو غيّرنا متغير واحد في المسألة؟','اشرح الفكرة اللي بتذاكرها لحد مش دارس.'],
    p:['مسألة واحدة كاملة على ورقة، من غير مسودة.','راجع الوحدات والقوانين قبل ما تكمل.']},
   {k:['برمجه','كود','مشروع','تطبيق','موقع','ويب','بايثون','جافا','جافاسكريبت','داتا'],
-   q:['إيه أصغر خطوة تقدر تخلصها في ١٠ دقايق؟',
-      'إيه اللي هيكسر لو شلت الجزء ده؟',
+   q:['إيه أصغر خطوة تقدر تخلصها في ١٠ دقايق؟','إيه اللي هيكسر لو شلت الجزء ده؟',
       'اكتب بالكلام العادي إيه اللي المفروض يحصل في الجزء اللي بتشتغل عليه.'],
-   p:['اشغل حاجة صغيرة تشوفها شغالة قبل ما تكمل.',
-      'سيب الجزء الصعب شوية وخلّص حاجة جنبه.']},
+   g:['اقرا الكود اللي كتبته آخر مرة واشرحه لنفسك سطر سطر.'],
+   p:['اشغل حاجة صغيرة تشوفها شغالة قبل ما تكمل.','سيب الجزء الصعب شوية وخلّص حاجة جنبه.']},
   {k:['انجليزي','لغه','كلمات','انجلش','توفل','ايلتس'],
-   q:['اكتب ٥ كلمات جديدة من اللي قريته، وكل واحدة في جملة.',
-      'اقرا فقرة بصوت عالي وبعدها قولها بكلامك.',
+   q:['اكتب ٥ كلمات جديدة من اللي قريته، وكل واحدة في جملة.','اقرا فقرة بصوت عالي وبعدها قولها بكلامك.',
       'إيه الكلمة اللي بتنسى معناها؟ اكتبها في جملة.'],
+   g:['اكتب ٣ جمل عن يومك بالإنجليزي من غير ترجمة.'],
    p:['٥ دقايق كلمات، ٥ دقايق قواعد، ٥ دقايق كلام.','اسمع جزء قصير وبعدها قول اللي فهمته.']},
   {k:['قران','قرءان','حفظ','تفسير','ورد'],
-   q:['اقرا اللي حفظته من غير ما تبص، وبعدها افتح وصحّح.',
-      'إيه معنى الكلمة اللي وقفت عندها؟',
+   q:['اقرا اللي حفظته من غير ما تبص، وبعدها افتح وصحّح.','إيه معنى الكلمة اللي وقفت عندها؟',
       'اكتب الآية اللي حفظتها النهارده من الذاكرة.'],
-   p:['سمّع اللي حفظته لحد يسمعك، أو سجّله واسمعه.','راجع القديم قبل الجديد.']},
-  {k:['شغل','مذاكره','امتحان','محاضره','مراجعه','دراسه'],
-   q:['اكتب في ٣ سطور إيه اللي خلصته لحد دلوقتي.',
-      'إيه الحاجة اللي لو خلصتها الجلسة تبقى كسبانة؟',
-      'إيه أول حاجة هتعملها بعد الجلسة؟'],
-   p:['٢٥ دقيقة شغل و٥ وقفة، وبعدها كرر.','اقفل الموبايل على وضع الصامت لحد الوقفة الجاية.']}
+   g:['راجع الورد اللي فات قبل الجديد.'],
+   p:['سمّع اللي حفظته لحد يسمعك، أو سجّله واسمعه.','راجع القديم قبل الجديد.']}
 ];
+const SESS_STUDY = {
+  k:['مذاكره','امتحان','محاضره','مراجعه','دراسه','كورس'],
+  q:[],
+  g:['اكتب في ٣ سطور إيه اللي خلصته لحد دلوقتي.','إيه الحاجة اللي لو خلصتها الجلسة تبقى كسبانة؟',
+     'إيه أول حاجة هتعملها بعد الجلسة؟'],
+  p:['٢٥ دقيقة شغل و٥ دقايق وقفة، وبعدها كرر.','اقفل الموبايل على وضع الصامت لحد الوقفة الجاية.']
+};
 const SESS_GENERIC = {
   q:['اكتب في سطر إيه اللي عايز تخلصه قبل ما الجلسة تخلص.',
      'إيه الحاجة اللي بتشغلك دلوقتي وعمالة تاخد منك وقت؟',
      'لو هتشرح اللي بتعمله لحد، هتقول إيه في جملتين؟'],
+  g:['اكتب اللي خلصته لحد دلوقتي في سطر.'],
   p:['٢٥ دقيقة شغل و٥ دقايق وقفة.','اشرب مية، وبعدها كمّل ٢٥ دقيقة كمان.']
 };
 function normAr(x){
@@ -1135,10 +1170,12 @@ function normAr(x){
 }
 function sessBankFor(topic){
   const t = normAr(topic);
-  for(let i=0;i<SESS_BANK.length;i++){
-    const b = SESS_BANK[i];
-    for(let j=0;j<b.k.length;j++){ if(t.indexOf(normAr(b.k[j])) > -1) return b; }
-  }
+  const hitAny = function(b){
+    for(let j=0;j<b.k.length;j++){ if(t.indexOf(normAr(b.k[j])) > -1) return true; }
+    return false;
+  };
+  for(let i=0;i<SESS_BANK.length;i++){ if(hitAny(SESS_BANK[i])) return SESS_BANK[i]; }
+  if(hitAny(SESS_STUDY)) return SESS_STUDY;
   return null;
 }
 function sessOwnCards(topic){
@@ -1161,12 +1198,13 @@ function sessOwnCards(topic){
 }
 function sessCards(){
   const topic = (S.sess && S.sess.topic) || '';
-  const b = sessBankFor(topic) || SESS_GENERIC;
-  const own = sessOwnCards(topic);
+  const b = sessBankFor(topic);
   const out = [];
-  own.forEach(function(o){ out.push(o); });
-  b.q.forEach(function(x){ out.push({kind:'سؤال تختبر بيه نفسك', text:x}); });
-  b.p.forEach(function(x){ out.push({kind:'وقفة قصيرة', text:x}); });
+  sessOwnCards(topic).forEach(function(o){ out.push(o); });
+  const src = b || SESS_GENERIC;
+  (src.q || []).forEach(function(x){ out.push({kind:'سؤال في المادة', text:x}); });
+  (src.p || []).forEach(function(x){ out.push({kind:'وقفة قصيرة', text:x}); });
+  (src.g || []).forEach(function(x){ out.push({kind:'تسميع سريع', text:x}); });
   return out;
 }
 function sessMins(){ if(!S.sess) return 0; return Math.max(0, Math.floor((Date.now() - S.sess.start)/60000)); }
@@ -1201,10 +1239,11 @@ function viewSession(){
   const i = (S.sess.i || 0) % (cards.length || 1);
   const c = cards[i] || {kind:'وقفة قصيرة', text:'خد نفس، وبعدها كمّل.'};
   h += '<div class="card sesscard">'+
-    '<div class="sesshead"><span class="stopic">'+esc(S.sess.topic)+'</span><b id="sessClock" class="sessclock" dir="ltr">00:00</b></div>'+
+    '<div class="sesshead"><div class="sessmeta"><p class="slabel">جلسة شغالة</p><p class="stopic">'+esc(S.sess.topic)+'</p></div>'+
+    '<b id="sessClock" class="sessclock" dir="ltr">00:00</b></div>'+
     '<p class="skind">'+esc(c.kind)+'</p>'+
     '<p class="stext">'+esc(c.text)+'</p>'+
-    '<div class="row"><button class="add" data-act="sess-next">حاجة تانية</button><button class="mini" data-act="sess-stop">خلاص</button></div>'+
+    '<div class="sactions"><button class="add" data-act="sess-next">حاجة تانية</button><button class="mini" data-act="sess-stop">خلاص</button></div>'+
     '<p class="sfoot">كل ده من بنك جاهز في التطبيق ومن صفوفك — مفيش موديل شغال ولا نت.</p></div>';
   return h;
 }
