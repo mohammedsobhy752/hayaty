@@ -864,7 +864,12 @@ function dayPicker(key){
 
 /* ---------- habits ---------- */
 function areaHabits(id){ return S.habits.filter(h=>h.area===id); }
-function habitDone(hid, day){ return !!(S.log[hid] && S.log[hid][day]); }
+function habitDone(hid, day){
+  const v = (S.log||{})[hid];
+  if(!v) return false;
+  if(Array.isArray(v)) return v.indexOf(day) > -1;
+  return !!v[day];
+}
 function setHabit(hid, day, val){
   S.log[hid] = S.log[hid] || {};
   if(val) S.log[hid][day] = true; else delete S.log[hid][day];
@@ -877,7 +882,8 @@ function streak(hid){
   return count;
 }
 function bestStreak(hid){
-  const days = ((S.log||{})[hid]||[]).slice().sort();
+  const raw = (S.log||{})[hid] || {};
+  const days = (Array.isArray(raw) ? raw.slice() : Object.keys(raw).filter(function(k){ return raw[k]; })).sort();
   let best = 0, run = 0, prev = null;
   days.forEach(function(d){
     if(prev){
@@ -1365,7 +1371,11 @@ function sessOwnCards(topic){
   (S.tree||[]).forEach(function(n){ if(hit(n.text)) out.push({kind:'من أهدافك', text:(n.level==='day'?'مهمة تحت هدفك: ':'هدف عندك: ')+n.text}); });
   (S.study||[]).forEach(function(st){ if(hit(st.subject)) out.push({kind:'من مذاكرتك', text:'«'+st.subject+'»: خلّصت '+ard(num(st.done))+' من '+ard(num(st.target))+' '+st.unit+'.'}); });
   GUIDE_DATA.forEach(function(g){
-    g[1].forEach(function(r){ if(hit(r[0]+' '+r[1])) out.push({kind:'من الدليل', text:r[0]+': '+r[1]}); });
+    g[1].forEach(function(r){
+      const line = r[0]+': '+r[1];
+      if(/المزيد|الشاشات|التنقل/.test(line)) return;
+      if(hit(r[0]+' '+r[1])) out.push({kind:'من الدليل', text:line});
+    });
   });
   return out;
 }
@@ -1373,9 +1383,9 @@ function sessCards(){
   const topic = (S.sess && S.sess.topic) || '';
   const b = sessBankFor(topic);
   const out = [];
-  sessOwnCards(topic).forEach(function(o){ out.push(o); });
   const src = b || SESS_GENERIC;
   (src.q || []).forEach(function(x){ out.push({kind:'سؤال في المادة', text:x}); });
+  sessOwnCards(topic).forEach(function(o){ out.push(o); });
   (src.p || []).forEach(function(x){ out.push({kind:'وقفة قصيرة', text:x}); });
   (src.g || []).forEach(function(x){ out.push({kind:'تسميع سريع', text:x}); });
   return out;
