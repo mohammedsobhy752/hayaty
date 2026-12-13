@@ -1062,7 +1062,7 @@ function treeRow(n, depth){
   if(kids.length){
     h += '<span class="tbar2">'+bar(pct)+'</span><span class="cnt">'+pct+'%</span><span class="cnt" dir="ltr">'+dn+'/'+leaves.length+'</span>';
   }
-  if(n.date) h += '<span class="cnt date">'+esc(n.date)+'</span>';
+  if(n.date) h += '<span class="cnt date">'+esc(dLabel(n.date))+'</span>';
   if(n.note) h += '<span class="cnt note">'+esc(n.note)+'</span>';
   if(childLevel(n.level)) h += '<button class="mini" data-act="open-add" data-id="'+n.id+'">+ '+levelOf(childLevel(n.level)).label+'</button>';
   h += '</div>';
@@ -1270,6 +1270,44 @@ function scoreCard(){
 let PENDING_NODE = null;
 const AR_MAP = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 function ard(x){ return String(x).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]); }
+/* كل رقم في الواجهة لازم يطلع عربي-هندي. المرور ده بيمسك أي رقم لاتيني نُسي في أي مكان. */
+const AR_SKIP = {SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,CODE:1,PRE:1};
+function arFixText(n){
+  if(!n || n.nodeType!==3) return;
+  const v = n.nodeValue;
+  if(!v || !/[0-9%]/.test(v)) return;
+  const p = n.parentNode;
+  if(!p || AR_SKIP[p.nodeName]) return;
+  if(p.closest && p.closest('[data-raw]')) return;
+  n.nodeValue = ard(v).replace(/%/g,'٪');
+}
+function arDigitsIn(root){
+  if(!root) return;
+  if(root.nodeType===3){ arFixText(root); return; }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+  let n; while((n = w.nextNode())) arFixText(n);
+}
+let AR_DIGIT_OBS = null;
+function watchDigits(){
+  if(AR_DIGIT_OBS || !document.body) return;
+  AR_DIGIT_OBS = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if(m.type==='characterData'){ arFixText(m.target); return; }
+      if(!m.addedNodes) return;
+      m.addedNodes.forEach(function(n){
+        if(n.nodeType===3) arFixText(n);
+        else if(n.nodeType===1) arDigitsIn(n);
+      });
+    });
+  });
+  AR_DIGIT_OBS.observe(document.body, {childList:true, subtree:true, characterData:true});
+}
+/* تاريخ مقروء بالعربي بدل 2026-12-12 الخام */
+function dLabel(d){
+  const v = String(d||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return d ? String(d) : '—';
+  try{ return dayLabelFor(v); }catch(e){ return ard(v); }
+}
 function arNum(x){ return String(x==null?'':x).replace(/[٠-٩]/g, c=>AR_MAP[c]); }
 function firstNumber(text){ const m = arNum(text).match(/\d+/); return m ? Number(m[0]) : null; }
 function replaceFirstNumber(text, n){
@@ -1864,7 +1902,7 @@ function viewSession(){
     const last = (S.sessions||[]).slice(-3).reverse();
     if(last.length){
       h += '<div class="card">'+section('آخر الجلسات')+'<div class="list">';
-      last.forEach(function(x){ h += '<div class="item"><span class="tname">'+esc(x.topic)+'</span>'+(x.dist?'<span class="tag">اتشوشت '+ard(x.dist)+'</span>':'')+'<span class="tag">'+ard(x.mins)+' دقيقة · '+esc(x.date)+'</span></div>'; });
+      last.forEach(function(x){ h += '<div class="item"><span class="tname">'+esc(x.topic)+'</span>'+(x.dist?'<span class="tag">اتشوشت '+ard(x.dist)+'</span>':'')+'<span class="tag">'+ard(x.mins)+' دقيقة · '+esc(dLabel(x.date))+'</span></div>'; });
       h += '</div></div>';
     }
     return h;
@@ -2043,7 +2081,7 @@ function goalPanel(n){
   const cl = childLevel(n.level);
   let h = '<div class="panel">';
   h += '<h3>'+esc(n.text)+'</h3>';
-  h += '<p class="pm">'+lv.label+' · '+areaOf(n.area).name+(n.date?(' · '+esc(n.date)):'')+'</p>';
+  h += '<p class="pm">'+lv.label+' · '+areaOf(n.area).name+(n.date?(' · '+esc(dLabel(n.date))):'')+'</p>';
   h += '<div class="pbar">'+bar(pct)+'</div>';
   h += '<div class="prow"><span>التقدم</span><b dir="ltr">'+pct+'%</b></div>';
   h += '<div class="prow"><span>تحته مباشرة</span><b>'+kids.length+'</b></div>';
@@ -2242,7 +2280,7 @@ function viewStudy(){
   if(!upcoming.length) h += '<p class="empty">مفيش امتحانات مسجلة.</p>';
   upcoming.forEach(e=>{
     const left = Math.ceil((new Date(e.date+'T00:00:00') - new Date(iso()+'T00:00:00'))/86400000);
-    h += '<div class="item"><span class="tname">'+esc(e.name)+'</span><span class="tag">'+esc(e.date)+(left>=0?(' · فاضل '+left+' يوم'):' · عدى')+'</span><button class="del" data-act="del-exam" data-id="'+e.id+'">حذف</button></div>';
+    h += '<div class="item"><span class="tname">'+esc(e.name)+'</span><span class="tag">'+esc(dLabel(e.date))+(left>=0?(' · فاضل '+ard(left)+' يوم'):' · عدى')+'</span><button class="del" data-act="del-exam" data-id="'+e.id+'">حذف</button></div>';
   });
   h += '</div></div>';
   return h;
@@ -2429,13 +2467,13 @@ function viewSelf(){
       '</div>';
   } else {
     const left = 3 - daysSinceCheckin();
-    h += '<div class="card"><div class="quiet">آخر مراجعة: '+esc((lastCheckin()||{}).date || '—')+' · الجاية بعد '+left+' '+(left===1?'يوم':'أيام')+'</div></div>';
+    h += '<div class="card"><div class="quiet">آخر مراجعة: '+esc(dLabel((lastCheckin()||{}).date))+' · الجاية بعد '+ard(left)+' '+(left===1?'يوم':'أيام')+'</div></div>';
   }
 
   const recent = S.journal.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
   h += '<div class="card">'+section('آخر أيام كتبتها','أي يوم تقدر تفتحه وتعدله.')+
     (recent.length ? '<div class="list">'+recent.map(function(e){
-        return '<div class="lcard"><button class="lopen" data-act="open-jd" data-id="'+esc(e.date)+'"><b>'+esc(e.date)+'</b>'+
+        return '<div class="lcard"><button class="lopen" data-act="open-jd" data-id="'+esc(e.date)+'"><b>'+esc(dLabel(e.date))+'</b>'+
           '<span class="ltag">'+esc((e.did||e.avoided||e.hard||'').slice(0,28))+'</span></button></div>';
       }).join('')+'</div>'
       : '<p class="empty">لسه مفيش يوميات.</p>')+'</div>';
@@ -2443,7 +2481,7 @@ function viewSelf(){
   const obs = personalityRead();
   h += '<div class="card">'+section('قراية شخصيتك','كل سطر جاي من أيامك انت، وتحته الأدلة. مفيش استنتاج من غير دليل.')+
     (obs.length ? obs.map(o=>'<div class="obs"><p class="otext">'+esc(o.text)+'</p>'+
-      '<div class="oev">'+o.ev.map(e=>'<span class="evi">'+esc(e.date)+' · «'+esc(e.phrase)+'»</span>').join('')+'</div>'+
+      '<div class="oev">'+o.ev.map(e=>'<span class="evi">'+esc(dLabel(e.date))+' · «'+esc(e.phrase)+'»</span>').join('')+'</div>'+
       '<span class="ocount">'+o.count+' يوم</span></div>').join('')
       : '<p class="empty">لسه مفيش أدلة كفاية. محتاج يومين أو تلاتة من اليوميات أو من تسجيل عاداتك، وبعدها القراية بتظهر.</p>')+
     '</div>';
@@ -2628,7 +2666,7 @@ function pageBody(kind, it){
     if(!rows.length) h += '<p class="empty">مفيش حركات مسجلة.</p>';
     rows.forEach(function(m){
       const label = m.type==='start'?'بداية':(m.type==='income'?'دخل':'مصروف');
-      h += '<div class="item"><span class="tname">'+label+' · '+esc(m.category||'بدون بند')+'</span><span class="tag">'+fmt(m.amount)+'</span><span class="tag muted">'+esc(m.date||'')+'</span><button class="del" data-act="del-money" data-id="'+m.id+'">حذف</button></div>';
+      h += '<div class="item"><span class="tname">'+label+' · '+esc(m.category||'بدون بند')+'</span><span class="tag">'+fmt(m.amount)+'</span><span class="tag muted">'+esc(dLabel(m.date))+'</span><button class="del" data-act="del-money" data-id="'+m.id+'">حذف</button></div>';
     });
     h += '</div>';
     return h;
@@ -2681,7 +2719,7 @@ function pageBody(kind, it){
     if(!last.length) h += '<p class="empty">مفيش تسجيلات لسه.</p>';
     last.forEach(function(x){
       const a = AREAS.filter(function(y){ return y.id===x.area; })[0];
-      h += '<div class="item"><span class="tname">'+(a?a.name:'—')+' · '+ard(num(x.mins))+' دقيقة</span><span class="tag">'+esc(x.date||'')+'</span><button class="del" data-act="time-del" data-id="'+x.id+'">حذف</button></div>';
+      h += '<div class="item"><span class="tname">'+(a?a.name:'—')+' · '+ard(num(x.mins))+' دقيقة</span><span class="tag">'+esc(dLabel(x.date))+'</span><button class="del" data-act="time-del" data-id="'+x.id+'">حذف</button></div>';
     });
     h += '</div>';
     return h;
@@ -2699,7 +2737,7 @@ function pageBody(kind, it){
   }
   if(kind==='sp'){
     return '<div class="spitem"><textarea id="sp-'+it.kind+'-'+it.id+'" rows="10" placeholder="...">'+esc(it.text)+'</textarea>'+
-      '<div class="sprow"><span class="tag">'+esc(it.date||'')+'</span>'+
+      '<div class="sprow"><span class="tag">'+esc(dLabel(it.date))+'</span>'+
       (it.kind==='ideas' ? '<button class="mini" data-act="idea-to-inbox" data-id="'+it.id+'">→ للصندوق</button>' : '')+
       '<button class="del" data-act="copy-space" data-kind="'+it.kind+'" data-id="'+it.id+'">نسخ</button>'+
       '<button class="del" data-act="del-space" data-kind="'+it.kind+'" data-id="'+it.id+'">حذف</button></div></div>';
@@ -2712,7 +2750,7 @@ function pageBody(kind, it){
     if(data.error) return '<p class="empty">الكمبين ده مش موجود.</p>';
     let h = '<div class="cp-share"><button class="add" data-act="camp-share" data-id="'+esc(slug)+'">انسخ لينك المشاركة</button>'+
       (CAMP_COPIED ? '<span class="cp-toast">اتنسخ، ابعته لأي حد</span>' : '')+
-      '<span class="cp-shareurl">'+esc(campShareUrl(slug))+'</span></div>';
+      '<span class="cp-shareurl" data-raw>'+esc(campShareUrl(slug))+'</span></div>';
     h += (window.CAMPAIGN ? CAMPAIGN.page(data) : '');
     return h;
   }
@@ -2742,7 +2780,7 @@ function viewPage(){
   const ar = areaOf(it.area);
   let h = '<button class="mini back" data-act="page-back">‹ رجوع</button>';
   h += '<div class="card"><div class="cardhead"><span class="dot" style="background:'+ar.color+'"></span><h3>'+esc(title)+'</h3></div>';
-  h += '<p class="gline">'+(isNode ? levelOf(it.level).label : ('متكررة · '+repeatLabel(it.repeat)))+' · '+ar.name+(isNode && it.date ? (' · '+esc(it.date)) : '')+'</p>';
+  h += '<p class="gline">'+(isNode ? levelOf(it.level).label : ('متكررة · '+repeatLabel(it.repeat)))+' · '+ar.name+(isNode && it.date ? (' · '+esc(dLabel(it.date))) : '')+'</p>';
   if(isNode && it.parent){ const par = nodeById(it.parent); if(par) h += '<button class="mini parentlink" data-act="open-node" data-id="'+par.id+'">فوقه: '+esc(par.text)+'</button>'; }
   if(!isNode && it.goal){ const par = nodeById(it.goal); if(par) h += '<button class="mini parentlink" data-act="open-node" data-id="'+par.id+'">من: '+esc(par.text)+'</button>'; }
   h += '<div class="qbox"><label>ملاحظاتي</label><textarea id="pg-notes" rows="5" placeholder="اكتب هنا...">'+esc(it.notes||'')+'</textarea></div></div>';
@@ -2750,7 +2788,7 @@ function viewPage(){
   if(isNode){
     const lv = leavesOf(it.id).filter(x=>x.date).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,10);
     if(!lv.length) h += '<p class="empty">مفيش عناصر بتواريخ تحته.</p>';
-    lv.forEach(l=>{ h += '<div class="item'+(l.done?' done':'')+'"><button class="chk2'+(l.done?' on':'')+'" data-act="done-node" data-id="'+l.id+'">'+(l.done?'✓':'')+'</button><span class="tname" data-act="open-node" data-id="'+l.id+'">'+esc(l.text)+'<span class="from">'+levelOf(l.level).label+' · '+esc(l.date)+'</span></span></div>'; });
+    lv.forEach(l=>{ h += '<div class="item'+(l.done?' done':'')+'"><button class="chk2'+(l.done?' on':'')+'" data-act="done-node" data-id="'+l.id+'">'+(l.done?'✓':'')+'</button><span class="tname" data-act="open-node" data-id="'+l.id+'">'+esc(l.text)+'<span class="from">'+levelOf(l.level).label+' · '+esc(dLabel(l.date))+'</span></span></div>'; });
   } else {
     let any = false;
     lastDays(14).slice().reverse().forEach(d=>{
@@ -2798,7 +2836,7 @@ function viewSpace(){
     if(!arr.length) h += '<p class="empty">لسه فاضي.</p>';
     arr.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(e=>{
       h += '<div class="lcard"><button class="lopen" data-act="open-sp" data-id="'+kind+'-'+e.id+'"><b>'+esc((e.text||'').slice(0,34)||'بدون نص')+'</b>'+
-        '<span class="ltag">'+esc(e.date||'')+'</span></button></div>';
+        '<span class="ltag">'+esc(dLabel(e.date))+'</span></button></div>';
     });
     h += '</div></div>';
     return h;
@@ -3135,7 +3173,7 @@ function viewTime(){
     h += '<div class="list">';
     last.forEach(function(x){
       const a = AREAS.filter(function(y){ return y.id===x.area; })[0];
-      h += '<div class="item"><span class="tname">'+(a?a.name:'—')+' · '+ard(num(x.mins))+' دقيقة</span><span class="tag">'+esc(x.date||'')+'</span><button class="del" data-act="time-del" data-id="'+x.id+'">حذف</button></div>';
+      h += '<div class="item"><span class="tname">'+(a?a.name:'—')+' · '+ard(num(x.mins))+' دقيقة</span><span class="tag">'+esc(dLabel(x.date))+'</span><button class="del" data-act="time-del" data-id="'+x.id+'">حذف</button></div>';
     });
     h += '</div></div>';
   }
@@ -3339,6 +3377,7 @@ function render(){
   if(TAB === 'session' && S.sess) sessClock(); else if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
   const bdot = document.getElementById('bellDot');
   if(bdot) bdot.hidden = bellItems().length === 0;
+  try{ watchDigits(); arDigitsIn(document.body); }catch(e){}
   window.scrollTo(0,0);
 }
 function viewMore(){
