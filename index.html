@@ -2170,35 +2170,15 @@ function viewMoney(){
   let h = '<h1 class="h1">الفلوس</h1><p class="sub">مبلغ البداية + الدخل − المصروف = الرصيد، وكله من صفوفك انت.</p>';
   h += '<div class="card">'+section('الرصيد','الرقم اللي فاضل دلوقتي.')+
     '<div class="kpis"><div class="kpi big"><span>الرصيد الحالي</span><b>'+fmt(t.balance)+'</b></div></div>'+
-    '<div class="kpis"><div class="kpi"><span>مبلغ البداية</span><b>'+fmt(t.start)+'</b></div><div class="kpi"><span>الدخل</span><b>'+fmt(t.inc)+'</b></div><div class="kpi"><span>المصروف</span><b>'+fmt(t.exp)+'</b></div></div>'+
-    '<div class="frow"><div class="fld"><label>النوع</label><select id="mType"><option value="start">مبلغ بداية</option><option value="income">دخل</option><option value="expense">مصروف</option></select></div>'+
-    '<div class="fld"><label>المبلغ</label><input id="mAmount" type="number" min="0" step="any" placeholder="0"></div></div>'+
-    '<div class="frow"><div class="fld"><label>البند</label><input id="mCat" placeholder="مثال: أكل"></div>'+
-    '<div class="fld"><label>التاريخ</label><input id="mDate" type="date" value="'+iso()+'"></div></div>'+
-    '<div class="frow"><button class="add fbtn" style="flex:1 1 100%" data-act="add-money">إضافة</button></div>'+
-    '<div class="list">';
-  const rows = S.money.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
-  if(!rows.length) h += '<p class="empty">مفيش حركات مسجلة.</p>';
-  rows.forEach(m=>{
-    const label = m.type==='start'?'بداية':(m.type==='income'?'دخل':'مصروف');
-    h += '<div class="item"><span class="tname">'+label+' · '+esc(m.category||'بدون بند')+'</span><span class="tag">'+fmt(m.amount)+'</span><span class="tag muted">'+esc(m.date||'')+'</span><button class="del" data-act="del-money" data-id="'+m.id+'">حذف</button></div>';
-  });
-  h += '</div></div>';
-
+    '<div class="kpis"><div class="kpi"><span>مبلغ البداية</span><b>'+fmt(t.start)+'</b></div><div class="kpi"><span>الدخل</span><b>'+fmt(t.inc)+'</b></div><div class="kpi"><span>المصروف</span><b>'+fmt(t.exp)+'</b></div></div></div>';
+  const moves = (S.money||[]).length;
+  h += '<div class="card">'+section('الحركات','كل حركة بتاريخها، والرصيد بيتحسب منها.')+
+    '<div class="lcard"><button class="lopen" data-act="open-tx"><b>الحركات</b><span class="ltag">'+(moves?ard(moves)+' حركة':'مفيش حركات')+'</span></button></div></div>';
+  const bN = (S.budget||[]).length;
   h += '<div class="card">'+section('ميزانية الشهر','حد لكل بند، والمصروف بيتحسب من حركات الشهر.')+
-    '<div class="frow"><div class="fld" style="flex:2 1 0"><label>البند</label><input id="bName" placeholder="مثال: مواصلات"></div>'+
-    '<div class="fld"><label>الحد الشهري</label><input id="bLimit" type="number" min="0" step="any" placeholder="0"></div>'+
-    '<button class="add fbtn" data-act="add-budget">إضافة</button></div><div class="rows">';
-  if(!S.budget.length) h += '<p class="empty">مفيش بنود ميزانية.</p>';
-  S.budget.forEach(b=>{
-    const sp = spentInMonth(b.name);
-    const pct = num(b.limit) ? Math.round(sp/num(b.limit)*100) : 0;
-    h += '<div class="rrow"><span class="rn">'+esc(b.name)+'</span><span class="rv">'+fmt(sp)+' / '+fmt(b.limit)+'</span>'+bar(pct, pct>100?'#be123c':'#047857')+'<button class="del" data-act="del-budget" data-id="'+b.id+'">حذف</button></div>';
-  });
-  h += '</div></div>';
+    '<div class="lcard"><button class="lopen" data-act="open-bud"><b>بنود الميزانية</b><span class="ltag">'+(bN?ard(bN)+' بند':'مفيش بنود')+'</span></button></div></div>';
   return h;
 }
-
 
 /* ---------- شخصيتي: بروفايل ويوميات وقراية بأدلة ---------- */
 const PROFILE_Q = [
@@ -2408,6 +2388,9 @@ function pageItem(){
   if(PAGE.kind === 'day') return WDAYS.filter(x=>x.k===PAGE.id)[0] || null;
   if(PAGE.kind === 'tday') return WDAYS.filter(x=>x.k===PAGE.id)[0] || null;
   if(PAGE.kind === 'shop') return {id:'shop'};
+  if(PAGE.kind === 'tx') return {id:'tx'};
+  if(PAGE.kind === 'bud') return {id:'bud'};
+  if(PAGE.kind === 'person') return (S.people||[]).find(x=>x.id===PAGE.id) || null;
   return null;
 }
 function pageName(kind){
@@ -2419,6 +2402,9 @@ function pageTitle(kind, it){
   if(kind==='topic') return it.name || 'موضوع';
   if(kind==='day' || kind==='tday') return it.n || 'يوم';
   if(kind==='shop') return 'قائمة المشتريات';
+  if(kind==='tx') return 'الحركات';
+  if(kind==='bud') return 'ميزانية الشهر';
+  if(kind==='person') return it.name || 'التزام';
   return 'تفاصيل';
 }
 function pageSub(kind, it){
@@ -2427,6 +2413,9 @@ function pageSub(kind, it){
   if(kind==='day') return 'وجبات اليوم ده. اكتبها مرة واحدة وارجع لها.';
   if(kind==='tday') return 'تمارين اليوم ده من جدولك.';
   if(kind==='shop') return 'اللي خلص بيتشطب، والعداد بيقل لوحده.';
+  if(kind==='tx') return 'كل حركة بتاريخها، والرصيد بيتحسب منها.';
+  if(kind==='bud') return 'حد لكل بند، والمصروف بيتحسب من حركات الشهر.';
+  if(kind==='person') return 'مين مستني إيه، ومعاده امتى.';
   return '';
 }
 function pageBody(kind, it){
@@ -2476,6 +2465,43 @@ function pageBody(kind, it){
     h += '</div>';
     if(shop.filter(function(x){ return x.done; }).length) h += '<button class="mini" data-act="shop-clear">امسح اللي خلص</button>';
     return h;
+  }
+  if(kind==='tx'){
+    let h = '<div class="frow"><div class="fld"><label>النوع</label><select id="mType"><option value="start">مبلغ بداية</option><option value="income">دخل</option><option value="expense">مصروف</option></select></div>'+
+      '<div class="fld"><label>المبلغ</label><input id="mAmount" type="number" min="0" step="any" placeholder="0"></div></div>'+
+      '<div class="frow"><div class="fld"><label>البند</label><input id="mCat" placeholder="مثال: أكل"></div>'+
+      '<div class="fld"><label>التاريخ</label><input id="mDate" type="date" value="'+iso()+'"></div></div>'+
+      '<div class="frow"><button class="add fbtn" style="flex:1 1 100%" data-act="add-money">إضافة</button></div><div class="list">';
+    const rows = (S.money||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
+    if(!rows.length) h += '<p class="empty">مفيش حركات مسجلة.</p>';
+    rows.forEach(function(m){
+      const label = m.type==='start'?'بداية':(m.type==='income'?'دخل':'مصروف');
+      h += '<div class="item"><span class="tname">'+label+' · '+esc(m.category||'بدون بند')+'</span><span class="tag">'+fmt(m.amount)+'</span><span class="tag muted">'+esc(m.date||'')+'</span><button class="del" data-act="del-money" data-id="'+m.id+'">حذف</button></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+  if(kind==='bud'){
+    let h = '<div class="frow"><div class="fld" style="flex:2 1 0"><label>البند</label><input id="bName" placeholder="مثال: مواصلات"></div>'+
+      '<div class="fld"><label>الحد الشهري</label><input id="bLimit" type="number" min="0" step="any" placeholder="0"></div>'+
+      '<button class="add fbtn" data-act="add-budget">إضافة</button></div><div class="rows">';
+    if(!(S.budget||[]).length) h += '<p class="empty">مفيش بنود ميزانية.</p>';
+    (S.budget||[]).forEach(function(b){
+      const sp = spentInMonth(b.name);
+      const pct = num(b.limit) ? Math.round(sp/num(b.limit)*100) : 0;
+      h += '<div class="rrow"><span class="rn">'+esc(b.name)+'</span><span class="rv">'+fmt(sp)+' / '+fmt(b.limit)+'</span>'+bar(pct, pct>100?'#be123c':'#047857')+'<button class="del" data-act="del-budget" data-id="'+b.id+'">حذف</button></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+  if(kind==='person'){
+    const late = it.due && it.due < iso();
+    return '<div class="nrow"><span>مستني إيه: <b>'+esc(it.what||'')+'</b></span>'+
+      '<span>المعاد: <b>'+(it.due?esc(it.due):'من غير معاد')+(late?' · عدى':'')+'</b></span>'+
+      '<span>مين مستني: <b>'+(it.dir==='mine'?'هو مستني مني':'أنا مستني منه')+'</b></span>'+
+      '<span>الحالة: <b>'+(it.done?'خلص':'لسه فاضل')+'</b></span></div>'+
+      '<div class="ractions"><button class="add" data-act="person-toggle" data-id="'+it.id+'">'+(it.done?'رجّعها فاضلة':'خلصتها')+'</button>'+
+      '<button class="del" data-act="person-del" data-id="'+it.id+'">حذف</button></div>';
   }
   return '<p class="empty">مفيش تفاصيل لسه.</p>';
 }
@@ -2822,20 +2848,20 @@ function viewPeople(){
     '<div class="fld"><label>مين مستني</label><select id="ppDir"><option value="mine">هو مستني مني</option><option value="theirs">أنا مستني منه</option></select></div>'+
     '<button class="add fbtn" data-act="person-add">ضيف</button></div>'+
     '<p class="sline">'+(list.length ? ('فاضل '+ard(open.length)+' من '+ard(list.length)+'.') : 'مفيش التزامات مسجلة.')+'</p></div>';
-  h += '<div class="card">'+section('اللي فاضل')+'<div class="list">';
+  h += '<div class="card">'+section('اللي فاضل','كل التزام بيفتح صفحته.')+'<div class="list">';
   if(!open.length) h += '<p class="empty">مفيش حاجة فاضلة.</p>';
   open.forEach(function(x){
     const late = x.due && x.due < iso();
-    h += '<div class="crow"><button class="chk2" data-act="person-toggle" data-id="'+x.id+'">✓</button>'+
-      '<span class="tname">'+esc(x.name)+' — '+esc(x.what)+'<span class="from">'+(x.dir==='mine'?'هو مستني مني':'أنا مستني منه')+(x.due?(' · '+esc(x.due)):'')+(late?' · عدى':'')+'</span></span>'+
-      '<button class="del" data-act="person-del" data-id="'+x.id+'">حذف</button></div>';
+    h += '<div class="lcard"><button class="lopen" data-act="open-person" data-id="'+x.id+'"><b>'+esc(x.name)+'</b>'+
+      '<span class="ltag">'+(x.due?esc(x.due):'من غير معاد')+(late?' · عدى':'')+'</span></button>'+
+      '<p class="sline">'+esc(x.what)+'</p></div>';
   });
   h += '</div></div>';
   const doneList = list.filter(function(x){ return x.done; });
   if(doneList.length){
     h += '<div class="card">'+section('خلص')+'<div class="list">';
     doneList.slice(-8).forEach(function(x){
-      h += '<div class="item"><span class="tname">'+esc(x.name)+' — '+esc(x.what)+'</span><button class="del" data-act="person-del" data-id="'+x.id+'">حذف</button></div>';
+      h += '<div class="lcard"><button class="lopen" data-act="open-person" data-id="'+x.id+'"><b>'+esc(x.name)+'</b><span class="ltag">خلص</span></button><p class="sline">'+esc(x.what)+'</p></div>';
     });
     h += '</div></div>';
   }
@@ -3410,7 +3436,7 @@ document.addEventListener('click', function(e){
   if(act==='person-toggle'){
     const x=(S.people||[]).filter(y=>y.id===id)[0]; if(!x) return; x.done=!x.done; save(); render(); return;
   }
-  if(act==='person-del'){ S.people=(S.people||[]).filter(y=>y.id!==id); save(); render(); return; }
+  if(act==='person-del'){ S.people=(S.people||[]).filter(y=>y.id!==id); if(PAGE && PAGE.kind==='person') PAGE=null; save(); render(); return; }
   if(act==='dec-add'){
     const el=document.getElementById('dcTitle'); const v=el?(el.value||'').trim():'';
     if(!v) return; S.decisions.push({id:uid(), title:v, opts:[], at:iso()}); save(); render(); return;
@@ -3454,6 +3480,9 @@ document.addEventListener('click', function(e){
   if(act==='open-study'){ PAGE={kind:'study', id:id}; render(); return; }
   if(act==='open-day'){ PAGE={kind:'day', id:id}; render(); return; }
   if(act==='open-tday'){ PAGE={kind:'tday', id:id}; render(); return; }
+  if(act==='open-tx'){ PAGE={kind:'tx', id:'tx'}; render(); return; }
+  if(act==='open-bud'){ PAGE={kind:'bud', id:'bud'}; render(); return; }
+  if(act==='open-person'){ PAGE={kind:'person', id:id}; render(); return; }
   if(act==='open-topic'){ PAGE={kind:'topic', id:id}; render(); return; }
   if(act==='open-shop'){ PAGE={kind:'shop', id:'shop'}; render(); return; }
   if(act==='study-save'){
