@@ -2391,6 +2391,8 @@ function pageItem(){
   if(PAGE.kind === 'tx') return {id:'tx'};
   if(PAGE.kind === 'bud') return {id:'bud'};
   if(PAGE.kind === 'person') return (S.people||[]).find(x=>x.id===PAGE.id) || null;
+  if(PAGE.kind === 'dec') return (S.decisions||[]).find(x=>x.id===PAGE.id) || null;
+  if(PAGE.kind === 'tlog') return {id:'tlog'};
   return null;
 }
 function pageName(kind){
@@ -2405,6 +2407,8 @@ function pageTitle(kind, it){
   if(kind==='tx') return 'الحركات';
   if(kind==='bud') return 'ميزانية الشهر';
   if(kind==='person') return it.name || 'التزام';
+  if(kind==='dec') return it.title || 'قرار';
+  if(kind==='tlog') return 'آخر التسجيلات';
   return 'تفاصيل';
 }
 function pageSub(kind, it){
@@ -2416,6 +2420,8 @@ function pageSub(kind, it){
   if(kind==='tx') return 'كل حركة بتاريخها، والرصيد بيتحسب منها.';
   if(kind==='bud') return 'حد لكل بند، والمصروف بيتحسب من حركات الشهر.';
   if(kind==='person') return 'مين مستني إيه، ومعاده امتى.';
+  if(kind==='dec') return 'الخيارات جنب بعض، وقيّم كل واحد من ٥.';
+  if(kind==='tlog') return 'كل تسجيل وقت، ومعاه حذف.';
   return '';
 }
 function pageBody(kind, it){
@@ -2502,6 +2508,37 @@ function pageBody(kind, it){
       '<span>الحالة: <b>'+(it.done?'خلص':'لسه فاضل')+'</b></span></div>'+
       '<div class="ractions"><button class="add" data-act="person-toggle" data-id="'+it.id+'">'+(it.done?'رجّعها فاضلة':'خلصتها')+'</button>'+
       '<button class="del" data-act="person-del" data-id="'+it.id+'">حذف</button></div>';
+  }
+  if(kind==='dec'){
+    const opts = it.opts || [];
+    const best = opts.slice().sort(function(a,b){ return num(b.score)-num(a.score); })[0];
+    let h = '<p class="sline">'+((best && num(best.score)>0) ? ('الأعلى دلوقتي: '+esc(best.name)+' ('+ard(num(best.score))+'/٥)') : 'لسه مفيش تقييم.')+'</p><div class="cmp">';
+    if(!opts.length) h += '<p class="empty">مفيش خيارات لسه. ضيف أول خيار تحت.</p>';
+    opts.forEach(function(o){
+      h += '<div class="cmpcol"><b>'+esc(o.name)+'</b>'+
+        '<div class="scor"><button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="1">١</button>'+
+        '<button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="2">٢</button>'+
+        '<button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="3">٣</button>'+
+        '<button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="4">٤</button>'+
+        '<button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="5">٥</button></div>'+
+        '<div class="sline">التقييم: '+ard(num(o.score))+' من ٥</div>'+
+        '<input id="dcn-'+o.id+'" value="'+esc(o.note||'')+'" placeholder="ملاحظة">'+
+        '<button class="mini" data-act="dec-note" data-id="'+o.id+'">احفظ الملاحظة</button></div>';
+    });
+    h += '</div><div class="row"><input id="dcNew-'+it.id+'" placeholder="خيار تاني" autocomplete="off"><button class="mini" data-act="dec-opt" data-id="'+it.id+'">ضيف خيار</button>'+
+      '<button class="del" data-act="dec-del" data-id="'+it.id+'">امسح القرار</button></div>';
+    return h;
+  }
+  if(kind==='tlog'){
+    const last = (S.timelog||[]).slice(-20).reverse();
+    let h = '<div class="list">';
+    if(!last.length) h += '<p class="empty">مفيش تسجيلات لسه.</p>';
+    last.forEach(function(x){
+      const a = AREAS.filter(function(y){ return y.id===x.area; })[0];
+      h += '<div class="item"><span class="tname">'+(a?a.name:'—')+' · '+ard(num(x.mins))+' دقيقة</span><span class="tag">'+esc(x.date||'')+'</span><button class="del" data-act="time-del" data-id="'+x.id+'">حذف</button></div>';
+    });
+    h += '</div>';
+    return h;
   }
   return '<p class="empty">مفيش تفاصيل لسه.</p>';
 }
@@ -2874,26 +2911,16 @@ function viewDecisions(){
   h += '<div class="card">'+section('قرار جديد','اكتب القرار، وبعدها ضيف الخيارات.')+
     '<div class="row"><input id="dcTitle" placeholder="مثال: أذاكر فين؟" autocomplete="off"><button class="add" data-act="dec-add">ابدأ</button></div></div>';
   if(!list.length) h += '<div class="card"><p class="empty">مفيش قرارات مفتوحة.</p></div>';
-  list.slice().reverse().forEach(function(dc){
-    const opts = dc.opts || [];
-    const best = opts.slice().sort(function(a,b){ return num(b.score)-num(a.score); })[0];
-    h += '<div class="card">'+section(dc.title, (best && num(best.score)>0) ? ('الأعلى دلوقتي: '+esc(best.name)+' ('+ard(best.score)+'/٥)') : 'لسه مفيش تقييم.')+
-      '<div class="cmp">';
-    opts.forEach(function(o){
-      h += '<div class="cmpcol"><b>'+esc(o.name)+'</b>'+
-        '<div class="scor"><button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="1">١</button>'+
-        '<button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="2">٢</button>'+
-        '<button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="3">٣</button>'+
-        '<button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="4">٤</button>'+
-        '<button class="mini" data-act="dec-score" data-id="'+o.id+'" data-v="5">٥</button></div>'+
-        '<div class="sline">التقييم: '+ard(num(o.score))+' من ٥</div>'+
-        '<input id="dcn-'+o.id+'" value="'+esc(o.note||'')+'" placeholder="ملاحظة">'+
-        '<button class="mini" data-act="dec-note" data-id="'+o.id+'">احفظ الملاحظة</button></div>';
+  else {
+    h += '<div class="card">'+section('قراراتك','كل قرار بيفتح صفحته: الخيارات جنب بعض والتقييم.')+'<div class="list">';
+    list.slice().reverse().forEach(function(dc){
+      const opts = dc.opts || [];
+      const best = opts.slice().sort(function(a,b){ return num(b.score)-num(a.score); })[0];
+      h += '<div class="lcard"><button class="lopen" data-act="open-dec" data-id="'+dc.id+'"><b>'+esc(dc.title)+'</b>'+
+        '<span class="ltag">'+((best && num(best.score)>0) ? (esc(best.name)+' · '+ard(num(best.score))+'/٥') : 'لسه مفيش تقييم')+'</span></button></div>';
     });
-    h += '</div>'+
-      '<div class="row"><input id="dcNew-'+dc.id+'" placeholder="خيار تاني" autocomplete="off"><button class="mini" data-act="dec-opt" data-id="'+dc.id+'">ضيف خيار</button>'+
-      '<button class="del" data-act="dec-del" data-id="'+dc.id+'">امسح القرار</button></div></div>';
-  });
+    h += '</div></div>';
+  }
   return h;
 }
 
@@ -2921,7 +2948,9 @@ function viewTime(){
   h += '</div></div>';
   const last = (S.timelog||[]).slice(-8).reverse();
   if(last.length){
-    h += '<div class="card">'+section('آخر التسجيلات')+'<div class="list">';
+    h += '<div class="card">'+section('آخر التسجيلات','كل التسجيلات في صفحة واحدة.')+
+      '<div class="lcard"><button class="lopen" data-act="open-tlog"><b>آخر التسجيلات</b><span class="ltag">'+ard((S.timelog||[]).length)+' تسجيل</span></button></div>';
+    h += '<div class="list">';
     last.forEach(function(x){
       const a = AREAS.filter(function(y){ return y.id===x.area; })[0];
       h += '<div class="item"><span class="tname">'+(a?a.name:'—')+' · '+ard(num(x.mins))+' دقيقة</span><span class="tag">'+esc(x.date||'')+'</span><button class="del" data-act="time-del" data-id="'+x.id+'">حذف</button></div>';
@@ -3457,7 +3486,7 @@ document.addEventListener('click', function(e){
     (S.decisions||[]).forEach(function(dc){ (dc.opts||[]).forEach(function(o){ if(o.id===id) o.note=v; }); });
     save(); render(); return;
   }
-  if(act==='dec-del'){ S.decisions=(S.decisions||[]).filter(x=>x.id!==id); save(); render(); return; }
+  if(act==='dec-del'){ if(PAGE && PAGE.kind==='dec') PAGE=null; S.decisions=(S.decisions||[]).filter(x=>x.id!==id); save(); render(); return; }
   if(act==='time-add'){
     const a=document.getElementById('tmArea'), m=document.getElementById('tmMins');
     const mins=parseInt((m&&m.value)||'',10);
@@ -3483,6 +3512,8 @@ document.addEventListener('click', function(e){
   if(act==='open-tx'){ PAGE={kind:'tx', id:'tx'}; render(); return; }
   if(act==='open-bud'){ PAGE={kind:'bud', id:'bud'}; render(); return; }
   if(act==='open-person'){ PAGE={kind:'person', id:id}; render(); return; }
+  if(act==='open-dec'){ PAGE={kind:'dec', id:id}; render(); return; }
+  if(act==='open-tlog'){ PAGE={kind:'tlog', id:'tlog'}; render(); return; }
   if(act==='open-topic'){ PAGE={kind:'topic', id:id}; render(); return; }
   if(act==='open-shop'){ PAGE={kind:'shop', id:'shop'}; render(); return; }
   if(act==='study-save'){
