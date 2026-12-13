@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام حياتي — نسخة تجريبية</title>
+<style>
+:root{
+  --bg:#0b0b0e; --card:#151519; --card2:#1c1c22; --ink:#f3efe8; --muted:#98938b; --line:#27272f;
+  --accent:#e0a02a; --accent-soft:#2a2214; --accent-ink:#171006; --danger:#d8452f; --r:14px;
+  --row:40px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6}
+button{font-family:inherit;color:inherit}
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+/* ============ rail ============ */
+.rail{background:#0e0e12;border-left:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 10px 12px;font-weight:700;font-size:16px;letter-spacing:-.2px}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.lbl{font-size:11px;color:var(--muted);padding:14px 10px 6px;letter-spacing:.4px}
+.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:#cfcac2;font-size:14.5px;cursor:pointer;border:0;background:none;width:100%;text-align:start}
+.item:hover{background:var(--card)}
+.item.on{background:var(--accent-soft);color:var(--ink);box-shadow:inset -2px 0 0 var(--accent)}
+.item .ico{width:15px;height:15px;border-radius:5px;border:1.5px solid #5c574f;flex:0 0 auto}
+.item.on .ico{border-color:var(--accent);background:rgba(224,160,42,.25)}
+.item .n{margin-inline-start:auto;font-size:11.5px;color:var(--muted);background:var(--card2);border-radius:8px;padding:0 7px}
+.rail .sp{flex:1}
+/* ============ top ============ */
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;background:rgba(11,11,14,.94);backdrop-filter:blur(8px)}
+.search{flex:1;max-width:540px;display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 12px;color:var(--muted);font-size:14px;cursor:text;white-space:nowrap;overflow:hidden}
+.search kbd{margin-inline-start:auto;font-family:inherit;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--muted)}
+.tbtn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.tbtn:hover{border-color:#3a3a44}
+.tbtn.acc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.tbtn.acc:hover{filter:brightness(1.06)}
+.av{width:32px;height:32px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:13px}
+/* ============ content ============ */
+.wrap{padding:24px;max-width:1160px;width:100%;margin:0 auto}
+.h1{font-size:25px;font-weight:700;letter-spacing:-.6px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.crumb{color:var(--muted);font-size:12.5px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{margin:0 0 10px;font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.split{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
+.kpi{font-size:32px;font-weight:700;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.bar{height:6px;border-radius:5px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.bar.soft i{background:#6f6a5c}
+/* rows: Things-like quiet list */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:11px;min-height:var(--row);padding:4px 0;border-top:1px solid var(--line);cursor:pointer}
+.li:first-child{border-top:0}
+.li:hover .t{color:#fff}
+.cb{width:17px;height:17px;border-radius:50%;border:1.5px solid #5c574f;flex:0 0 auto;display:grid;place-items:center;font-size:11px;color:var(--accent-ink)}
+.cb.on{background:var(--accent);border-color:var(--accent)}
+.li .t{flex:1;font-size:14.5px;transition:color .12s}
+.li .t.done{color:var(--muted);text-decoration:line-through}
+.area{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.pill{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 8px;background:var(--card2)}
+.cap{display:flex;gap:8px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--muted);font-size:13.5px;margin-top:10px;cursor:text}
+.cap input{flex:1;background:none;border:0;color:var(--ink);font-family:inherit;font-size:13.5px;outline:none}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.row .nm{flex:1;font-size:14px}
+.row .v{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:left}
+/* day card */
+.daycard{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.clock{font-size:29px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+/* chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--card);color:#cfcac2;border-radius:20px;padding:5px 12px;cursor:pointer}
+.chip:hover{border-color:#3a3a44}
+.chip.on{background:var(--accent-soft);border-color:#4a3a15;color:var(--ink)}
+/* tree */
+.tree{display:flex;flex-direction:column;gap:8px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer}
+.node:hover{border-color:#3a3a44}
+.node.sel{border-color:#4a3a15;box-shadow:inset -2px 0 0 var(--accent)}
+.node .top2{display:flex;align-items:center;gap:9px}
+.node .ttl{font-size:14.5px;font-weight:600}
+.node .meta{color:var(--muted);font-size:11.5px;margin-inline-start:auto;white-space:nowrap}
+.node.l2{margin-inline-start:24px;background:#121216}
+.node.l3{margin-inline-start:48px;background:#101014}
+.node.l4{margin-inline-start:72px;background:transparent;border-style:dashed;padding:8px 12px}
+.tw{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;background:none;cursor:pointer;line-height:1.5}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:sticky;top:80px}
+.panel h2{margin:0 0 2px;font-size:17px;letter-spacing:-.3px}
+.panel .pm{color:var(--muted);font-size:12px;margin:0 0 12px}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
+.kv span:last-child{color:var(--muted)}
+.pbtn{width:100%;margin-top:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:13.5px;cursor:pointer}
+.pbtn:hover{border-color:#3a3a44}
+.pbtn.acc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+/* ritual */
+.ritual{background:linear-gradient(180deg,#191207,#151519);border:1px solid #3a2d12;border-radius:var(--r);padding:18px}
+.ritual h2{margin:0 0 4px;font-size:18px}
+.ritual p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.pick{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.pick .n{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;width:20px;height:20px;display:grid;place-items:center}
+.pick.on .n{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+/* assistant */
+.asst{position:fixed;inset-block:0;inset-inline-end:0;width:390px;max-width:92vw;background:#0e0e12;border-inline-start:1px solid var(--line);transform:translateX(-102%);transition:transform .18s ease;z-index:40;display:flex;flex-direction:column}
+.asst.open{transform:none}
+.asst .ah{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.asst .ah b{font-size:14.5px}
+.asst .msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.msg{font-size:13.5px;padding:9px 11px;border-radius:11px;max-width:92%}
+.msg.u{background:var(--card2);align-self:flex-start}
+.msg.a{background:var(--accent-soft);border:1px solid #3a2d12;align-self:flex-end}
+.msg .cite{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.asst .af{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px}
+.asst .af input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink);font-family:inherit;font-size:13.5px;outline:none}
+/* palette */
+.pal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:50;padding-top:12vh;justify-content:center}
+.pal.open{display:flex}
+.palbox{width:560px;max-width:92vw;background:#14141a;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5);height:fit-content}
+.palbox input{width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 16px;color:var(--ink);font-family:inherit;font-size:15px;outline:none}
+.palist{max-height:46vh;overflow-y:auto;padding:6px}
+.pitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:14px;cursor:pointer}
+.pitem.on,.pitem:hover{background:var(--accent-soft)}
+.pitem .k{margin-inline-start:auto;font-size:11px;color:var(--muted)}
+/* mobile */
+.mbar{display:none}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:45;align-items:flex-end}
+.sheet.open{display:flex}
+.sheetbox{width:100%;background:#111116;border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:12px 12px 20px}
+.badge{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 9px;margin-inline-start:8px}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  .top{padding:10px 12px;gap:8px}
+  .search{font-size:13px;padding:8px 10px}
+  .search kbd{display:none}
+  .tbtn.acc span{display:none}
+  .wrap{padding:14px 12px 84px}
+  .h1{font-size:21px}
+  .g3,.g2,.split{grid-template-columns:minmax(0,1fr)}
+  .kpi{font-size:26px}
+  .panel{position:static}
+  .node.l2{margin-inline-start:10px}
+  .node.l3{margin-inline-start:20px}
+  .node.l4{margin-inline-start:30px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  .chip{white-space:nowrap}
+  .mbar{display:flex;position:fixed;inset-inline:0;bottom:0;background:#0e0e12;border-top:1px solid var(--line);padding:6px 8px;gap:4px;z-index:30}
+  .mbar .mb{flex:1;text-align:center;font-size:11px;color:var(--muted);padding:6px 0;border-radius:9px;background:none;border:0}
+  .mbar .mb.on{color:var(--accent);background:var(--accent-soft)}
+  .asst{width:100%;max-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <div class="top">
+      <div class="search" onclick="openPal()">⌕ دوّر على حاجة…<kbd>⌘K</kbd></div>
+      <button class="tbtn acc" onclick="quickCapture()">+ <span>التقط</span></button>
+      <button class="tbtn" onclick="toggleAsst()" title="المساعد">المساعد</button>
+      <div class="av">م</div>
+    </div>
+    <div class="wrap" id="view"></div>
+  </div>
+</div>
+<div class="mbar" id="mbar"></div>
+
+<div class="asst" id="asst">
+  <div class="ah"><b>المساعد</b><span class="badge">من صفوفك بس</span><button class="tbtn" style="margin-inline-start:auto" onclick="toggleAsst()">×</button></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="af"><input id="asstIn" placeholder="اسألني عن يومك أو أهدافك…" onkeydown="if(event.key==='Enter')asstSend()"><button class="tbtn acc" onclick="asstSend()">إرسال</button></div>
+</div>
+
+<div class="pal" id="pal" onclick="if(event.target===this)closePal()">
+  <div class="palbox">
+    <input id="palIn" placeholder="اكتب اسم صفحة، هدف، عادة، أو أمر…" oninput="palRender()" onkeydown="palKey(event)">
+    <div class="palist" id="palList"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="sheetbox" id="sheetBox"></div></div>
+
+<script>
+const AREAS=[
+  {id:'salah',name:'الصلاة والروحانيات',c:'#d4a017'},
+  {id:'body', name:'الجسم والصحة',      c:'#e0703c'},
+  {id:'mind', name:'العقل والثقافة',    c:'#5b8fd6'},
+  {id:'study',name:'المذاكرة والتخصص',  c:'#9b7bd4'},
+  {id:'work', name:'الشغل والفلوس',     c:'#c9a86a'},
+  {id:'time', name:'الوقت والتنظيم',    c:'#7f93b8'},
+  {id:'self', name:'النفس والعلاقات',   c:'#cf8fa6'}
+];
+const areaOf=id=>AREAS.find(a=>a.id===id)||AREAS[0];
+
+const SECTIONS=[
+  {id:'home',  name:'الرئيسية'},
+  {id:'goals', name:'الأهداف'},
+  {id:'habits',name:'العادات'},
+  {id:'study', name:'المذاكرة'},
+  {id:'money', name:'الفلوس'},
+  {id:'topics',name:'المواضيع'},
+  {id:'self',  name:'شخصيتي'},
+  {id:'space', name:'المساحة الحرة'},
+  {id:'review',name:'المراجعة'}
+];
+const TOOLS=[{id:'chat',name:'المساعد'},{id:'session',name:'جلسة شغل'},{id:'guide',name:'الدليل'}];
+
+let ST={
+  section:'home', area:'all', sel:'y1', plan:false, planPick:[],
+  started:false, startedAt:null, tick:null,
+  asst:[], asstOpen:false, palOpen:false, palIdx:0, palItems:[], sheet:false,
+  tree:[
+    {id:'y1',lvl:1,area:'time',  text:'أخلص سنة تانية هندسة',  pct:35,parent:null},
+    {id:'q1',lvl:2,area:'time',  text:'أخلص ٤ مواد',           pct:50,parent:'y1'},
+    {id:'w1',lvl:3,area:'study', text:'أخلص ٣ محاضرات',        pct:66,parent:'q1'},
+    {id:'y2',lvl:1,area:'body',  text:'أنزل ٧ كيلو',           pct:20,parent:null},
+    {id:'q2',lvl:2,area:'body',  text:'جيم ٣ مرات في الأسبوع', pct:40,parent:'y2'},
+    {id:'w2',lvl:3,area:'body',  text:'أتمرن ٣ أيام',          pct:33,parent:'q2'},
+    {id:'y3',lvl:1,area:'salah', text:'أختم القرآن في السنة',  pct:28,parent:null},
+    {id:'q3',lvl:2,area:'salah', text:'أخلص ٥ أجزاء في الربع', pct:40,parent:'y3'}
+  ],
+  tasks:[
+    {id:'t1',text:'مراجعة رياضة ٢',        area:'study',parent:'w1',min:25,done:false,today:true},
+    {id:'t2',text:'أخلص محاضرة الفيزياء',  area:'study',parent:'w1',min:45,done:false,today:true},
+    {id:'t3',text:'تمرين ظهر',             area:'body', parent:'w2',min:30,done:false,today:true},
+    {id:'t4',text:'قرآن جزء',              area:'salah',parent:'q3',min:20,done:false,today:false},
+    {id:'t5',text:'أراجع ملاحظات الأسبوع', area:'time', parent:'q1',min:15,done:false,today:false}
+  ],
+  habits:[
+    {id:'h1',name:'صلاة الفجر في وقتها',area:'salah',every:'يومي',   streak:12,done:true},
+    {id:'h2',name:'قرآن جزء',           area:'salah',every:'كل ٣ أيام',streak:4, done:false},
+    {id:'h3',name:'قراية ٢٠ صفحة',      area:'mind', every:'يومي',   streak:7, done:false},
+    {id:'h4',name:'تمرين ٢٠ دقيقة',      area:'body', every:'يومي',   streak:3, done:true}
+  ],
+  appts:[{t:'١٠:٠٠ ص',name:'محاضرة فيزياء'},{t:'٦:٠٠ م',name:'مكالمة مع دكتور المادة'}],
+  inbox:[{id:'i1',text:'أكلم دكتور المادة عن المشروع'}],
+  review:[{d:'أمس',good:'ذاكرت ساعتين',hard:'قعدت على الموبايل كتير'},{d:'قبلها',good:'صليت الفجر في وقتها',hard:'نمت متأخر'}],
+  msgs:[{r:'a',t:'أنا هنا. اسألني عن يومك، أهدافك، أو عاداتك، وهجاوبك من صفوفك بس.',cite:'مفيش حاجة مخترعة'}]
+};
+
+/* ---------- helpers ---------- */
+const el=id=>document.getElementById(id);
+const todayTasks=()=>ST.tasks.filter(t=>t.today);
+const inArea=x=>ST.area==='all'||x.area===ST.area;
+const pct=a=>Math.round(a);
+const donePct=()=>{const a=todayTasks(); if(!a.length) return 0; return pct(a.filter(t=>t.done).length/a.length*100);};
+const habitsDue=()=>ST.habits.filter(h=>!h.done).length;
+const yearPct=()=>{const y=ST.tree.filter(n=>n.lvl===1&&inArea(n)); if(!y.length) return 0; return pct(y.reduce((s,n)=>s+n.pct,0)/y.length);};
+const kids=id=>ST.tree.filter(n=>n.parent===id);
+
+/* ---------- rail ---------- */
+function renderRail(){
+  const inTools=TOOLS.some(t=>t.id===ST.section);
+  let h='<div class="brand"><span class="dot"></span>نظام حياتي</div>';
+  SECTIONS.forEach(s=>{
+    h+='<button class="item'+(ST.section===s.id?' on':'')+'" onclick="go(\''+s.id+'\')"><span class="ico"></span>'+s.name+
+       (s.id==='goals'?'<span class="n">'+ST.tree.filter(n=>n.lvl===1).length+'</span>':'')+
+       (s.id==='habits'?'<span class="n">'+ST.habits.length+'</span>':'')+'</button>';
+  });
+  h+='<div class="lbl">أدوات</div>';
+  TOOLS.forEach(t=>{ h+='<button class="item'+(ST.section===t.id?' on':'')+'" onclick="tool(\''+t.id+'\')"><span class="ico"></span>'+t.name+'</button>'; });
+  h+='<div class="sp"></div><button class="item" onclick="go(\'guide\')"><span class="ico"></span>الدليل</button><button class="item" onclick="alert(\'الحساب — نسخة تجريبية\')"><span class="ico"></span>الحساب</button>';
+  el('rail').innerHTML=h;
+  const mb=[['home','الرئيسية'],['goals','الأهداف'],['habits','العادات'],['review','المراجعة'],['more','⋯']];
+  el('mbar').innerHTML=mb.map(m=>'<button class="mb'+(ST.section===m[0]?' on':'')+'" onclick="'+(m[0]==='more'?'openSheet()':'go(\''+m[0]+'\')')+'">'+m[1]+'</button>').join('');
+}
+
+/* ---------- views ---------- */
+function viewHome(){
+  const t=todayTasks(), dn=t.filter(x=>x.done).length;
+  let h='<h1 class="h1">أهلاً محمد</h1><p class="sub">الحد ١٣ ديسمبر · الأسبوع ٥٠ · باقي ١٨ يوم على آخر السنة</p>';
+  h+='<div class="grid g3" style="margin-bottom:14px">'+
+     card('نسبة أهداف السنة','<div class="kpi">'+yearPct()+'<small>%</small></div><div class="bar" style="margin-top:9px"><i style="width:'+yearPct()+'%"></i></div>')+
+     card('مهام النهارده','<div class="kpi">'+dn+'<small> من '+t.length+'</small></div><div class="bar" style="margin-top:9px"><i style="width:'+donePct()+'%"></i></div>')+
+     card('عادات مستحقة','<div class="kpi">'+habitsDue()+'<small> لسه</small></div><div class="bar soft" style="margin-top:9px"><i style="width:'+pct((ST.habits.filter(x=>x.done).length/ST.habits.length)*100)+'%"></i></div>')+
+     '</div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="daycard">'+
+     '<div style="flex:1;min-width:180px"><div style="font-size:12.5px;color:var(--muted)">يومك</div>'+
+     '<div style="font-size:16px;font-weight:600">'+(ST.started?'شغّال':'لسه مبدأتش')+' · نهاية اليوم ١١:٠٠م</div></div>'+
+     '<div class="clock" id="clock">'+clockText()+'</div>'+
+     (ST.started? '<button class="tbtn" onclick="endDay()">اقفل اليوم</button>'
+               : '<button class="tbtn acc" onclick="startDay()">ابدأ اليوم</button>')+
+     '<button class="tbtn" onclick="go(\'session\')">جلسة شغل</button></div></div>';
+  if(ST.plan) h+=ritualHtml();
+  h+='<div class="grid g2">';
+  h+='<div>'+card('مهام النهارده', listTasks(t) + '<div class="cap" onclick="quickCapture()">+ زوّد مهمة للنهارده…</div>')+
+        card('عادات النهارده', listHabits()) + '</div>';
+  h+='<div>'+card('أهدافي السبعة', areaRows()) + card('مواعيد النهارده', listAppts()) + card('الصندوق', listInbox()) + '</div>';
+  h+='</div>';
+  return h;
+}
+function card(title,body,extra){return '<div class="card" style="margin-bottom:14px;'+(extra||'')+'"><h3>'+title+'</h3>'+body+'</div>';}
+function listTasks(arr){
+  if(!arr.length) return '<div class="li" style="border:0;color:var(--muted);cursor:default">مفيش مهام للنهارده</div>';
+  return '<div class="list">'+arr.map(t=>'<div class="li" onclick="toggleTask(\''+t.id+'\')"><span class="cb'+(t.done?' on':'')+'">'+(t.done?'✓':'')+'</span><span class="t'+(t.done?' done':'')+'">'+t.text+'</span><span class="area" style="background:'+areaOf(t.area).c+'"></span><span class="pill">'+t.min+' د</span></div>').join('')+'</div>';
+}
+function listHabits(){
+  return '<div class="list">'+ST.habits.map(h=>'<div class="li" onclick="toggleHabit(\''+h.id+'\')"><span class="cb'+(h.done?' on':'')+'">'+(h.done?'✓':'')+'</span><span class="t'+(h.done?' done':'')+'">'+h.name+'</span><span class="pill">'+h.every+'</span><span class="pill">'+h.streak+' يوم</span></div>').join('')+'</div>';
+}
+function areaRows(){
+  return AREAS.map(a=>{
+    const g=ST.tree.filter(n=>n.lvl===1&&n.area===a.id);
+    const v=g.length?pct(g.reduce((s,n)=>s+n.pct,0)/g.length):0;
+    return '<div class="row"><span class="area" style="background:'+a.c+'"></span><span class="nm">'+a.name+'</span><div class="bar" style="flex:0 0 64px"><i style="width:'+v+'%"></i></div><span class="v">'+v+'%</span></div>';
+  }).join('');
+}
+function listAppts(){
+  return ST.appts.length? '<div class="list">'+ST.appts.map(a=>'<div class="li" style="cursor:default"><span class="pill">'+a.t+'</span><span class="t">'+a.name+'</span></div>').join('')+'</div>' : '<div style="color:var(--muted);font-size:13.5px">مفيش مواعيد النهارده</div>';
+}
+function listInbox(){
+  let h=ST.inbox.length? '<div class="list">'+ST.inbox.map(i=>'<div class="li" onclick="planFrom(\''+i.id+'\')"><span class="t">'+i.text+'</span><span class="pill">لسه</span></div>').join('')+'</div>' : '<div style="color:var(--muted);font-size:13.5px">الصندوق فاضي</div>';
+  return h+'<div class="cap" onclick="quickCapture()">اكتب أي حاجة بسرعة…</div>';
+}
+function ritualHtml(){
+  const opts=ST.tasks.filter(t=>!t.today);
+  return '<div class="ritual" style="margin-bottom:14px"><h2>خطة النهارده</h2><p>اختار حاجة واحدة أو اتنين من أسبوعك تدخل النهارده. مش لازم تختار كل حاجة.</p>'+
+    (opts.length? opts.map(t=>'<div class="pick'+(ST.planPick.includes(t.id)?' on':'')+'" onclick="pickTask(\''+t.id+'\')"><span class="n">'+(ST.planPick.includes(t.id)?'✓':'')+'</span><span style="flex:1">'+t.text+'</span><span class="pill">'+areaOf(t.area).name+'</span></div>').join('')
+      : '<div style="color:var(--muted);font-size:13.5px">كل مهام أسبوعك داخلة النهارده خلاص</div>')+
+    '<div style="display:flex;gap:8px;margin-top:14px"><button class="tbtn acc" onclick="confirmPlan()">ابدأ اليوم بـ'+ST.planPick.length+' مهمة</button><button class="tbtn" onclick="ST.plan=false;render()">بعدين</button></div></div>';
+}
+function viewGoals(){
+  const nodes=ST.tree.filter(inArea);
+  let h='<div class="crumb">الرئيسية ‹ الأهداف</div><div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div style="flex:1"><h1 class="h1">الأهداف</h1><p class="sub" style="margin:0">سنة ← ربع ← أسبوع ← مهام. كل حاجة مربوطة بأصلها.</p></div><button class="tbtn acc" onclick="addGoal()">+ هدف سنة</button></div>';
+  h+='<div class="chips">'+['all'].concat(AREAS.map(a=>a.id)).map(id=>'<span class="chip'+(ST.area===id?' on':'')+'" onclick="setArea(\''+id+'\')">'+(id==='all'?'الكل':areaOf(id).name)+'</span>').join('')+'</div>';
+  h+='<div class="grid split">';
+  h+='<div class="tree">';
+  if(!nodes.length) h+='<div class="card" style="color:var(--muted)">مفيش أهداف في المحور ده</div>';
+  nodes.forEach(n=>{
+    const t=ST.tasks.filter(x=>x.parent===n.id);
+    const label=n.lvl===1?'سنوي':n.lvl===2?'ربع سنوي':'أسبوعي';
+    h+='<div class="node l'+n.lvl+(ST.sel===n.id?' sel':'')+'" onclick="ST.sel=\''+n.id+'\';render()">'+
+       '<div class="top2"><span class="area" style="background:'+areaOf(n.area).c+'"></span><span class="ttl">'+n.text+'</span>'+
+       '<span class="meta">'+label+' · '+n.pct+'%</span></div>'+
+       '<div class="bar" style="margin-top:9px"><i style="width:'+n.pct+'%"></i></div></div>';
+    if(n.lvl===3) t.forEach(x=>{
+      h+='<div class="node l4" onclick="event.stopPropagation();toggleTask(\''+x.id+'\')"><div class="top2"><span class="cb'+(x.done?' on':'')+'">'+(x.done?'✓':'')+'</span><span class="ttl" style="font-weight:500;font-size:13.5px">'+x.text+'</span><span class="meta">مهمة · '+(x.today?'النهارده':'في الأسبوع')+'</span></div></div>';
+    });
+  });
+  h+='</div>';
+  const s=ST.tree.find(n=>n.id===ST.sel)||nodes[0];
+  if(s){
+    const ch=ST.tree.filter(n=>n.parent===s.id), ts=ST.tasks.filter(x=>x.parent===s.id);
+    h+='<div class="panel"><h2>'+s.text+'</h2><p class="pm">'+(s.lvl===1?'سنوي':s.lvl===2?'ربع سنوي':'أسبوعي')+' · '+areaOf(s.area).name+'</p>'+
+       '<div class="kv"><span>التقدم</span><span>'+s.pct+'%</span></div>'+
+       '<div class="kv"><span>تحته مباشرة</span><span>'+ch.length+'</span></div>'+
+       '<div class="kv"><span>مهام مربوطة</span><span>'+ts.length+'</span></div>'+
+       '<div class="kv"><span>داخل النهارده</span><span>'+ts.filter(x=>x.today).length+'</span></div>'+
+       '<button class="pbtn acc" onclick="planWeek()">افتح خطة الأسبوع</button>'+
+       '<button class="pbtn" onclick="addChild(\''+s.id+'\')">+ زوّد تحته</button>'+
+       '<button class="pbtn" onclick="ST.area=\''+s.area+'\';render()">افلتر بالمحور</button></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function viewHabits(){
+  let h='<div class="crumb">الرئيسية ‹ العادات</div><h1 class="h1">العادات</h1><p class="sub">اللي بتعمله كل يوم أو كل كام يوم، بعدّاد مش بمزاج.</p>';
+  h+='<div class="chips">'+['all'].concat(AREAS.map(a=>a.id)).map(id=>'<span class="chip'+(ST.area===id?' on':'')+'" onclick="setArea(\''+id+'\')">'+(id==='all'?'الكل':areaOf(id).name)+'</span>').join('')+'</div>';
+  h+='<div class="grid g2">';
+  h+=card('عادات النهارده', ST.habits.filter(inArea).map(x=>'<div class="li" onclick="toggleHabit(\''+x.id+'\')"><span class="cb'+(x.done?' on':'')+'">'+(x.done?'✓':'')+'</span><span class="t'+(x.done?' done':'')+'">'+x.name+'</span><span class="area" style="background:'+areaOf(x.area).c+'"></span><span class="pill">'+x.every+'</span></div>').join('')+'<div class="cap" onclick="addHabit()">+ عادة جديدة…</div>');
+  h+=card('عدّادات الأسبوع', ST.habits.map(x=>'<div class="row"><span class="area" style="background:'+areaOf(x.area).c+'"></span><span class="nm">'+x.name+'</span><div class="bar" style="flex:0 0 70px"><i style="width:'+Math.min(100,x.streak*7)+'%"></i></div><span class="v">'+x.streak+' يوم</span></div>').join(''));
+  h+='</div>';
+  return h;
+}
+function viewReview(){
+  const t=todayTasks(), dn=t.filter(x=>x.done).length, hd=ST.habits.filter(x=>x.done).length;
+  let h='<div class="crumb">الرئيسية ‹ المراجعة</div><h1 class="h1">المراجعة</h1><p class="sub">أرقام من صفوفك انت، مش تقديرات.</p>';
+  h+='<div class="grid g3" style="margin-bottom:14px">'+
+     card('مهام خلصتها النهارده','<div class="kpi">'+dn+'<small> من '+t.length+'</small></div>')+
+     card('عادات','<div class="kpi">'+hd+'<small> من '+ST.habits.length+'</small></div>')+
+     card('وقت الشغل','<div class="kpi">'+clockText()+'</div>')+'</div>';
+  h+='<div class="grid g2">';
+  h+=card('آخر ٣ أيام', ST.review.map(r=>'<div class="li" style="cursor:default;flex-direction:column;align-items:stretch;gap:2px"><div style="font-size:12.5px;color:var(--muted)">'+r.d+'</div><div style="font-size:14px">'+r.good+'</div><div style="font-size:12.5px;color:var(--muted)">اللي كان صعب: '+r.hard+'</div></div>').join(''));
+  h+=card('اسأل نفسك', ['إيه الحاجة اللي لو حصلت بكره الصبح تبقى الأسبوع أحسن؟','إيه اللي أكل وقتك النهارده ومش في خطتك؟','إيه أصغر خطوة لبكرة؟'].map(q=>'<div class="li" style="cursor:default"><span class="t">'+q+'</span></div>').join('')+'<button class="pbtn acc" style="margin-top:12px" onclick="closeWeek()">اقفل الأسبوع</button>');
+  h+='</div>';
+  return h;
+}
+function viewStub(id){
+  const s=SECTIONS.find(x=>x.id===id);
+  return '<div class="crumb">الرئيسية ‹ '+(s?s.name:'')+'</div><h1 class="h1">'+(s?s.name:id)+'</h1><p class="sub">الصفحة دي موجودة في الخطة، وبنفس الشكل: عنوان، فلتر محاور، وقايمة هادية. النسخة التجريبية بتبني الرئيسية والأهداف والعادات والمراجعة بس.</p><div class="card" style="color:var(--muted);font-size:13.5px">الشكل هنا هو نفسه اللي في الأقسام التانية، عشان ما تحتاجش تتعلم حاجة جديدة كل صفحة.</div>';
+}
+function viewSession(){
+  return '<div class="crumb">الرئيسية ‹ جلسة شغل</div><h1 class="h1">جلسة شغل</h1><p class="sub">تقول بتعمل إيه، العدّاد يمشي، والتطبيق يسألك سؤال كل شوية.</p>'+
+   '<div class="card" style="text-align:center;padding:34px"><div class="clock" style="font-size:44px">'+clockText()+'</div>'+
+   '<div style="color:var(--muted);margin:8px 0 18px">'+(ST.started?'الجلسة ماشية':'لسه مبدأتش')+'</div>'+
+   '<button class="tbtn acc" onclick="startDay()">'+(ST.started?'كمّل':'ابدأ')+'</button></div>';
+}
+function viewGuide(){
+  return '<div class="crumb">الرئيسية ‹ الدليل</div><h1 class="h1">الدليل</h1><p class="sub">كل حاجة في التطبيق، مكتوبة بالعامية وبمثال.</p>'+
+   ['الشريط الجانبي: كل قسم صفحة كاملة.','⌘K بيدوّر في كل حاجة وبيعمل أوامر.','خطة النهارده: تختار من أسبوعك حاجة أو اتنين.','الأهداف: سنة ← ربع ← أسبوع ← مهمة.'].map(x=>'<div class="card" style="margin-bottom:10px;font-size:14px">'+x+'</div>').join('');
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderRail();
+  const v=el('view');
+  if(ST.section==='home') v.innerHTML=viewHome();
+  else if(ST.section==='goals') v.innerHTML=viewGoals();
+  else if(ST.section==='habits') v.innerHTML=viewHabits();
+  else if(ST.section==='review') v.innerHTML=viewReview();
+  else if(ST.section==='session') v.innerHTML=viewSession();
+  else if(ST.section==='guide') v.innerHTML=viewGuide();
+  else v.innerHTML=viewStub(ST.section);
+  renderMsgs();
+}
+function go(id){ ST.section=id; ST.plan=false; closeSheet(); render(); window.scrollTo(0,0); }
+function tool(id){ if(id==='chat'){ toggleAsst(true); return;} go(id); }
+function setArea(id){ ST.area=id; render(); }
+
+/* ---------- day / timer ---------- */
+function clockText(){
+  if(!ST.startedAt) return '0:00';
+  const s=Math.floor((Date.now()-ST.startedAt)/1000);
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function startDay(){
+  if(!ST.started){ ST.started=true; ST.startedAt=Date.now();
+    if(ST.tick) clearInterval(ST.tick);
+    ST.tick=setInterval(()=>{ const c=el('clock'); if(c) c.textContent=clockText(); },1000);
+  }
+  ST.plan=false; render();
+}
+function endDay(){ ST.started=false; ST.startedAt=null; if(ST.tick){clearInterval(ST.tick);ST.tick=null;} go('review'); }
+function planWeek(){ ST.plan=true; ST.section='home'; render(); window.scrollTo(0,0); }
+function pickTask(id){ const i=ST.planPick.indexOf(id); if(i>-1) ST.planPick.splice(i,1); else ST.planPick.push(id); render(); }
+function confirmPlan(){
+  ST.planPick.forEach(id=>{ const t=ST.tasks.find(x=>x.id===id); if(t) t.today=true; });
+  ST.planPick=[]; ST.plan=false; startDay();
+}
+function toggleTask(id){ const t=ST.tasks.find(x=>x.id===id); if(t){ t.done=!t.done; render(); } }
+function toggleHabit(id){ const h=ST.habits.find(x=>x.id===id); if(h){ h.done=!h.done; h.streak+=h.done?1:-1; render(); } }
+function addGoal(){ ST.tree.push({id:'y'+Date.now(),lvl:1,area:ST.area==='all'?'time':ST.area,text:'هدف سنة جديد',pct:0,parent:null}); render(); }
+function addChild(id){ const p=ST.tree.find(n=>n.id===id); ST.tree.push({id:'n'+Date.now(),lvl:Math.min(3,p.lvl+1),area:p.area,text:'الخطوة اللي بعدها',pct:0,parent:id}); render(); }
+function addHabit(){ ST.habits.push({id:'h'+Date.now(),name:'عادة جديدة',area:'time',every:'يومي',streak:0,done:false}); render(); }
+function planFrom(){ ST.section='home'; ST.plan=true; render(); }
+function closeWeek(){ ST.review.unshift({d:'النهارده',good:'خلّصت '+todayTasks().filter(t=>t.done).length+' مهمة',hard:'لسه فيه '+habitsDue()+' عادة مستحقة'}); go('home'); }
+function quickCapture(){
+  const t=prompt('اكتب أي حاجة بسرعة (هتتحفظ في الصندوق):');
+  if(t&&t.trim()){ ST.inbox.push({id:'i'+Date.now(),text:t.trim()}); render(); }
+}
+/* ---------- assistant ---------- */
+function toggleAsst(force){
+  ST.asstOpen = force===true? true : !ST.asstOpen;
+  el('asst').classList.toggle('open',ST.asstOpen);
+  if(ST.asstOpen) setTimeout(()=>el('asstIn').focus(),120);
+}
+function asstAnswer(q){
+  const t=todayTasks(), dn=t.filter(x=>x.done).length;
+  if(/هدف|أهداف/.test(q)){
+    const y=ST.tree.filter(n=>n.lvl===1);
+    return {t:'عندك '+y.length+' أهداف سنة. أعلى واحد فيهم '+y.slice().sort((a,b)=>b.pct-a.pct)[0].text+' بنسبة '+y.slice().sort((a,b)=>b.pct-a.pct)[0].pct+'%. أقل واحد '+y.slice().sort((a,b)=>a.pct-b.pct)[0].text+' بنسبة '+y.slice().sort((a,b)=>a.pct-b.pct)[0].pct+'%.',c:'من شجرة الأهداف'};
+  }
+  if(/عادة|عادات/.test(q)){
+    return {t:'مستحق النهارده '+habitsDue()+' عادة من '+ST.habits.length+'. أعلى عدّاد عندك '+ST.habits.slice().sort((a,b)=>b.streak-a.streak)[0].name+' بـ'+ST.habits.slice().sort((a,b)=>b.streak-a.streak)[0].streak+' يوم.',c:'من صفوف العادات'};
+  }
+  if(/مذاكرة|مهم|مهام/.test(q)){
+    return {t:'النهارده '+t.length+' مهمة، خلّصت '+dn+'. أول واحدة لسه: '+(t.find(x=>!x.done)?t.find(x=>!x.done).text:'مفيش، خلّصت كله')+'.',c:'من مهام النهارده'};
+  }
+  if(/أسبوع/.test(q)) return {t:'الأسبوع ده فيه '+ST.tasks.filter(x=>!x.today).length+' مهمة لسه في الخطة، و'+dn+' خلصوا النهارده.',c:'من خطة الأسبوع'};
+  return {t:'ملخص النهارده: '+t.length+' مهمة ('+dn+' خلصوا)، '+habitsDue()+' عادة مستحقة، و'+ST.appts.length+' مواعيد. مش موجود عندي أي رقم تاني غير ده.',c:'ملخص من صفوفك'};
+}
+function asstSend(){
+  const i=el('asstIn'); const q=(i.value||'').trim(); if(!q) return; i.value='';
+  ST.msgs.push({r:'u',t:q});
+  const a=asstAnswer(q);
+  setTimeout(()=>{ ST.msgs.push({r:'a',t:a.t,cite:a.c}); renderMsgs(); },260);
+  renderMsgs();
+}
+function renderMsgs(){
+  el('msgs').innerHTML=ST.msgs.map(m=>'<div class="msg '+m.r+'">'+m.t+(m.cite?'<span class="cite">'+m.cite+'</span>':'')+'</div>').join('');
+  el('msgs').scrollTop=el('msgs').scrollHeight;
+}
+/* ---------- palette ---------- */
+function openPal(){ ST.palOpen=true; el('pal').classList.add('open'); el('palIn').value=''; ST.palIdx=0; palRender(); setTimeout(()=>el('palIn').focus(),80); }
+function closePal(){ ST.palOpen=false; el('pal').classList.remove('open'); }
+function palItemsAll(){
+  const items=[];
+  SECTIONS.forEach(s=>items.push({k:'صفحة',t:s.name,run:()=>go(s.id)}));
+  ST.tree.filter(n=>n.lvl===1).forEach(n=>items.push({k:'هدف',t:n.text,run:()=>{ST.section='goals';ST.sel=n.id;render();}}));
+  ST.tasks.forEach(t=>items.push({k:'مهمة',t:t.text,run:()=>toggleTask(t.id)}));
+  ST.habits.forEach(h=>items.push({k:'عادة',t:h.name,run:()=>toggleHabit(h.id)}));
+  items.push({k:'أمر',t:'ابدأ اليوم',run:()=>startDay()});
+  items.push({k:'أمر',t:'خطة النهارده',run:()=>{ST.plan=true;go('home');}});
+  items.push({k:'أمر',t:'افتح المساعد',run:()=>toggleAsst(true)});
+  return items;
+}
+function palRender(){
+  const q=(el('palIn').value||'').trim();
+  ST.palItems=palItemsAll().filter(i=>!q||i.t.includes(q)||i.k.includes(q)).slice(0,9);
+  el('palList').innerHTML=ST.palItems.map((i,ix)=>'<div class="pitem'+(ix===ST.palIdx?' on':'')+'" onclick="palRun('+ix+')"><span>'+i.t+'</span><span class="k">'+i.k+'</span></div>').join('')||'<div class="pitem" style="color:var(--muted)">مفيش نتايج</div>';
+}
+function palKey(e){
+  if(e.key==='Escape'){ closePal(); return; }
+  if(e.key==='ArrowDown'){ ST.palIdx=Math.min(ST.palIdx+1,ST.palItems.length-1); palRender(); e.preventDefault(); }
+  if(e.key==='ArrowUp'){ ST.palIdx=Math.max(ST.palIdx-1,0); palRender(); e.preventDefault(); }
+  if(e.key==='Enter'){ palRun(ST.palIdx); }
+}
+function palRun(i){ const it=ST.palItems[i]; if(!it) return; closePal(); it.run(); render(); }
+/* ---------- mobile sheet ---------- */
+function openSheet(){
+  ST.sheet=true; el('sheet').classList.add('open');
+  el('sheetBox').innerHTML='<div class="lbl" style="padding:4px 6px 8px">كل الأقسام</div>'+
+    SECTIONS.concat([{id:'session',name:'جلسة شغل'},{id:'guide',name:'الدليل'}]).map(s=>'<button class="item" onclick="go(\''+s.id+'\')">'+s.name+'</button>').join('')+
+    '<button class="item" onclick="closeSheet();toggleAsst(true)">المساعد</button>';
+}
+function closeSheet(){ ST.sheet=false; el('sheet').classList.remove('open'); }
+/* ---------- boot ---------- */
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); openPal(); }
+  if(e.key==='Escape'){ closePal(); closeSheet(); }
+});
+render();
+</script>
+</body>
+</html>
