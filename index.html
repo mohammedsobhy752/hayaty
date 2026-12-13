@@ -2410,7 +2410,9 @@ function authMsg(err){
   if(c.indexOf('email-already-in-use')>-1) return 'This email already has an account. Tap Sign in.';
   if(c.indexOf('weak-password')>-1) return 'Password needs at least 6 characters.';
   if(c.indexOf('invalid-email')>-1) return "That email doesn't look right.";
+  if(c.indexOf('too-many-requests')>-1 || c.indexOf('quota')>-1) return 'Too many attempts. Wait a few minutes and try again.';
   if(c.indexOf('network')>-1) return 'No connection. Try again when it is back.';
+  if(c.indexOf('requires-recent-login')>-1) return 'Sign in again, then try once more.';
   if(c.indexOf('operation-not-allowed')>-1) return 'Email sign-in is not enabled for this project.';
   return 'Something went wrong. Try again.';
 }
