@@ -79,7 +79,7 @@ function isoWhen(v) {
   const d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00');
   return isNaN(d.getTime()) ? '' : m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5];
 }
-function cleanAction(a) {
+function cleanAction(a, userText) {
   if (!a || typeof a !== 'object') return { kind: 'none' };
   const kind = KINDS.indexOf(a.kind) > -1 ? a.kind : 'none';
   if (kind === 'appt') {
@@ -94,7 +94,7 @@ function cleanAction(a) {
     if (!name) return { kind: 'none' };
     let cadence = ['daily', 'weekly', 'once'].indexOf(a.cadence) > -1 ? a.cadence : 'weekly';
     /* التكرار بنقراه من كلامه هو، مش من تخمين الموديل */
-    const src = clipText(name + ' ' + (a.cadence || ''), 240);
+    const src = clipText(name + ' ' + (a.cadence || '') + ' ' + (userText || ''), 400);
     if (/كل\s*يوم|يومي|يومياً|يوميا/i.test(src)) cadence = 'daily';
     else if (/كل\s*أسبوع|كل\s*اسبوع|أسبوعي|اسبوعي/i.test(src)) cadence = 'weekly';
     else if (/مرة\s*واحدة/i.test(src)) cadence = 'once';
@@ -301,7 +301,7 @@ module.exports = async function handler(req, res) {
   /* لو رجّع JSON بنستخدمه؛ لو رجّع كلام عادي، بنعرضه كرد من غير فعل. */
   const parsed = parseModelJson(rawText);
   const reply = (parsed ? clipText(parsed.reply, 1200) : '') || rawText.slice(0, 1200);
-  const action = parsed ? cleanAction(parsed.action) : { kind: 'none' };
+  const action = parsed ? cleanAction(parsed.action, String(lastUser.content || '')) : { kind: 'none' };
 
   return json(res, 200, { ok: true, reply: reply, action: action, model: usedModel });
 };
