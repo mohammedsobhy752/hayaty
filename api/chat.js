@@ -100,6 +100,41 @@ module.exports = async function handler(req, res) {
       if (data) { usedModel = CANDIDATES[i]; break; }
     }
   }
+  /* لو كل الأسماء اللي فوق مش موجودة (٤٠٤)، اسأل جوجل نفسها إيه الموديلات المتاحة
+     على المفتاح ده وجرّب واحد منها مرة واحدة. */
+  if (!data && (lastStatus === 404 || lastStatus === 400) && Date.now() < DEADLINE - 4000) {
+    try {
+      const ac = new AbortController();
+      const timer = setTimeout(function () { ac.abort(); }, 6000);
+      let listed = null;
+      try {
+        listed = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+          headers: { 'x-goog-api-key': key }, signal: ac.signal
+        });
+      } finally { clearTimeout(timer); }
+      if (listed && listed.ok) {
+        const lj = await listed.json().catch(function () { return null; });
+        const names = ((lj && lj.models) || [])
+          .filter(function (m) {
+            return m && Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.indexOf('generateContent') > -1 &&
+              String(m.name || '').indexOf('embedding') === -1;
+          })
+          .map(function (m) { return String(m.name || '').replace(/^models\//, ''); });
+        const pick = names.filter(function (n) { return /flash/i.test(n); })[0] || names[0];
+        if (pick) {
+          try {
+            const r2 = await call(pick, 0);
+            lastStatus = r2.status;
+            if (r2.ok) {
+              const d2 = await r2.json().catch(function () { return null; });
+              if (d2) { data = d2; usedModel = pick; }
+            }
+          } catch (e) { }
+        }
+      }
+    } catch (e) { }
+  }
   if (!data) return json(res, 502, { ok: false, reason: 'upstream_error', status: lastStatus });
 
   const cand = (data.candidates && data.candidates[0]) || null;
