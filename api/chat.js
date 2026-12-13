@@ -124,7 +124,7 @@ module.exports = async function handler(req, res) {
         const pick = names.filter(function (n) { return /flash/i.test(n); })[0] || names[0];
         if (pick) {
           try {
-            const r2 = await call(pick, 0);
+            const r2 = await call(pick, null);
             lastStatus = r2.status;
             if (r2.ok) {
               const d2 = await r2.json().catch(function () { return null; });
