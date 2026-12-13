@@ -564,6 +564,18 @@ body.gated #rail,body.gated .topbar{display:none}
 .abody .chatrow{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;background:#0e0e12;padding-top:8px}
 .abody .chatrow input{flex:1; min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink);font-family:inherit;font-size:13.5px}
 .abody .sfoot{font-size:11.5px;color:var(--muted);margin-top:10px}
+.acard{background:var(--card);border:1px solid #57431a;border-radius:11px;padding:11px 13px;margin-top:8px;font-size:13px}
+.acard .ahead{font-size:11.5px;color:var(--accent);margin-bottom:6px;font-weight:600}
+.acard .aline{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #24242c}
+.acard .aline:last-of-type{border-bottom:0}
+.acard .aline span{color:var(--muted);flex:0 0 auto}
+.acard .aline b{font-weight:600;text-align:left;max-width:66%;overflow-wrap:anywhere}
+.acard .acts{display:flex;gap:8px;margin-top:10px}
+.acard .acts .add{flex:1 1 auto;min-height:40px;font-size:13px}
+.acard .acts .mini{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--muted)}
+.acard.done{border-color:var(--line)}
+.acard.done .ahead{color:var(--muted)}
+.abody .acard{align-self:flex-end;max-width:92%;font-size:12.5px}
 .pal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:50;padding-top:11vh;justify-content:center}
 .pal.open{display:flex}
 .palbox{width:560px;max-width:92vw;background:#14141a;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5);height:fit-content}
@@ -734,7 +746,7 @@ const MORE = [
 const KEY = 'hayaty.v1';
 
 function blank(){
-  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{}};
+  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{},prayer:{city:'شبين الكوم',country:'Egypt',date:'',times:null}};
 }
 let S = (function(){
   try { const r = localStorage.getItem(KEY); if(!r) return blank(); return migrate(Object.assign(blank(), JSON.parse(r))); }
@@ -773,6 +785,8 @@ function migrate(d){
   if(!d.sleep.log) d.sleep.log = {};
   if(!d.reading) d.reading = {book:'', target:20, pages:{}};
   if(!d.reading.pages) d.reading.pages = {};
+  if(!d.prayer) d.prayer = {city:'شبين الكوم', country:'Egypt', date:'', times:null};
+  if(!d.prayer.city) d.prayer.city = 'شبين الكوم';
   if(!d.topics) d.topics = [{id:uid(),name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:uid(),name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}];
   (d.habits||[]).forEach(h=>{ if(!h.repeat) h.repeat = {type:'daily'}; if(!h.start) h.start = iso(); });
   (d.tree||[]).filter(n=>n.level==='month').forEach(m=>{
@@ -1298,6 +1312,37 @@ function nodeReviewHtml(){
   return h;
 }
 
+/* ---------- مواقيت الصلاة ---------- */
+let PRAYER_BUSY = false;
+function loadPrayer(){
+  const p = S.prayer || (S.prayer = {city:'شبين الكوم', country:'Egypt', date:'', times:null});
+  if(PRAYER_BUSY) return;
+  const t = iso();
+  if(p.times && p.date === t) return;
+  if(p.failAt && Date.now() - p.failAt < 20*60000) return;
+  PRAYER_BUSY = true;
+  fetch('/api/prayer?date='+t+'&city='+encodeURIComponent(p.city||'Shibin al Kawm')+'&country='+encodeURIComponent(p.country||'Egypt'))
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      PRAYER_BUSY = false;
+      if(j && j.ok && j.times){ p.times = j.times; p.date = j.date || t; p.failAt = 0; save(); render(); }
+      else { p.failAt = Date.now(); save(); }
+    })
+    .catch(function(){ PRAYER_BUSY = false; p.failAt = Date.now(); });
+}
+function prayerNext(pr){
+  if(!pr || !pr.times || pr.date !== iso()) return null;
+  const nowM = new Date().getHours()*60 + new Date().getMinutes();
+  const ORDER = [['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+  for(let i=0;i<ORDER.length;i++){
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(pr.times[ORDER[i][0]]||''));
+    if(!m) continue;
+    const mins = Number(m[1])*60 + Number(m[2]);
+    if(mins > nowM) return {key:ORDER[i][0], name:ORDER[i][1], mins:mins, diff:mins-nowM};
+  }
+  return null;
+}
+
 /* ---------- التنبيهات ---------- */
 let BELL_OPEN = false;
 function bellItems(){
@@ -1333,6 +1378,19 @@ function bellItems(){
       if(off[it.id] !== today && typeOn('appt')) apptItems.push(it);
     }
   });
+  /* مواقيت الصلاة: تنبيه قبل الصلاة بـ ٤٠ دقيقة، والتاني في الترتيب بعد المواعيد */
+  const prayerItems = [];
+  const nx = prayerNext(S.prayer);
+  if(nx && nx.diff <= 40 && typeOn('prayer')){
+    const it = {id:'prayer-'+nx.key, type:'prayer', act:'tab', arg:'today', text:nx.name+' بعد '+ard(Math.max(1,Math.round(nx.diff)))+' دقيقة.'};
+    if(off[it.id] !== today) prayerItems.push(it);
+  }
+  /* عادات النهارده اللي لسه ما اتعلّمتش، بعد ٨ بالليل */
+  const dueH = (S.habits||[]).filter(x=>dueOn(x, t));
+  const leftH = dueH.filter(x=>!habitDone(x.id, t)).length;
+  if(leftH && new Date().getHours() >= 20){
+    add({id:'habitslate', type:'habit', act:'tab', arg:'today', text:'فاضل '+ard(leftH)+' عادة النهارده.'});
+  }
   const y = iso(new Date(Date.now()-86400000));
   for(let i=0;i<(S.habits||[]).length;i++){
     const hb = S.habits[i];
@@ -1355,7 +1413,7 @@ function bellItems(){
     const it = {id:'read', type:'read', act:'tab', arg:'today', text:'لسه مسجلتش قراية النهارده، وكتابك «'+rd.book+'».'};
     if(off[it.id] !== today) readItems.push(it);
   }
-  return apptItems.concat(qaItems).concat(out).concat(readItems).slice(0,2);
+  return apptItems.concat(prayerItems).concat(qaItems).concat(out).concat(readItems).slice(0,2);
 }
 function bellPanelHtml(){
   const items = bellItems();
@@ -1368,6 +1426,7 @@ function bellPanelHtml(){
   const types = (S.bell && S.bell.types) || {};
   const ROWS = [
     {k:'appt', n:'موعد قبل معاده'},
+    {k:'prayer', n:'مواقيت الصلاة'},
     {k:'qa', n:'أسئلة مراجعة مستحقة'},
     {k:'day', n:'يومك لسه مبدأش'},
     {k:'habit', n:'عادة فاتت امبارح'},
@@ -1380,6 +1439,9 @@ function bellPanelHtml(){
     h += '<button class="brow" data-act="bell-type" data-id="'+r.k+'"><span>'+r.n+'</span><b class="'+(on?'on':'')+'">'+(on?'شغال':'مقفول')+'</b></button>';
   });
   h += '<p class="sfoot">أكتر من تنبيهين في نفس الوقت مش هيوصلك: التطبيق بيبعت أهم اتنين بس.</p></div>';
+  h += '<div class="bset"><div class="bseth">مدينتك لمواقيت الصلاة</div>'+
+       '<div class="row"><input id="prayerCity" value="'+esc((S.prayer&&S.prayer.city)||'شبين الكوم')+'" placeholder="مثال: شبين الكوم" autocomplete="off"><button class="mini" data-act="prayer-city">حدّد</button></div>'+
+       '<p class="sfoot">'+(S.prayer&&S.prayer.times ? ('مواقيت النهارده: الفجر '+esc(S.prayer.times.fajr)+' · الظهر '+esc(S.prayer.times.dhuhr)+' · العصر '+esc(S.prayer.times.asr)+' · المغرب '+esc(S.prayer.times.maghrib)+' · العشاء '+esc(S.prayer.times.isha)) : 'المواقيت بتتجاب من نت مجاني مرة في اليوم.')+'</p></div>';
   return h + '</div>';
 }
 
@@ -1509,12 +1571,137 @@ let CHAT_BUSY = false;
 function chatContext(){
   /* الحد الأدنى: أهداف ومهام بس. مفيش اسم ولا تليفون ولا إيميل ولا محادثة ولا مذكرات ولا فلوس ولا امتحانات. */
   const t = dayKey();
+  const nw = new Date();
   return {
     today: t,
+    /* ساعة الجهاز بس، عشان يفهم «بكرة» و«الساعة ٩». مفيش أي حاجة تانية بتزيد. */
+    now: iso() + 'T' + pad(nw.getHours()) + ':' + pad(nw.getMinutes()),
     goals: (S.tree||[]).map(function(n){ return {level:n.level, text:n.text, done:!!n.done}; }),
     tasks: (S.tasks||[]).map(function(x){ return {name:x.name, doneToday:habitDone(x.id,t)}; })
   };
 }
+/* ---------- أفعال المساعد: بيقترح كارت، والمستخدم هو اللي بيأكد ---------- */
+function findChatMsg(aid){ return (S.chat||[]).filter(function(m){ return m && m.aid===aid; })[0] || null; }
+function normAr(s){ return String(s||'').replace(/[إأآا]/g,'ا').replace(/ة/g,'ه').replace(/[ىي]/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/^ال/,'').replace(/\s+/g,' ').trim(); }
+function matchHabit(name){
+  const n = normAr(name);
+  if(!n) return null;
+  const list = S.habits||[];
+  const exact = list.filter(function(x){ return normAr(x.name)===n; })[0];
+  if(exact) return exact;
+  const partial = list.filter(function(x){ const k = normAr(x.name); return k.indexOf(n)>-1 || n.indexOf(k)>-1; });
+  return partial.length===1 ? partial[0] : null;
+}
+function dayLabelFor(dk){
+  const today = iso();
+  if(dk===today) return 'النهارده';
+  const diff = Math.round((new Date(dk+'T00:00:00') - new Date(today+'T00:00:00'))/86400000);
+  if(diff===1) return 'بكرة';
+  if(diff===-1) return 'امبارح';
+  const d = new Date(dk+'T00:00:00');
+  const M = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return ard(d.getDate())+' '+M[d.getMonth()];
+}
+function whenText(w){
+  if(!w) return '';
+  const d = new Date(w);
+  if(isNaN(d.getTime())) return String(w);
+  const hh = d.getHours(); let h12 = hh%12; if(h12===0) h12=12;
+  return dayLabelFor(iso(d))+' · '+ard(h12)+':'+ard(pad(d.getMinutes()))+' '+(hh<12?'ص':'م');
+}
+function goalHome(){
+  const tree = S.tree||[];
+  const q = tree.filter(function(n){ return n.level==='quarter'; }).slice(-1)[0];
+  if(q) return {parent:q, level:'week'};
+  const y = tree.filter(function(n){ return n.level==='year'; }).slice(-1)[0];
+  if(y) return {parent:y, level:'quarter'};
+  return {parent:null, level:'year'};
+}
+function taskHome(){
+  const tree = S.tree||[];
+  const order = ['week','quarter','year'];
+  for(let i=0;i<order.length;i++){
+    const n = tree.filter(function(x){ return x.level===order[i]; }).slice(-1)[0];
+    if(n) return n;
+  }
+  return null;
+}
+function actionCard(m){
+  const a = m.action;
+  const done = !!m.done;
+  let head = '', lines = [];
+  if(a.kind==='appt'){
+    head = done ? 'الموعد اتضاف' : 'موعد جديد';
+    lines.push(['الاسم', a.name]);
+    lines.push(['الوقت', whenText(a.when)]);
+    lines.push(['التنبيه', a.remind ? ('قبل '+ard(a.remind)+' دقيقة') : 'من غير تنبيه']);
+  } else if(a.kind==='goal'){
+    const home = goalHome();
+    head = done ? 'الهدف اتضاف' : 'هدف جديد';
+    lines.push(['الهدف', a.name]);
+    lines.push(['التكرار', a.cadence==='daily'?'كل يوم':(a.cadence==='once'?'مرة واحدة':'كل أسبوع')]);
+    lines.push(['مكانه', home.parent ? ('تحت «'+home.parent.text+'»') : 'هدف سنة، أول الشجرة']);
+  } else if(a.kind==='task'){
+    const parent = taskHome();
+    head = done ? 'المهمة اتضافت' : 'مهمة جديدة';
+    lines.push(['المهمة', a.name]);
+    if(a.date) lines.push(['اليوم', dayLabelFor(a.date)]);
+    lines.push(['مكانها', parent ? ('تحت «'+parent.text+'»') : 'الصندوق (مفيش هدف تربطها بيه)']);
+  } else if(a.kind==='habit'){
+    const hb = matchHabit(a.name);
+    head = done ? 'العادة اتعلّمت' : 'تعليم عادة';
+    lines.push(['العادة', hb ? hb.name : a.name]);
+    lines.push(['الحالة', hb ? 'من عاداتك' : 'مش لاقي عادة بالاسم ده']);
+  }
+  let h = '<div class="acard'+(done?' done':'')+'">';
+  h += '<div class="ahead">'+esc(head)+'</div>';
+  lines.forEach(function(l){ h += '<div class="aline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'; });
+  if(m.note) h += '<p class="sfoot" style="margin-top:8px">'+esc(m.note)+'</p>';
+  if(!done){
+    const known = a.kind!=='habit' || !!matchHabit(a.name);
+    h += '<div class="acts">';
+    h += '<button class="add" data-act="act-ok" data-id="'+esc(m.aid)+'">'+(known?'أيوه، اعملها':'ضيفها كعادة جديدة')+'</button>';
+    h += '<button class="mini" data-act="act-no" data-id="'+esc(m.aid)+'">لا</button>';
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+function applyAction(aid){
+  const m = findChatMsg(aid);
+  if(!m || !m.action || m.done) return;
+  const a = m.action;
+  let note = '';
+  if(a.kind==='appt'){
+    S.appts.push({id:uid(), name:a.name, when:a.when, area:'time', remind:a.remind||0});
+    note = 'اتضاف في مواعيد النهارده.';
+  } else if(a.kind==='goal'){
+    const home = goalHome();
+    S.tree.push({id:uid(), level:home.level, area:(home.parent&&home.parent.area)||'time', text:a.name, date:'', parent:home.parent?home.parent.id:null, done:false, note:(a.cadence==='daily'?'كل يوم':(a.cadence==='once'?'مرة واحدة':'كل أسبوع'))});
+    note = 'اتضاف في شجرة الأهداف.';
+  } else if(a.kind==='task'){
+    const parent = taskHome();
+    if(parent){
+      S.tasks.push({id:uid(), name:a.name, area:parent.area, repeat:{type:a.date?'once':'daily'}, start:a.date||iso(), end:'', goal:parent.id});
+      note = 'اتضافت في مهامك.';
+    } else {
+      S.inbox.push({id:uid(), text:a.name, date:iso()});
+      note = 'مفيش هدف تربطها بيه، فدخلت الصندوق.';
+    }
+  } else if(a.kind==='habit'){
+    const hb = matchHabit(a.name);
+    if(hb){ setHabit(hb.id, dayKey(), true); note = 'اتعلّمت النهارده.'; }
+    else {
+      const id2 = uid();
+      S.habits.push({id:id2, name:a.name, area:'self', repeat:{type:'daily'}, start:iso()});
+      setHabit(id2, dayKey(), true);
+      note = 'عملتها عادة جديدة وعلّمتها النهارده.';
+    }
+  }
+  m.done = true; m.note = note;
+  save(); render();
+}
+
 function viewChat(){
   const msgs = (S.chat||[]).slice(-40);
   let h = '<div class="card chatcard">';
@@ -1523,13 +1710,14 @@ function viewChat(){
   if(!msgs.length) h += '<p class="chatempty">اتكلم معاه بأي حاجة: بيختبرك، ويسمع، ويجاوب من صفوفك.</p>';
   msgs.forEach(function(m){
     h += '<div class="msg '+(m.role==='assistant'?'bot':'me')+'"><p>'+esc(m.content)+'</p></div>';
+    if(m.action && m.action.kind && m.action.kind!=='none') h += actionCard(m);
   });
   if(CHAT_BUSY) h += '<div class="msg bot"><p>بيفكر...</p></div>';
   h += '</div>';
   const CHIPS = ['إيه اللي ورايا النهارده؟','إيه أهدافي؟','إيه المهام اللي فاضلة؟','ابدأ منين؟'];
   h += '<div class="chips">'+CHIPS.map(function(q){ return '<button class="chip" data-act="ask" data-id="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'</div>';
   h += '<div class="chatrow"><input id="chatText" placeholder="اكتب هنا" autocomplete="off"><button class="add" data-act="chat-send">ابعت</button></div>';
-  h += '<p class="sfoot">بيرد من صفوفك اللي في التطبيق. مش بيعمل أي حاجة لوحده، ومش بيبعت رسايل ولا بيشتري.</p>';
+  h += '<p class="sfoot">بيرد من صفوفك اللي في التطبيق. لو طلبت منه حاجة، بيوريك كارت بالتفاصيل ومش بيكتب حاجة غير لما تأكد. ومش بيبعت رسايل ولا بيشتري.</p>';
   h += '</div>';
   return h;
 }
@@ -1554,7 +1742,8 @@ function chatSend(){
       if(j && j.ok && j.reply) reply = j.reply;
       else if(j && j.reason === 'not_configured') reply = 'المساعد مش متوصل لسه.';
       else reply = 'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.';
-      S.chat.push({role:'assistant', content:reply, ts:Date.now()});
+      const act = (j && j.action && j.action.kind && j.action.kind!=='none') ? j.action : null;
+      S.chat.push({role:'assistant', content:reply, ts:Date.now(), aid:uid(), action:act});
       CHAT_BUSY = false; save(); render();
     })
     .catch(function(){
@@ -2775,6 +2964,7 @@ function render(){
   }
   document.body.classList.remove('gated');
   document.body.setAttribute('data-screen', (typeof TAB==='string'? TAB : 'today'));
+  try{ loadPrayer(); }catch(e){}
   const inMore = false; /* الشريط الجانبي بقى فيه كل الأقسام، مفيش تاب «المزيد» بيغلّف صفحات */
   const active = inMore ? 'more' : TAB;
   renderRail(active); renderMbar(active);
@@ -2913,6 +3103,18 @@ document.addEventListener('click', function(e){
     return;
   }
   if(act==='chat-send'){ chatSend(); return; }
+  if(act==='prayer-city'){
+    const el = document.getElementById('prayerCity');
+    const v = el ? (el.value||'').trim() : '';
+    if(v){
+      S.prayer = S.prayer || {};
+      S.prayer.city = v; S.prayer.times = null; S.prayer.date = ''; S.prayer.failAt = 0;
+      save(); render();
+    }
+    return;
+  }
+  if(act==='act-ok'){ applyAction(id); return; }
+  if(act==='act-no'){ const m2 = findChatMsg(id); if(m2){ m2.action = null; m2.done = true; } save(); render(); return; }
   if(act==='sess-start'){
     const inp = document.getElementById('sessTopic');
     const t = inp ? (inp.value||'').trim() : '';
