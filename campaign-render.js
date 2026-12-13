@@ -138,7 +138,9 @@
   }
 
   function card(camp) {
-    return '<div class="lcard cp-card"><button class="lopen" data-act="open-camp" data-id="' + esc(camp.slug) + '">' +
+    var slug = esc(camp.slug);
+    return '<div class="lcard cp-card" data-act="open-camp" data-id="' + slug + '">' +
+      '<button class="lopen" data-act="open-camp" data-id="' + slug + '">' +
       '<b>' + esc(camp.kicker || camp.title) + '</b>' +
       '<span class="ltag">' + arNum(camp.reading_minutes || 0) + ' دقايق</span></button>' +
       '<p class="cp-cardsub">' + esc(camp.title) + '</p>' +
