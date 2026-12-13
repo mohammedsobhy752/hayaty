@@ -625,6 +625,8 @@ body.gated #rail,body.gated .topbar{display:none}
   .chips{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
   .chip{white-space:nowrap}
 }
+
+.sessleft{font-size:12.5px; color:var(--muted); margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -873,6 +875,19 @@ function streak(hid){
   if(!habitDone(hid, iso(d))) d = new Date(d.getFullYear(), d.getMonth(), d.getDate()-1);
   while(habitDone(hid, iso(d))){ count++; d = new Date(d.getFullYear(), d.getMonth(), d.getDate()-1); }
   return count;
+}
+function bestStreak(hid){
+  const days = ((S.log||{})[hid]||[]).slice().sort();
+  let best = 0, run = 0, prev = null;
+  days.forEach(function(d){
+    if(prev){
+      const gap = Math.round((new Date(d+'T00:00:00') - new Date(prev+'T00:00:00'))/86400000);
+      run = (gap === 1) ? run + 1 : 1;
+    } else { run = 1; }
+    if(run > best) best = run;
+    prev = d;
+  });
+  return best;
 }
 function datesBetween(a,b){
   const out=[]; let d=new Date(a+'T00:00:00'); const end=new Date(b+'T00:00:00');
@@ -1236,6 +1251,18 @@ function bellItems(){
   if(dueList.length && doneCount === 0 && !S.day.open && new Date().getHours() >= 14){
     add({id:'day', act:'tab', arg:'today', text:'يومك لسه مبدأش، و'+ard(dueList.length)+' حاجة مستحقة النهارده.'});
   }
+  /* تنبيه قبل الموعد — الأولوية الأولى، لأنه الوحيد اللي بيضيع وقته */
+  const apptItems = [];
+  (S.appts||[]).forEach(function(a){
+    const mins = parseInt(a.remind||'0',10);
+    if(!mins || !a.when) return;
+    const diff = (new Date(a.when).getTime() - Date.now())/60000;
+    if(diff > 0 && diff <= mins){
+      const it = {id:'appt-'+a.id, act:'tab', arg:'today',
+        text:'موعد «'+a.name+'» بعد '+ard(Math.max(1,Math.round(diff)))+' دقيقة.'};
+      if(off[it.id] !== today) apptItems.push(it);
+    }
+  });
   const y = iso(new Date(Date.now()-86400000));
   for(let i=0;i<(S.habits||[]).length;i++){
     const hb = S.habits[i];
@@ -1244,7 +1271,7 @@ function bellItems(){
       break;
     }
   }
-  return out.slice(0,2);
+  return apptItems.concat(out).slice(0,2);
 }
 function bellPanelHtml(){
   const items = bellItems();
@@ -1354,6 +1381,12 @@ function sessCards(){
   return out;
 }
 function sessMins(){ if(!S.sess) return 0; return Math.max(0, Math.floor((Date.now() - S.sess.start)/60000)); }
+function sessLeftText(){
+  if(!S.sess) return '';
+  if(!S.sess.plan) return 'جلسة مفتوحة';
+  const left = S.sess.plan - sessMins();
+  return left>0 ? ('فاضل من الجلسة: '+ard(left)+' دقيقة') : 'خلص وقت الجلسة — كمّل لو حابب';
+}
 function sessClock(){
   if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
   const paint = function(){
@@ -1362,6 +1395,8 @@ function sessClock(){
     const s = Math.max(0, Math.floor((Date.now() - S.sess.start)/1000));
     const hh = Math.floor(s/3600); const mm = Math.floor((s-hh*3600)/60); const ss = s%60;
     el.textContent = (hh?hh+':':'') + pad(mm) + ':' + pad(ss);
+    const lf = document.getElementById('sessLeft');
+    if(lf){ const t2 = sessLeftText(); if(lf.textContent !== t2) lf.textContent = t2; }
   };
   paint();
   SESS_TICK = setInterval(paint, 1000);
@@ -1428,12 +1463,12 @@ function viewSession(){
   if(!S.sess){
     h += '<div class="card">'+section('جلسة شغل')+
       '<p class="sline">بتشتغل على إيه دلوقتي؟</p>'+
-      '<div class="row"><input id="sessTopic" placeholder="مثال: بذاكر أحياء" autocomplete="off"><button class="add" data-act="sess-start">ابدأ</button></div>'+
+      '<div class="row"><input id="sessTopic" placeholder="مثال: بذاكر أحياء" autocomplete="off"><select id="sessPlan"><option value="25">٢٥ دقيقة</option><option value="50">٥٠ دقيقة</option><option value="0">مفتوحة</option></select><button class="add" data-act="sess-start">ابدأ</button></div>'+
       '<p class="sfoot">الأسئلة والوقفات من بنك جاهز في التطبيق ومن صفوفك — مفيش موديل شغال ولا نت.</p></div>';
     const last = (S.sessions||[]).slice(-3).reverse();
     if(last.length){
       h += '<div class="card">'+section('آخر الجلسات')+'<div class="list">';
-      last.forEach(function(x){ h += '<div class="item"><span class="tname">'+esc(x.topic)+'</span><span class="tag">'+ard(x.mins)+' دقيقة · '+esc(x.date)+'</span></div>'; });
+      last.forEach(function(x){ h += '<div class="item"><span class="tname">'+esc(x.topic)+'</span>'+(x.dist?'<span class="tag">اتشوشت '+ard(x.dist)+'</span>':'')+'<span class="tag">'+ard(x.mins)+' دقيقة · '+esc(x.date)+'</span></div>'; });
       h += '</div></div>';
     }
     return h;
@@ -1444,9 +1479,10 @@ function viewSession(){
   h += '<div class="card sesscard">'+
     '<div class="sesshead"><div class="sessmeta"><p class="slabel">جلسة شغالة</p><p class="stopic">'+esc(S.sess.topic)+'</p></div>'+
     '<b id="sessClock" class="sessclock" dir="ltr">00:00</b></div>'+
+    '<p class="sessleft" id="sessLeft">'+sessLeftText()+'</p>'+
     '<p class="skind">'+esc(c.kind)+'</p>'+
     '<p class="stext">'+esc(c.text)+'</p>'+
-    '<div class="sactions"><button class="add" data-act="sess-next">حاجة تانية</button><button class="mini" data-act="sess-stop">خلاص</button></div>'+
+    '<div class="sactions"><button class="add" data-act="sess-next">حاجة تانية</button><button class="mini" data-act="sess-dist">اتشوشت ('+ard(S.sess.dist||0)+')</button><button class="mini" data-act="sess-stop">خلاص</button></div>'+
     '<p class="sfoot">كل ده من بنك جاهز في التطبيق ومن صفوفك — مفيش موديل شغال ولا نت.</p></div>';
   return h;
 }
@@ -1531,7 +1567,7 @@ function viewToday(){
     h += '<div class="grp"><div class="grph"><span class="dot" style="background:'+a.color+'"></span>'+a.name+'</div>';
     hs.forEach(hb=>{
       const on = habitDone(hb.id, today);
-      h += '<button class="habit'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"><span class="chk">'+(on?'✓':'')+'</span><span class="hname">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+'</span></span><span class="stk">'+(streak(hb.id)?(streak(hb.id)+' يوم'):'')+'</span></button>';
+      h += '<button class="habit'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"><span class="chk">'+(on?'✓':'')+'</span><span class="hname">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+'</span></span><span class="stk">'+(streak(hb.id)?(ard(streak(hb.id))+' يوم'):'')+'</span></button>';
     });
     h += '</div>';
   });
@@ -1550,11 +1586,11 @@ function viewToday(){
 
   const appts = S.appts.filter(a=>(a.when||'').slice(0,10)===today).sort((x,y)=>(x.when||'').localeCompare(y.when||''));
   h += '<div class="card">'+section('مواعيد النهارده')+
-    '<div class="row"><input id="apptName" placeholder="اسم الموعد"><input id="apptWhen" type="datetime-local"><button class="add" data-act="add-appt">إضافة</button></div>'+
+    '<div class="row"><input id="apptName" placeholder="اسم الموعد"><input id="apptWhen" type="datetime-local"><select id="apptRemind"><option value="0">من غير تنبيه</option><option value="10">قبلها ١٠ د</option><option value="30" selected>قبلها ٣٠ د</option><option value="60">قبلها ساعة</option></select><button class="add" data-act="add-appt">إضافة</button></div>'+
     '<div class="list">';
   if(!appts.length) h += '<p class="empty">مفيش مواعيد النهارده.</p>';
   appts.forEach(a=>{
-    h += '<div class="item"><span class="tname">'+esc(a.name)+'</span><span class="tag">'+(a.when||'').slice(11,16)+'</span><button class="del" data-act="del-appt" data-id="'+a.id+'">حذف</button></div>';
+    h += '<div class="item"><span class="tname">'+esc(a.name)+'</span>'+(a.remind?'<span class="tag">تنبيه قبل '+ard(a.remind)+' د</span>':'')+'<span class="tag">'+(a.when||'').slice(11,16)+'</span><button class="del" data-act="del-appt" data-id="'+a.id+'">حذف</button></div>';
   });
   h += '</div></div>';
   h += '</div>';
@@ -1665,7 +1701,7 @@ function viewAreas(){
       const isDue = dueOn(hb, today);
       h += '<div class="hrow"><button class="chk2'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"'+(isDue?'':' disabled style="opacity:.35"')+'>'+(on?'✓':'')+'</button>'+
         '<span class="hname" data-act="open-habit" data-id="'+hb.id+'">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+(gl?(' · لـ '+esc(gl)):'')+'</span></span>'+
-        '<span class="stk">'+(streak(hb.id)?(streak(hb.id)+' يوم'):'')+'</span><button class="del" data-act="del-habit" data-id="'+hb.id+'">حذف</button></div>';
+        '<span class="stk">'+(streak(hb.id)?(ard(streak(hb.id))+' يوم'):'—')+(bestStreak(hb.id)>streak(hb.id)?(' · أطول '+ard(bestStreak(hb.id))+' يوم'):'')+'</span><button class="del" data-act="del-habit" data-id="'+hb.id+'">حذف</button></div>';
     });
     h += '</div><div class="row"><input id="nh-'+a.id+'" placeholder="عادة جديدة">'+
       '<select id="rp-nh-'+a.id+'" data-act="repeat-sel" data-key="nh-'+a.id+'">'+repeatOptions('daily')+'</select>';
@@ -2403,15 +2439,17 @@ document.addEventListener('click', function(e){
     const inp = document.getElementById('sessTopic');
     const t = inp ? (inp.value||'').trim() : '';
     if(!t) return;
-    S.sess = {topic:t, start:Date.now(), i:0};
+    const pl = document.getElementById('sessPlan');
+    S.sess = {topic:t, start:Date.now(), i:0, plan: pl ? parseInt(pl.value||'0',10) : 0, dist:0};
     save(); render(); return;
   }
   if(act==='sess-next'){ if(S.sess){ S.sess.i = (S.sess.i||0) + 1; save(); render(); } return; }
+  if(act==='sess-dist'){ if(S.sess){ S.sess.dist = (S.sess.dist||0) + 1; save(); render(); } return; }
   if(act==='sess-stop'){
     if(S.sess){
       const mins = Math.max(1, Math.round((Date.now()-S.sess.start)/60000));
       S.sessions = S.sessions || [];
-      S.sessions.push({id:uid(), topic:S.sess.topic, date:iso(), mins:mins});
+      S.sessions.push({id:uid(), topic:S.sess.topic, date:iso(), mins:mins, dist:(S.sess.dist||0)});
       S.sess = null; save();
     }
     render(); return;
@@ -2470,7 +2508,8 @@ document.addEventListener('click', function(e){
     const n1 = (document.getElementById('apptName').value||'').trim();
     const w = document.getElementById('apptWhen').value;
     if(!n1 || !w) return;
-    S.appts.push({id:uid(), name:n1, when:w, area:'time'}); save(); render(); return;
+    const rm = document.getElementById('apptRemind');
+    S.appts.push({id:uid(), name:n1, when:w, area:'time', remind: rm ? parseInt(rm.value||'0',10) : 0}); save(); render(); return;
   }
   if(act==='del-appt'){ S.appts = S.appts.filter(x=>x.id!==id); save(); render(); return; }
   if(act==='add-study'){
