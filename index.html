@@ -632,6 +632,9 @@ body.gated #rail,body.gated .topbar{display:none}
 }
 
 .sessleft{font-size:12.5px; color:var(--muted); margin:2px 0 6px}
+.chips{display:flex; gap:7px; overflow-x:auto; padding:2px 0 9px; scrollbar-width:none}
+.chip{flex:0 0 auto; background:var(--card2); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:8px 13px; font-family:inherit; font-size:12.5px; cursor:pointer}
+.chip:hover{border-color:var(--accent)}
 .crow{display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--line)}
 .crow .tname{flex:1 1 auto}
 .mealw{display:grid; grid-template-columns:1fr; gap:10px}
@@ -1523,6 +1526,8 @@ function viewChat(){
   });
   if(CHAT_BUSY) h += '<div class="msg bot"><p>بيفكر...</p></div>';
   h += '</div>';
+  const CHIPS = ['إيه اللي ورايا النهارده؟','إيه أهدافي؟','إيه المهام اللي فاضلة؟','ابدأ منين؟'];
+  h += '<div class="chips">'+CHIPS.map(function(q){ return '<button class="chip" data-act="ask" data-id="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'</div>';
   h += '<div class="chatrow"><input id="chatText" placeholder="اكتب هنا" autocomplete="off"><button class="add" data-act="chat-send">ابعت</button></div>';
   h += '<p class="sfoot">بيرد من صفوفك اللي في التطبيق. مش بيعمل أي حاجة لوحده، ومش بيبعت رسايل ولا بيشتري.</p>';
   h += '</div>';
@@ -2899,6 +2904,11 @@ document.addEventListener('click', function(e){
     PENDING_NODE = null; ADD_UNDER = null; save(); render(); return;
   }
   if(act==='node-review-edit'){ const p = PENDING_NODE; PENDING_NODE = null; ADD_UNDER = p ? p.parent : null; render(); return; }
+  if(act==='ask'){
+    const inp=document.getElementById('chatText');
+    if(inp){ inp.value=id || ''; chatSend(); }
+    return;
+  }
   if(act==='chat-send'){ chatSend(); return; }
   if(act==='sess-start'){
     const inp = document.getElementById('sessTopic');
