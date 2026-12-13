@@ -3,8 +3,12 @@ const fs = require('fs');
 const path = require('path');
 
 const MODEL = process.env.GEMINI_MODEL || '';
-const CANDIDATES = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-pro', MODEL, 'gemini-2.5-flash-lite', 'gemini-flash-latest']
+/* الترتيب من الأقوى للأخف على حسب صفحة أسعار جوجل الرسمية (١٤ ديسمبر ٢٠٢٦):
+   Gemini 4 Carbon و Neon مش موجودين في الـFree tier خالص، وGemini 4 Hydrogen مجاني.
+   فالهيدروجين الأول، وبعده ٣٫٨ فلاش، وبعده ٣٫٦ فلاش، وبعدهم الفلاش-لايت. */
+const CANDIDATES = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', MODEL]
   .filter(function (m, i, a) { return m && a.indexOf(m) === i; });
+const LIGHT_RE = /lite|2\.5|3\.1-flash/i;
 const MAX_TURNS = 12;
 const MAX_CHARS = 4000;
 
@@ -344,6 +348,8 @@ module.exports = async function handler(req, res) {
   const reply = (parsed ? clipText(parsed.reply, 1200) : '') || rawText.slice(0, 1200);
   const action = parsed ? cleanAction(parsed.action, String(lastUser.content || '')) : { kind: 'none' };
   const handoff = (parsed && parsed.handoff) ? clipText(parsed.handoff, 400) : '';
+  /* لو الرد جه من موديل أخف لأن الأول مش متاح، بنقولها له في سطر */
+  const light = LIGHT_RE.test(String(usedModel || ''));
 
-  return json(res, 200, { ok: true, reply: reply, action: action, handoff: handoff, model: usedModel });
+  return json(res, 200, { ok: true, reply: reply, action: action, handoff: handoff, model: usedModel, light: light });
 };
