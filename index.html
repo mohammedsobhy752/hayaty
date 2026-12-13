@@ -324,6 +324,14 @@ button.mini.back{margin-bottom:10px}
 .caprow input{min-width:0}
 .caprow button.add{white-space:nowrap}
 
+/* شاشة الدخول */
+.gated header .sub{display:none}
+.authcard{max-width:520px;margin:22px auto;padding:18px}
+.authtitle{margin:0 0 6px;font-size:20px}
+.authrow{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.autherr{color:var(--danger);font-size:12px;min-height:16px;margin:10px 0 0}
+#authEmail,#authPass{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:10px 11px;font-family:inherit;font-size:14px}
+
 </style>
 </head>
 <body>
@@ -338,6 +346,7 @@ button.mini.back{margin-bottom:10px}
 </header>
 <nav id="tabs"></nav>
 <main id="view"></main>
+<script>window.AUTH_GATE = "pending";</script>
 <script>
 /* نظام حياتي — تطبيق ويب شخصي، بيانات محلية على الجهاز */
 const AREAS = [
@@ -431,7 +440,8 @@ function migrate(d){
   delete d.goals; delete d.tasks;
   return d;
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function saveLocalOnly(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ saveLocalOnly(); if(window.FB && window.FB.push) window.FB.push(S); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function pad(x){ return x<10 ? '0'+x : ''+x; }
 function iso(d){ d = d || new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
@@ -1449,6 +1459,13 @@ const VIEWS = {more:viewMore, today:viewToday, topics:viewTopics, space:viewSpac
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
 function render(){
+  if(window.AUTH_GATE && window.AUTH_GATE !== 'ready'){
+    document.getElementById('tabs').innerHTML = '';
+    document.getElementById('view').innerHTML = (window.authScreenHtml ? window.authScreenHtml() : '');
+    document.body.classList.add('gated');
+    return;
+  }
+  document.body.classList.remove('gated');
   const inMore = MORE.some(m=>m.id===TAB);
   const active = inMore ? 'more' : TAB;
   const mb = document.getElementById('moreBtn'); if(mb){ if(active==='more') mb.classList.add('on'); else mb.classList.remove('on'); }
@@ -1705,6 +1722,141 @@ document.addEventListener('change', function(e){
 });
 
 render();
+
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* المزامنة: حساب واحد على Firebase، والبيانات على السيرفر وعلى الجهاز */
+const FB_CFG = {
+  apiKey: "AIzaSyAT-iHAOejMKYoEa40i0tADGP_q2OjQVio",
+  authDomain: "hayaty-app-7ff70.firebaseapp.com",
+  projectId: "hayaty-app-7ff70"
+};
+let FBA = null, FDB = null, FBUSER = null, PUSH_T = null, PENDING = false;
+
+function fbReady(){
+  try{
+    if(!window.firebase || !firebase.initializeApp) return false;
+    if(!FBA){ FBA = firebase.initializeApp(FB_CFG); FDB = firebase.firestore(); try{ FDB.enablePersistence({synchronizeTabs:true}); }catch(e){} }
+    return true;
+  }catch(e){ return false; }
+}
+
+function authScreenHtml(){
+  const busy = window.AUTH_GATE === 'pending';
+  return '<div class="card authcard">'+
+    '<h2 class="authtitle">سجل دخولك</h2>'+
+    '<p class="savehint">حسابك بيخلي نفس البيانات تظهر على الموبايل واللاب، ولو ضاع الموبايل بياناتك تفضل موجودة.</p>'+
+    '<div class="qbox"><label>الإيميل</label><input id="authEmail" type="email" dir="ltr" autocomplete="username" placeholder="name@gmail.com"></div>'+
+    '<div class="qbox"><label>الباسورد</label><input id="authPass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••"></div>'+
+    '<div class="authrow"><button class="add" id="authIn" data-act="auth-in">دخول</button>'+
+    '<button class="mini" id="authUp" data-act="auth-up">أول مرة؟ اعمل حساب</button></div>'+
+    '<p class="autherr" id="authErr">'+(busy ? 'بفتح جلستك...' : '')+'</p>'+
+    '<p class="savehint">لو النت مقطوع، التطبيق بيفضل شغال على جهازك وبيبعت اللي اتغير أول ما يرجع.</p>'+
+    '</div>';
+}
+function authErr(msg){
+  const e = document.getElementById('authErr');
+  if(e) e.textContent = msg || '';
+}
+
+function docRef(uid){ return FDB.collection('users').doc(uid); }
+
+function fbSignIn(){
+  const em = (document.getElementById('authEmail')||{}).value || '';
+  const pw = (document.getElementById('authPass')||{}).value || '';
+  if(!em || !pw){ authErr('اكتب الإيميل والباسورد.'); return; }
+  authErr('بيدخل...');
+  FBA.auth().signInWithEmailAndPassword(em.trim(), pw).catch(function(err){
+    authErr(authMsg(err));
+  });
+}
+function fbSignUp(){
+  const em = (document.getElementById('authEmail')||{}).value || '';
+  const pw = (document.getElementById('authPass')||{}).value || '';
+  if(!em || !pw){ authErr('اكتب الإيميل والباسورد.'); return; }
+  if(pw.length < 6){ authErr('الباسورد لازم ٦ حروف على الأقل.'); return; }
+  authErr('بيعمل الحساب...');
+  FBA.auth().createUserWithEmailAndPassword(em.trim(), pw).catch(function(err){ authErr(authMsg(err)); });
+}
+function authMsg(err){
+  const c = (err && err.code) || '';
+  if(c.indexOf('invalid-credential')>-1 || c.indexOf('wrong-password')>-1 || c.indexOf('user-not-found')>-1) return 'الإيميل أو الباسورد مش مظبوطين.';
+  if(c.indexOf('email-already-in-use')>-1) return 'الإيميل ده عليه حساب بالفعل، دوس «دخول».';
+  if(c.indexOf('weak-password')>-1) return 'الباسورد ضعيف، خليه ٦ حروف أو أكتر.';
+  if(c.indexOf('invalid-email')>-1) return 'شكل الإيميل مش مظبوط.';
+  if(c.indexOf('network')>-1) return 'مفيش نت. جرّب تاني لما النت يرجع.';
+  if(c.indexOf('operation-not-allowed')>-1) return 'تسجيل الدخول بالإيميل مش مفعّل في المشروع.';
+  return 'حصلت مشكلة: ' + ((err && err.message) || c || 'حاول تاني');
+}
+
+/* أول ما يدخل: هات اللي على السيرفر، وقارنه باللي على الجهاز */
+function fbLoad(){
+  if(!FBUSER) return Promise.resolve();
+  return docRef(FBUSER.uid).get().then(function(snap){
+    const localStamp = num(S.stamp);
+    if(snap.exists){
+      const remote = snap.data() || {};
+      const remoteStamp = num(remote.stamp);
+      if(remote.state && remoteStamp >= localStamp){
+        S = migrate(Object.assign(blank(), remote.state));
+        S.stamp = remoteStamp;
+        saveLocalOnly();
+        return;
+      }
+    }
+    return fbPush(true);
+  }).catch(function(){ /* offline: keep local */ });
+}
+
+function fbPush(force){
+  if(!FBUSER || !FDB) return Promise.resolve();
+  PENDING = true;
+  if(PUSH_T) clearTimeout(PUSH_T);
+  PUSH_T = setTimeout(function(){ fbPushNow(force); }, force ? 0 : 900);
+  return Promise.resolve();
+}
+function fbPushNow(){
+  if(!FBUSER || !FDB) return;
+  S.stamp = Date.now();
+  saveLocalOnly();
+  const payload = {state: S, stamp: S.stamp, updatedAt: Date.now()};
+  docRef(FBUSER.uid).set(payload).then(function(){ PENDING = false; }).catch(function(){
+    PENDING = true; /* Firestore offline queue keeps it and retries */
+  });
+}
+
+function fbSignOut(){
+  if(FBA) FBA.auth().signOut();
+}
+
+function fbBoot(){
+  if(!fbReady()){ window.AUTH_GATE = 'signin'; authErr('مكتبة المزامنة مش محمّلة.'); render(); return; }
+  FBA.auth().onAuthStateChanged(function(u){
+    FBUSER = u || null;
+    if(!u){ window.AUTH_GATE = 'signin'; render(); return; }
+    window.AUTH_GATE = 'pending'; render();
+    fbLoad().then(function(){
+      window.AUTH_GATE = 'ready';
+      render();
+    });
+  });
+  window.addEventListener('online', function(){ if(FBUSER) fbPushNow(); });
+}
+
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+  if(act === 'auth-in'){ e.preventDefault(); fbSignIn(); return; }
+  if(act === 'auth-up'){ e.preventDefault(); fbSignUp(); return; }
+  if(act === 'sign-out'){ fbSignOut(); return; }
+});
+
+window.FB = {push: fbPush, boot: fbBoot, signOut: fbSignOut, user: function(){ return FBUSER; }};
+fbBoot();
 
 </script>
 </body>
