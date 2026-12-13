@@ -1674,7 +1674,7 @@ function applyAction(aid){
   let note = '';
   if(a.kind==='appt'){
     S.appts.push({id:uid(), name:a.name, when:a.when, area:'time', remind:a.remind||0});
-    note = 'اتضاف في مواعيد النهارده.';
+    note = 'اتضاف في مواعيدك.';
   } else if(a.kind==='goal'){
     const home = goalHome();
     S.tree.push({id:uid(), level:home.level, area:(home.parent&&home.parent.area)||'time', text:a.name, date:'', parent:home.parent?home.parent.id:null, done:false, note:(a.cadence==='daily'?'كل يوم':(a.cadence==='once'?'مرة واحدة':'كل أسبوع'))});
@@ -1726,11 +1726,16 @@ function chatInput(scope){
   const box = scope==='asst' ? document.querySelector('#asst #asstText') : document.querySelector('#view #chatText');
   return box || document.getElementById(scope==='asst' ? 'asstText' : 'chatText');
 }
+let LAST_SEND = {t:0, text:''};
 function chatSend(scope){
   if(CHAT_BUSY) return;
   const inp = chatInput(scope);
   const text = inp ? (inp.value||'').trim() : '';
   if(!text) return;
+  /* ضغطة مرتين على نفس الكلام في أقل من ثانية = رسالة واحدة */
+  if(LAST_SEND.text === text && Date.now() - LAST_SEND.t < 1200) return;
+  LAST_SEND = {t:Date.now(), text:text};
+  if(inp) inp.value = '';
   S.chat = S.chat || [];
   S.chat.push({role:'user', content:text, ts:Date.now()});
   if(S.chat.length > 60) S.chat = S.chat.slice(-60);
@@ -1892,6 +1897,14 @@ function viewToday(){
   appts.forEach(a=>{
     h += '<div class="item"><span class="tname">'+esc(a.name)+'</span>'+(a.remind?'<span class="tag">تنبيه قبل '+ard(a.remind)+' د</span>':'')+'<span class="tag">'+(a.when||'').slice(11,16)+'</span><button class="del" data-act="del-appt" data-id="'+a.id+'">حذف</button></div>';
   });
+  const wk = iso(new Date(Date.now()+7*86400000));
+  const soon = S.appts.filter(a=>{ const d=(a.when||'').slice(0,10); return d > today && d <= wk; }).sort((x,y)=>(x.when||'').localeCompare(y.when||''));
+  if(soon.length){
+    h += '<p class="slabel" style="margin-top:12px">جاي</p>';
+    soon.forEach(a=>{
+      h += '<div class="item"><span class="tname">'+esc(a.name)+'</span>'+(a.remind?'<span class="tag">تنبيه قبل '+ard(a.remind)+' د</span>':'')+'<span class="tag">'+dayLabelFor((a.when||'').slice(0,10))+' · '+(a.when||'').slice(11,16)+'</span><button class="del" data-act="del-appt" data-id="'+a.id+'">حذف</button></div>';
+    });
+  }
   h += '</div></div>';
 
   h += cardSleep()+cardReading();
