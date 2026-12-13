@@ -1623,6 +1623,7 @@ function viewToday(){
     h += '<div class="note">الأسبوع بدأ. أهدافك السبعة الأول قبل ما تخطط. <button class="mini" data-act="tab" data-id="week">خطة الأسبوع</button></div>';
   }
 
+  h += cardNumbers();
   h += '<div class="grid g2">';
 
   /* العمود الأول: التقاط + مهام + عادات */
@@ -1698,6 +1699,8 @@ function viewToday(){
     h += '<div class="item"><span class="tname">'+esc(a.name)+'</span>'+(a.remind?'<span class="tag">تنبيه قبل '+ard(a.remind)+' د</span>':'')+'<span class="tag">'+(a.when||'').slice(11,16)+'</span><button class="del" data-act="del-appt" data-id="'+a.id+'">حذف</button></div>';
   });
   h += '</div></div>';
+
+  h += cardSleep()+cardReading();
   h += '</div>';
 
   h += '</div>';
@@ -2657,7 +2660,7 @@ function cardMonthly(){
   return h;
 }
 
-const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:function(){ return viewToday()+cardSleep()+cardReading()+cardNumbers(); }, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:function(){ return viewReports()+cardMonthly(); }, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide};
+const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:function(){ return viewReports()+cardMonthly(); }, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide};
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
 /* ===== الشكل الجديد: الشريط الجانبي، لوحة الأوامر، لوحة المساعد ===== */
