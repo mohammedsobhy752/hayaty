@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0e">
 <title>نظام حياتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f6f8; --card:#ffffff; --ink:#12212b; --muted:#6b7a86; --line:#e3e8ec;
@@ -14,7 +17,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  background:var(--bg); color:var(--ink); font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
   font-size:16px; line-height:1.6; padding-bottom:28px;
   -webkit-text-size-adjust:100%;
 }
@@ -358,7 +361,9 @@ nav#tabs{gap:var(--s1); padding:var(--s2) var(--s3) var(--s2)}
 main{padding:var(--s3) var(--s3) 0; max-width:560px}
 .card{padding:var(--s3); margin-bottom:var(--s3); border-radius:var(--radius)}
 .sec{margin-bottom:var(--s2)}
-.sec h2{font-size:var(--t-card); font-weight:700; letter-spacing:-.1px}
+.sec h2{font-size:var(--t-card); font-weight:600; letter-spacing:-.1px}
+.h1{font-weight:700; font-size:var(--t-title); letter-spacing:-.3px; margin:0 0 var(--s2); line-height:1.35}
+.tag,.from,.slabel,.skind,.grph,.sfoot,.sub{font-weight:500}
 button.add{min-height:46px; padding:0 20px; font-size:var(--t-body)}
 button.mini{min-height:36px; padding:0 14px; font-size:var(--t-meta)}
 .row input,.row select,textarea{min-height:46px; font-size:var(--t-body)}
@@ -627,6 +632,20 @@ body.gated #rail,body.gated .topbar{display:none}
 }
 
 .sessleft{font-size:12.5px; color:var(--muted); margin:2px 0 6px}
+.qrow{border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin-bottom:8px; background:var(--card2)}
+.qhead{display:flex; gap:8px; align-items:baseline; justify-content:space-between}
+.qhead b{font-weight:600; font-size:14.5px; line-height:1.5}
+.qmeta{margin-top:2px}
+.qans{margin:6px 0 0; font-size:13.5px; color:var(--muted); line-height:1.6}
+.qacts{display:flex; gap:7px; margin-top:9px; align-items:center}
+.frow{display:flex; flex-wrap:nowrap; gap:8px; align-items:flex-end; margin-bottom:9px}
+.fld{display:flex; flex-direction:column; gap:4px; flex:1 1 0; min-width:0}
+.fld label{font-size:11.5px; color:var(--muted); font-weight:500}
+.fld input{width:100%; min-width:0}
+.fbtn{white-space:nowrap}
+.fbtn{flex:0 0 auto}
+.nrow{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); margin-top:10px}
+.nrow b{color:var(--ink); font-weight:600}
 </style>
 </head>
 <body>
@@ -711,6 +730,11 @@ function migrate(d){
   if(!d.space) d.space = {thoughts:[],ideas:[]};
   if(!d.space.thoughts) d.space.thoughts = [];
   if(!d.space.ideas) d.space.ideas = [];
+  if(!d.qa) d.qa = [];
+  if(!d.sleep) d.sleep = {bed:'23:00', wake:'07:00', log:{}};
+  if(!d.sleep.log) d.sleep.log = {};
+  if(!d.reading) d.reading = {book:'', target:20, pages:{}};
+  if(!d.reading.pages) d.reading.pages = {};
   if(!d.topics) d.topics = [{id:uid(),name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:uid(),name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}];
   (d.habits||[]).forEach(h=>{ if(!h.repeat) h.repeat = {type:'daily'}; if(!h.start) h.start = iso(); });
   (d.tree||[]).filter(n=>n.level==='month').forEach(m=>{
@@ -2197,7 +2221,143 @@ function viewGuide(){
   return h;
 }
 
-const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:viewStudy, money:viewMoney, guide:viewGuide};
+
+/* ---------- النوم، القراءة، الأسئلة، أرقام التقدم ---------- */
+const SR_STEPS = [1,3,7,16,35];
+function isoAfter(n){ const d = new Date(); d.setDate(d.getDate()+n); return iso(d); }
+function sleepHours(bed, wake){
+  if(!bed || !wake) return null;
+  const b = String(bed).split(':'), w = String(wake).split(':');
+  if(b.length<2 || w.length<2) return null;
+  const bm = (+b[0])*60 + (+b[1]), wm = (+w[0])*60 + (+w[1]);
+  if(isNaN(bm) || isNaN(wm)) return null;
+  let m = wm - bm; if(m < 0) m += 24*60;
+  return m/60;
+}
+function sleepAvg(days){
+  const log = (S.sleep && S.sleep.log) || {};
+  const keys = Object.keys(log).sort().slice(-days);
+  const hs = keys.map(function(k){ return sleepHours(log[k].bed, log[k].wake); }).filter(function(x){ return x !== null; });
+  if(!hs.length) return null;
+  return hs.reduce(function(a,b){ return a+b; }, 0) / hs.length;
+}
+function readingSum(days){
+  const pages = (S.reading||{}).pages || {};
+  const keys = Object.keys(pages).sort();
+  if(!keys.length) return 0;
+  const win = keys.slice(-days);
+  const i = keys.indexOf(win[0]);
+  const base = i > 0 ? num(pages[keys[i-1]]) : 0;
+  const last = num(pages[win[win.length-1]]);
+  return Math.max(0, last - base);
+}
+function cardSleep(){
+  const sl = S.sleep || {bed:'23:00', wake:'07:00', log:{}};
+  const t = iso();
+  const rec = (sl.log||{})[t] || null;
+  const avg = sleepAvg(7);
+  let h = '<div class="card">'+section('النوم','ميعاد نوم ثابت، والساعات اللي نمتها فعلاً.')+
+    '<div class="frow"><div class="fld"><label>هدفي: أنام</label><input id="slBed" type="time" value="'+esc(sl.bed||'23:00')+'"></div>'+
+      '<div class="fld"><label>وأصحى</label><input id="slWake" type="time" value="'+esc(sl.wake||'07:00')+'"></div>'+
+      '<button class="mini fbtn" data-act="sleep-target">احفظ الهدف</button></div>'+
+    '<div class="frow"><div class="fld"><label>نمت آخر ليلة</label><input id="slLogBed" type="time" value="'+esc(rec?rec.bed:'')+'"></div>'+
+      '<div class="fld"><label>وصحيت</label><input id="slLogWake" type="time" value="'+esc(rec?rec.wake:'')+'"></div>'+
+      '<button class="add fbtn" data-act="sleep-log">سجّل</button></div>';
+  if(rec){
+    const hh = sleepHours(rec.bed, rec.wake);
+    const target = sleepHours(sl.bed, sl.wake);
+    let line = 'نمتها '+ard(hh.toFixed(1))+' ساعة';
+    if(target){ line += ' من '+ard(target.toFixed(1)); }
+    h += '<p class="sline">'+line+'.</p>';
+  } else {
+    h += '<p class="empty">مفيش تسجيل لليلة اللي فاتت.</p>';
+  }
+  h += '<p class="sfoot">'+(avg!==null ? ('آخر ٧ ليالي: متوسط '+ard(avg.toFixed(1))+' ساعة.') : 'لسه مفيش ليالي متسجلة.')+'</p></div>';
+  return h;
+}
+function cardReading(){
+  const r = S.reading || {book:'', target:20, pages:{}};
+  const t = iso();
+  const keys = Object.keys(r.pages||{}).sort();
+  const todayPages = (r.pages||{})[t];
+  const prevKey = keys.filter(function(k){ return k < t; }).slice(-1)[0];
+  const readToday = (todayPages===undefined) ? null : (todayPages - ((prevKey && r.pages[prevKey]) || 0));
+  const last7 = readingSum(7);
+  let h = '<div class="card">'+section('القراءة','كتاب واحد دلوقتي، وآخر صفحة وقفت عندها.')+
+    '<div class="frow"><div class="fld" style="flex:2 1 150px"><label>الكتاب</label><input id="rdBook" placeholder="اسم الكتاب" value="'+esc(r.book||'')+'"></div>'+
+      '<div class="fld"><label>صفحة في اليوم</label><input id="rdTarget" type="number" min="1" value="'+esc(String(r.target||20))+'"></div>'+
+      '<button class="mini fbtn" data-act="reading-book">احفظ</button></div>'+
+    '<div class="frow"><div class="fld"><label>وصلت لصفحة</label><input id="rdPage" type="number" min="0" value="'+esc(todayPages===undefined?'':String(todayPages))+'"></div>'+
+      '<button class="add fbtn" data-act="reading-page">سجّل</button></div>';
+  if(!r.book){ h += '<p class="empty">مفيش كتاب مفتوح. اكتب اسمه فوق.</p>'; }
+  else if(readToday===null){ h += '<p class="empty">مفيش قراية مسجلة النهارده.</p>'; }
+  else { h += '<p class="sline">النهارده: '+ard(Math.max(0,readToday))+' صفحة، وهدفك '+ard(r.target||20)+'.</p>'; }
+  h += '<p class="sfoot">آخر ٧ أيام: '+ard(last7)+' صفحة.</p></div>';
+  return h;
+}
+function cardQA(){
+  const t = iso();
+  const all = (S.qa||[]).slice();
+  const due = all.filter(function(q){ return (q.due||'') <= t; });
+  const later = all.filter(function(q){ return (q.due||'') > t; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); });
+  let h = '<div class="card">'+section('أسئلة ومراجعة','سؤال وجواب، والتطبيق بيرجّعلك السؤال قبل ما تنساه.')+
+    '<div class="frow"><div class="fld"><label>المادة</label><input id="qaSub" placeholder="مثال: أحياء"></div></div>'+
+    '<div class="frow"><div class="fld"><label>السؤال</label><input id="qaQ" placeholder="السؤال"></div></div>'+
+    '<div class="frow"><div class="fld"><label>الإجابة في سطر</label><input id="qaA" placeholder="الإجابة"></div>'+
+      '<button class="add fbtn" data-act="qa-add">إضافة</button></div>'+
+    '<p class="sline">مستحق النهارده: '+ard(due.length)+' سؤال من '+ard(all.length)+'.</p>';
+  if(!all.length) h += '<p class="empty">مفيش أسئلة لسه. اكتب أول سؤال.</p>';
+  const show = due.concat(later).slice(0,15);
+  show.forEach(function(q){
+    const isDue = (q.due||'') <= t;
+    const dleft = Math.round((new Date((q.due||t)+'T00:00:00') - new Date(t+'T00:00:00'))/86400000);
+    h += '<div class="qrow"><div class="qhead"><b>'+esc(q.q)+'</b><span class="tag">'+(isDue?'مستحق دلوقتي':('بعد '+ard(dleft)+' يوم'))+'</span></div>'+
+      '<div class="qmeta"><span class="from">'+esc(q.sub||'بدون مادة')+' · صندوق '+ard(q.box||1)+' من ٥</span></div>'+
+      (q.a ? '<p class="qans">'+esc(q.a)+'</p>' : '')+
+      '<div class="qacts"><button class="mini" data-act="qa-known" data-id="'+q.id+'">عرفت</button><button class="mini" data-act="qa-forgot" data-id="'+q.id+'">نسيت</button><button class="del" data-act="qa-del" data-id="'+q.id+'">حذف</button></div></div>';
+  });
+  h += '</div>';
+  return h;
+}
+function cardNumbers(){
+  const t = iso();
+  const since = isoAfter(-6);
+  const sess = (S.sessions||[]).filter(function(x){ return String(x.date||'') >= since; });
+  const sessMins = sess.reduce(function(a,x){ return a + num(x.mins); }, 0);
+  let doneH = 0, totH = 0;
+  (S.habits||[]).forEach(function(hb){
+    for(let i=0;i<7;i++){
+      const d = isoAfter(-i);
+      if(!dueOn(hb, d)) continue;
+      totH++; if(habitDone(hb.id, d)) doneH++;
+    }
+  });
+  let doneT = 0, totT = 0;
+  (S.tree||[]).filter(function(n){ return n.level==='day'; }).forEach(function(n){
+    if(String(n.date||'') < since) return;
+    totT++; if(n.done) doneT++;
+  });
+  (S.tasks||[]).forEach(function(x){
+    const d = String(x.start||'');
+    if(d && d >= since && d <= t){ totT++; if(habitDone(x.id, t)) doneT++; }
+  });
+  const pages = readingSum(7);
+  const avgSleep = sleepAvg(7);
+  const qDue = (S.qa||[]).filter(function(q){ return (q.due||'') <= t; }).length;
+  const pct = function(a,b){ return b ? Math.round(a/b*100) : 0; };
+  let h = '<div class="card">'+section('أرقامك','آخر ٧ أيام، محسوبة من صفوفك انت.')+'<div class="kpis">'+
+    ktile('مهام خلصتها', (totT?doneT+' <small>من '+totT+'</small>':'—'), (totT?pct(doneT,totT):null), '')+
+    ktile('عادات التزمت بيها', (totH?doneH+' <small>من '+totH+'</small>':'—'), (totH?pct(doneH,totH):null), '')+
+    ktile('جلسات شغل', ard(sess.length)+' <small>جلسة</small>', null, ard(sessMins)+' دقيقة')+
+    '</div><div class="nrow">'+
+    '<span>صفحات قراية: <b>'+ard(pages)+'</b></span>'+
+    '<span>متوسط النوم: <b>'+(avgSleep!==null?ard(avgSleep.toFixed(1))+' ساعة':'—')+'</b></span>'+
+    '<span>أسئلة مستحقة: <b>'+ard(qDue)+'</b></span>'+
+    '</div></div>';
+  return h;
+}
+
+const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:function(){ return viewToday()+cardSleep()+cardReading()+cardNumbers(); }, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, guide:viewGuide};
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
 /* ===== الشكل الجديد: الشريط الجانبي، لوحة الأوامر، لوحة المساعد ===== */
@@ -2522,6 +2682,51 @@ document.addEventListener('click', function(e){
     S.appts.push({id:uid(), name:n1, when:w, area:'time', remind: rm ? parseInt(rm.value||'0',10) : 0}); save(); render(); return;
   }
   if(act==='del-appt'){ S.appts = S.appts.filter(x=>x.id!==id); save(); render(); return; }
+  if(act==='sleep-target'){
+    const b=document.getElementById('slBed'), w=document.getElementById('slWake');
+    S.sleep.bed = (b&&b.value)||'23:00'; S.sleep.wake = (w&&w.value)||'07:00';
+    save(); render(); return;
+  }
+  if(act==='sleep-log'){
+    const b=document.getElementById('slLogBed'), w=document.getElementById('slLogWake');
+    if(!b||!w||!b.value||!w.value){ return; }
+    S.sleep.log[iso()] = {bed:b.value, wake:w.value};
+    save(); render(); return;
+  }
+  if(act==='reading-book'){
+    const bk=document.getElementById('rdBook'), tg=document.getElementById('rdTarget');
+    S.reading.book = bk ? (bk.value||'').trim() : '';
+    S.reading.target = Math.max(1, parseInt((tg&&tg.value)||'20',10) || 20);
+    save(); render(); return;
+  }
+  if(act==='reading-page'){
+    const pg=document.getElementById('rdPage');
+    const v = parseInt((pg&&pg.value)||'',10);
+    if(isNaN(v)) return;
+    S.reading.pages[iso()] = v;
+    save(); render(); return;
+  }
+  if(act==='qa-add'){
+    const sb=document.getElementById('qaSub'), qq=document.getElementById('qaQ'), aa=document.getElementById('qaA');
+    const q = qq ? (qq.value||'').trim() : '';
+    if(!q) return;
+    S.qa.push({id:uid(), sub:(sb?(sb.value||'').trim():''), q:q, a:(aa?(aa.value||'').trim():''), box:1, due:iso(), added:iso()});
+    save(); render(); return;
+  }
+  if(act==='qa-known'){
+    const q = (S.qa||[]).filter(x=>x.id===id)[0];
+    if(!q) return;
+    q.box = Math.min(5, (q.box||1)+1);
+    q.due = isoAfter(SR_STEPS[q.box-1]);
+    save(); render(); return;
+  }
+  if(act==='qa-forgot'){
+    const q = (S.qa||[]).filter(x=>x.id===id)[0];
+    if(!q) return;
+    q.box = 1; q.due = isoAfter(1);
+    save(); render(); return;
+  }
+  if(act==='qa-del'){ S.qa = (S.qa||[]).filter(x=>x.id!==id); save(); render(); return; }
   if(act==='add-study'){
     const s = (document.getElementById('stSubject').value||'').trim();
     const tg = num(document.getElementById('stTarget').value);
