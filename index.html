@@ -2329,11 +2329,22 @@ function authScreenHtml(){
       '<button class="linkbtn" data-act="auth-mode-in">I already have an account</button>'+
       '</div>';
   }
+  if(mode === 'reset'){
+    const sent = window.AUTH_RESET_SENT;
+    return '<div class="card authcard" dir="ltr">'+
+      '<p class="authnote">'+(sent ? 'If that email has an account, a reset link is on its way. Open it, set a new password, then sign in.' : 'Type the email you signed up with and we will send a reset link.')+'</p>'+
+      '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
+      '<button class="add authbtn" data-act="auth-reset-send">Send reset link</button>'+
+      '<p class="autherr" id="authErr"></p>'+
+      '<button class="linkbtn" data-act="auth-mode-in">Back to sign in</button>'+
+      '</div>';
+  }
   return '<div class="card authcard" dir="ltr">'+
     '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
     '<div class="passwrap"><input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="current-password" placeholder="Password" aria-label="Password">'+EYE_HTML+'</div>'+
     '<button class="add authbtn" id="authIn" data-act="auth-in">Sign in</button>'+
     '<p class="autherr" id="authErr"></p>'+
+    '<button class="linkbtn" data-act="auth-mode-reset">Forgot password?</button>'+
     '<button class="linkbtn" data-act="auth-mode-up">First time? Create an account</button>'+
     '</div>';
 }
@@ -2352,6 +2363,20 @@ function fbSignIn(){
   authErr('Signing you in...');
   FBA.auth().signInWithEmailAndPassword(em.trim(), pw).catch(function(err){
     authErr(authMsg(err));
+  });
+}
+function fbSendReset(){
+  const el = document.getElementById('authEmail');
+  const em = el ? (el.value||'').trim() : '';
+  if(!em){ authErr('Write your email first.'); return; }
+  authErr('Sending...');
+  FBA.auth().sendPasswordResetEmail(em).then(function(){
+    window.AUTH_RESET_SENT = true;
+    render();
+  }).catch(function(e){
+    const c = (e && e.code) || '';
+    if(c.indexOf('user-not-found') > -1){ authErr("We don't have an account with that email."); return; }
+    authErr(authMsg(e));
   });
 }
 function fbSignUp(){
@@ -2380,7 +2405,8 @@ function fbSignUp(){
 }
 function authMsg(err){
   const c = (err && err.code) || '';
-  if(c.indexOf('invalid-credential')>-1 || c.indexOf('wrong-password')>-1 || c.indexOf('user-not-found')>-1) return 'Email or password is wrong.';
+  if(c.indexOf('invalid-credential')>-1 || c.indexOf('wrong-password')>-1) return 'Email or password is wrong. Tap Forgot password? to reset it.';
+  if(c.indexOf('user-not-found')>-1) return "We don't have an account with that email.";
   if(c.indexOf('email-already-in-use')>-1) return 'This email already has an account. Tap Sign in.';
   if(c.indexOf('weak-password')>-1) return 'Password needs at least 6 characters.';
   if(c.indexOf('invalid-email')>-1) return "That email doesn't look right.";
@@ -2469,7 +2495,9 @@ document.addEventListener('click', function(e){
   if(act === 'auth-in'){ e.preventDefault(); fbSignIn(); return; }
   if(act === 'auth-up'){ e.preventDefault(); fbSignUp(); return; }
   if(act === 'auth-mode-up'){ e.preventDefault(); window.AUTH_MODE = 'signup'; render(); return; }
-  if(act === 'auth-mode-in'){ e.preventDefault(); window.AUTH_MODE = 'signin'; render(); return; }
+  if(act === 'auth-mode-in'){ e.preventDefault(); window.AUTH_MODE = 'signin'; window.AUTH_RESET_SENT = false; render(); return; }
+  if(act === 'auth-mode-reset'){ e.preventDefault(); window.AUTH_MODE = 'reset'; window.AUTH_RESET_SENT = false; render(); return; }
+  if(act === 'auth-reset-send'){ e.preventDefault(); fbSendReset(); return; }
   if(act === 'pw-toggle'){
     e.preventDefault();
     const inp = document.getElementById('authPass');
