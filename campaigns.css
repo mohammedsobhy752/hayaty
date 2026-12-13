@@ -74,3 +74,9 @@
 .cp-shareurl{font-size:11px;color:var(--muted);word-break:break-all;flex:1 1 100%;direction:ltr;text-align:left}
 .cp-toast{font-size:12px;color:var(--accent)}
 .cp-card{cursor:pointer}
+
+.hocard{background:var(--card);border:1px dashed #57431a;border-radius:11px;padding:11px 12px;margin-top:8px;align-self:flex-end;max-width:92%}
+.hohead{font-size:11px;color:var(--accent);margin:0 0 6px;font-weight:600}
+.hotext{font-size:12.5px;line-height:1.8;color:#d9d5ce;margin:0 0 9px;white-space:pre-wrap}
+.hoacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hoacts .add{min-height:38px;font-size:12.5px}
