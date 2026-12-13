@@ -2316,6 +2316,15 @@ function fbReady(){
 
 const EYE_HTML = '<button class="eyebtn" type="button" data-act="pw-toggle" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>';
 
+function oobParams(){
+  try {
+    const q = new URLSearchParams(location.search);
+    const mode = q.get('mode'), code = q.get('oobCode');
+    if(mode === 'resetPassword' && code) return {mode:mode, code:code};
+  } catch(e){}
+  return null;
+}
+
 function authScreenHtml(){
   const mode = window.AUTH_MODE || 'signin';
   if(mode === 'signup'){
@@ -2329,6 +2338,15 @@ function authScreenHtml(){
       '<button class="linkbtn" data-act="auth-mode-in">I already have an account</button>'+
       '</div>';
   }
+  if(mode === 'newpass'){
+    return '<div class="card authcard" dir="ltr">'+
+      '<p class="authnote">Choose a new password for <b dir="ltr">'+String(window.AUTH_EMAIL||'').replace(/[<>&]/g,'')+'</b>.</p>'+
+      '<div class="passwrap"><input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="new-password" placeholder="New password" aria-label="New password">'+EYE_HTML+'</div>'+
+      '<button class="add authbtn" data-act="auth-set-pass">Set new password</button>'+
+      '<p class="autherr" id="authErr"></p>'+
+      '<button class="linkbtn" data-act="auth-mode-in">Back to sign in</button>'+
+      '</div>';
+  }
   if(mode === 'reset'){
     const sent = window.AUTH_RESET_SENT;
     return '<div class="card authcard" dir="ltr">'+
@@ -2340,6 +2358,7 @@ function authScreenHtml(){
       '</div>';
   }
   return '<div class="card authcard" dir="ltr">'+
+    (window.AUTH_NOTE ? '<p class="authnote">'+String(window.AUTH_NOTE).replace(/[<>&]/g,'')+'</p>' : '')+
     '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
     '<div class="passwrap"><input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="current-password" placeholder="Password" aria-label="Password">'+EYE_HTML+'</div>'+
     '<button class="add authbtn" id="authIn" data-act="auth-in">Sign in</button>'+
@@ -2363,6 +2382,28 @@ function fbSignIn(){
   authErr('Signing you in...');
   FBA.auth().signInWithEmailAndPassword(em.trim(), pw).catch(function(err){
     authErr(authMsg(err));
+  });
+}
+function fbSetNewPassword(){
+  const el = document.getElementById('authPass');
+  const pw = el ? (el.value||'') : '';
+  const oob = oobParams() || window.AUTH_OOB;
+  if(!oob){ authErr('This link is not valid any more. Ask for a new reset email.'); return; }
+  if(pw.length < 6){ authErr('Password needs at least 6 characters.'); return; }
+  authErr('Saving...');
+  FBA.auth().confirmPasswordReset(oob.code, pw).then(function(){
+    window.AUTH_OOB = null;
+    try { history.replaceState(null, '', location.pathname); } catch(e){}
+    window.AUTH_MODE = 'signin';
+    window.AUTH_GATE = 'signin';
+    window.AUTH_RESET_SENT = false;
+    window.AUTH_NOTE = 'Password changed. Sign in with the new one.';
+    render();
+  }).catch(function(e){
+    const c = (e && e.code) || '';
+    if(c.indexOf('expired') > -1 || c.indexOf('invalid') > -1){ authErr('This link expired. Ask for a new reset email.'); return; }
+    if(c.indexOf('weak-password') > -1){ authErr('Password needs at least 6 characters.'); return; }
+    authErr(authMsg(e));
   });
 }
 function fbSendReset(){
@@ -2472,6 +2513,16 @@ function fbSignOut(){
 
 function fbBoot(){
   if(!fbReady()){ window.AUTH_GATE = 'signin'; render(); return; }
+  const oob = oobParams();
+  if(oob){
+    window.AUTH_OOB = oob;
+    window.AUTH_GATE = 'newpass'; window.AUTH_MODE = 'newpass'; render();
+    FBA.auth().verifyPasswordResetCode(oob.code).then(function(email){
+      window.AUTH_EMAIL = email || '';
+      render();
+    }).catch(function(){});
+    return;
+  }
   let settled = false;
   setTimeout(function(){
     if(settled) return;
@@ -2500,6 +2551,7 @@ document.addEventListener('click', function(e){
   if(act === 'auth-mode-in'){ e.preventDefault(); window.AUTH_MODE = 'signin'; window.AUTH_RESET_SENT = false; render(); return; }
   if(act === 'auth-mode-reset'){ e.preventDefault(); window.AUTH_MODE = 'reset'; window.AUTH_RESET_SENT = false; render(); return; }
   if(act === 'auth-reset-send'){ e.preventDefault(); fbSendReset(); return; }
+  if(act === 'auth-set-pass'){ e.preventDefault(); fbSetNewPassword(); return; }
   if(act === 'pw-toggle'){
     e.preventDefault();
     const inp = document.getElementById('authPass');
