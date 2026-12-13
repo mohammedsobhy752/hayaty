@@ -1747,9 +1747,16 @@ function viewReports(){
   const wstats = AREAS.map(a=>({a, st: areaPeriod(a.id, wf, wt)})).filter(x=>x.st.habits);
   const weekLeaves = S.tree.filter(n=>n.level==='day' && n.date>=wf && n.date<=wt);
   const wk = weekScore();
-  let h = scoreCard();
+  let h = '<h1 class="h1">المراجعة</h1><p class="sub">أرقام من صفوفك انت، مش تقديرات.</p>';
+  h += '<div class="kpis">'+
+       ktile('أداء الأسبوع', wk+'%', wk, '')+
+       ktile('مهام الأسبوع', weekLeaves.filter(n=>n.done).length+' <small>من '+weekLeaves.length+'</small>', weekLeaves.length?Math.round(weekLeaves.filter(n=>n.done).length/weekLeaves.length*100):0, '')+
+       ktile('عادات الأسبوع', wstats.reduce((t,x)=>t+x.st.done,0)+' <small>من '+wstats.reduce((t,x)=>t+x.st.slots,0)+'</small>', 0, '')+
+       '</div>';
+  h += '<div class="grid g2">';
+  h += '<div>';
 
-  h += '<div class="card">'+section('أداء الأسبوع','نسبة اللي خلصته من اللي كان مستحق عليك الأسبوع ده.')+
+  h += '<div class="card">'+section('أداء الأسبوع')+
     '<div class="ringrow">'+svgRing(wk, 'الأسبوع')+
     '<div class="ringsides">'+
       '<div class="kpi"><span>مهام الأسبوع</span><b dir="ltr">'+(weekLeaves.filter(n=>n.done).length)+' / '+weekLeaves.length+'</b></div>'+
@@ -1761,7 +1768,9 @@ function viewReports(){
     '<button class="mini'+(range===90?' on':'')+'" data-act="range" data-id="90">٩٠ يوم</button></div>'+
     svgCurve(series)+'</div>';
 
-  h += '<div class="card">'+section('محاورك الأسبوع ده','نسبة الالتزام في كل محور، من سجلك.')+'<div class="rows">';
+  h += '</div><div>';
+
+  h += '<div class="card">'+section('محاورك الأسبوع ده')+'<div class="rows">';
   if(!wstats.length) h += '<p class="empty">مفيش عادات مسجلة، فمفيش أرقام.</p>';
   wstats.forEach(x=>{
     h += '<div class="rrow"><span class="rn">'+x.a.name+'</span><span class="rv">'+x.st.pct+'%</span>'+bar(x.st.pct,x.a.color)+'</div>';
@@ -1775,9 +1784,11 @@ function viewReports(){
   }
   h += '</div></div>';
 
-  h += '<div class="card">'+section('مراجعة','سطرين في آخر الأسبوع وآخر الشهر، وهما اللي بيخلوا الأرقام تبقى خطة.')+
+  h += '<div class="card">'+section('مراجعة')+
     '<textarea id="rev-weekly" rows="3" placeholder="ملاحظات على الأسبوع">'+esc(reviewOf('weekly'))+'</textarea>'+
     '<textarea id="rev-monthly" rows="3" placeholder="ملاحظات على الشهر">'+esc(reviewOf('monthly'))+'</textarea></div>';
+  h += '</div></div>';
+  h += scoreCard();
   return h;
 }
 
