@@ -424,6 +424,25 @@ button.del{min-height:32px; padding:4px 8px; font-size:var(--t-meta)}
 body.gated main{display:flex; align-items:center; min-height:68vh; padding-top:0}
 body.gated .authcard{width:100%}
 
+/* الجرس */
+.bellbtn{position:relative; background:none; border:none; color:var(--muted); min-width:40px; min-height:40px;
+  display:inline-flex; align-items:center; justify-content:center; cursor:pointer}
+.bellbtn:hover{color:var(--accent)}
+.bdot{position:absolute; top:9px; inset-inline-end:9px; width:7px; height:7px; border-radius:50%; background:var(--accent)}
+.bellpanel{padding:8px 14px}
+.bitem{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line)}
+.bitem:last-child{border-bottom:none}
+.bitem .btext{flex:1 1 auto; font-size:var(--t-body); cursor:pointer}
+
+/* مراجعة الهدف */
+.reviewcard{border-color:#57431a}
+.rline{margin:0 0 4px; font-size:var(--t-body); line-height:1.6}
+.rrow2{display:flex; align-items:center; gap:8px; margin:var(--s2) 0}
+.rrow2 label{font-size:var(--t-meta); color:var(--muted)}
+.rrow2 input{width:110px; min-height:44px; background:var(--card2); border:1px solid var(--line);
+  color:var(--ink); border-radius:11px; padding:0 10px; font-family:inherit; font-size:var(--t-body)}
+.runit{font-size:var(--t-meta); color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -433,6 +452,7 @@ body.gated .authcard{width:100%}
       <h1>نظام حياتي</h1>
     </div>
     <div class="hbtns">
+      <button class="bellbtn" data-act="bell" aria-label="التنبيهات"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15v-4a6 6 0 1 0-12 0v4l-1.6 2.5h15.2L18 15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bdot" id="bellDot" hidden></span></button>
       <button class="ghostbtn" data-act="tab" data-id="guide">الدليل</button>
       <button class="iconbtn" id="moreBtn" data-act="tab" data-id="more" aria-label="المزيد">⋯</button>
     </div>
@@ -477,7 +497,7 @@ const MORE = [
 const KEY = 'hayaty.v1';
 
 function blank(){
-  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}]};
+  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}]};
 }
 let S = (function(){
   try { const r = localStorage.getItem(KEY); if(!r) return blank(); return migrate(Object.assign(blank(), JSON.parse(r))); }
@@ -493,6 +513,7 @@ function migrate(d){
   if(!d.profile) d.profile = {};
   if(!d.journal) d.journal = [];
   if(!d.range) d.range = 30;
+  if(!d.bell) d.bell = {off:{}};
   if(!d.inbox) d.inbox = [];
   if(!d.space) d.space = {thoughts:[],ideas:[]};
   if(!d.space.thoughts) d.space.thoughts = [];
@@ -944,6 +965,103 @@ function scoreCard(){
   }
   h += '</div>';
   return h;
+}
+
+/* ---------- مراجعة الهدف قبل الحفظ ---------- */
+let PENDING_NODE = null;
+const AR_MAP = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+function ard(x){ return String(x).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]); }
+function arNum(x){ return String(x==null?'':x).replace(/[٠-٩]/g, c=>AR_MAP[c]); }
+function firstNumber(text){ const m = arNum(text).match(/\d+/); return m ? Number(m[0]) : null; }
+function replaceFirstNumber(text, n){
+  const arabic = /[٠-٩]/.test(String(text));
+  const rep = arabic ? String(n).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(n);
+  return String(text).replace(/[٠-٩]+|\d+/, rep);
+}
+function daysLeftFor(level){
+  const now = new Date();
+  if(level === 'year') return Math.max(1, Math.ceil((new Date(now.getFullYear(),11,31,23,59) - now)/86400000));
+  if(level === 'quarter'){ const qm = Math.floor(now.getMonth()/3)*3; const end = new Date(now.getFullYear(), qm+3, 0, 23, 59); return Math.max(1, Math.ceil((end - now)/86400000)); }
+  if(level === 'week') return Math.max(1, Math.ceil((weekEnd(now) - now)/86400000));
+  return 1;
+}
+function pacePerDay(days){
+  const set = lastDays(days);
+  let hits = 0;
+  Object.keys(S.log||{}).forEach(function(k){
+    const marks = S.log[k] || {};
+    set.forEach(function(d){ if(marks[d]) hits++; });
+  });
+  return hits / days;
+}
+function startNodeReview(level, area, text, date, parentId){
+  PENDING_NODE = {level:level, area:area, text:text, date:date||'', parent:parentId||null, num:firstNumber(text), days:daysLeftFor(level)};
+  render();
+}
+function nodeReviewHtml(){
+  const p = PENDING_NODE;
+  const perDay = p.num ? Math.ceil(p.num / p.days) : null;
+  const pace = pacePerDay(21);
+  const hasPace = pace > 0;
+  const sugg = hasPace ? Math.max(1, Math.floor(pace * p.days)) : null;
+  const lower = (sugg && p.num && sugg < p.num) ? sugg : null;
+  let h = '<div class="card reviewcard">';
+  h += '<div class="sec"><h2>قبل ما نحفظ</h2></div>';
+  if(perDay) h += '<p class="rline">الهدف ده محتاج '+ard(perDay)+' في اليوم على '+ard(p.days)+' يوم فاضل.</p>';
+  h += '<p class="rline">'+(hasPace ? ('ومتوسطك آخر ٣ أسابيع '+ard(Math.round(pace*10)/10)+' حاجة في اليوم.') : 'مفيش بيانات كفاية لآخر ٣ أسابيع.')+'</p>';
+  if(lower){
+    h += '<div class="rrow2"><label>تقلله لـ</label><input id="rvNum" type="number" min="1" value="'+lower+'"><span class="runit">'+fmt(p.days)+' يوم</span></div>';
+    h += '<div class="row"><button class="add" data-act="node-review-save" data-id="sugg">احفظ بالرقم ده</button>'+
+         '<button class="mini" data-act="node-review-save" data-id="same">زي ما هو</button>'+
+         '<button class="mini" data-act="node-review-edit">عدّل</button></div>';
+  } else {
+    h += '<div class="row"><button class="add" data-act="node-review-save" data-id="same">احفظ</button>'+
+         '<button class="mini" data-act="node-review-edit">عدّل</button></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ---------- التنبيهات ---------- */
+let BELL_OPEN = false;
+function bellItems(){
+  const out = [];
+  const off = (S.bell && S.bell.off) || {};
+  const today = iso();
+  const add = function(it){ if(off[it.id] !== today) out.push(it); };
+  const revs = (S.reviews||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  const last = revs.length ? revs[revs.length-1].date : null;
+  const since = last ? Math.floor((new Date(today+'T00:00:00') - new Date(last+'T00:00:00'))/86400000) : null;
+  const hasData = Object.keys(S.log||{}).length > 0 || S.tree.length > 0;
+  if(hasData && (last === null || since >= 3)){
+    add({id:'review', act:'tab', arg:'reports',
+      text: last ? ('آخر مراجعة كانت قبل '+ard(since)+' يوم، والمراجعة كل ٣ أيام.') : 'لسه معملتش مراجعة، والمراجعة كل ٣ أيام.'});
+  }
+  const t = dayKey();
+  const dueList = (S.habits||[]).filter(x=>dueOn(x, t)).concat((S.tasks||[]).filter(x=>dueOn(x, t)));
+  const doneCount = dueList.filter(x=>habitDone(x.id, t)).length;
+  if(dueList.length && doneCount === 0 && !S.day.open && new Date().getHours() >= 14){
+    add({id:'day', act:'tab', arg:'today', text:'يومك لسه مبدأش، و'+ard(dueList.length)+' حاجة مستحقة النهارده.'});
+  }
+  const y = iso(new Date(Date.now()-86400000));
+  for(let i=0;i<(S.habits||[]).length;i++){
+    const hb = S.habits[i];
+    if(dueOn(hb, y) && !habitDone(hb.id, y)){
+      add({id:'habit-'+hb.id, act:'tab', arg:'today', text:'«'+hb.name+'» فات أمس.'});
+      break;
+    }
+  }
+  return out.slice(0,2);
+}
+function bellPanelHtml(){
+  const items = bellItems();
+  let h = '<div class="card bellpanel">';
+  if(!items.length) h += '<p class="empty">مفيش تنبيهات دلوقتي.</p>';
+  items.forEach(function(it){
+    h += '<div class="bitem"><span class="btext" data-act="'+it.act+'" data-id="'+it.arg+'">'+esc(it.text)+'</span>'+
+         '<button class="del" data-act="bell-off" data-id="'+it.id+'" aria-label="إخفاء">×</button></div>';
+  });
+  return h + '</div>';
 }
 
 function viewToday(){
@@ -1573,8 +1691,14 @@ function render(){
   document.getElementById('tabs').innerHTML = MAIN_TABS.map(t=>'<button class="tab'+(t.id===active?' active':'')+'" data-act="tab" data-id="'+t.id+'">'+t.name+'</button>').join('');
   let body = PAGE ? viewPage() : VIEWS[TAB]();
   if(inMore && !PAGE) body = '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + body;
+  let pre = '';
+  if(PENDING_NODE) pre += nodeReviewHtml();
+  if(BELL_OPEN) pre += bellPanelHtml();
+  if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
   document.getElementById('view').innerHTML = body;
   startCountdown();
+  const bdot = document.getElementById('bellDot');
+  if(bdot) bdot.hidden = bellItems().length === 0;
   window.scrollTo(0,0);
 }
 function viewMore(){
@@ -1652,7 +1776,9 @@ document.addEventListener('click', function(e){
   if(act==='add-year'){
     const t = (document.getElementById('gText').value||'').trim();
     if(!t) return;
-    S.tree.push({id:uid(), level:'year', area:document.getElementById('gArea').value, text:t, date:document.getElementById('gDate').value||'', parent:null, done:false});
+    const dt = document.getElementById('gDate').value||'';
+    if(firstNumber(t) !== null){ startNodeReview('year', document.getElementById('gArea').value, t, dt, null); return; }
+    S.tree.push({id:uid(), level:'year', area:document.getElementById('gArea').value, text:t, date:dt, parent:null, done:false});
     save(); render(); return;
   }
   if(act==='open-add'){ ADD_UNDER = (ADD_UNDER===id ? null : id); render(); return; }
@@ -1661,8 +1787,28 @@ document.addEventListener('click', function(e){
     const p = nodeById(id);
     const t = (document.getElementById('addText').value||'').trim();
     if(!p || !t) return;
-    S.tree.push({id:uid(), level:childLevel(p.level), area:p.area, text:t, date:document.getElementById('addDate').value||'', parent:p.id, done:false});
+    const dt = document.getElementById('addDate').value||'';
+    if(firstNumber(t) !== null){ startNodeReview(childLevel(p.level), p.area, t, dt, p.id); return; }
+    S.tree.push({id:uid(), level:childLevel(p.level), area:p.area, text:t, date:dt, parent:p.id, done:false});
     ADD_UNDER = null; save(); render(); return;
+  }
+  if(act==='node-review-save'){
+    const p = PENDING_NODE; if(!p) return;
+    let text = p.text;
+    if(id === 'sugg'){
+      const inp = document.getElementById('rvNum');
+      const v = inp ? Number(arNum(inp.value)) : 0;
+      if(v > 0) text = replaceFirstNumber(p.text, v);
+    }
+    S.tree.push({id:uid(), level:p.level, area:p.area, text:text, date:p.date, parent:p.parent, done:false});
+    PENDING_NODE = null; ADD_UNDER = null; save(); render(); return;
+  }
+  if(act==='node-review-edit'){ const p = PENDING_NODE; PENDING_NODE = null; ADD_UNDER = p ? p.parent : null; render(); return; }
+  if(act==='bell'){ BELL_OPEN = !BELL_OPEN; render(); return; }
+  if(act==='bell-off'){
+    S.bell = S.bell || {off:{}};
+    S.bell.off[id] = iso();
+    save(); render(); return;
   }
   if(act==='toggle-node'){ COLLAPSED[id] = !COLLAPSED[id]; render(); return; }
   if(act==='done-node'){ ensureDay(); const n = nodeById(id); if(n){ n.done = !n.done; save(); render(); } return; }
