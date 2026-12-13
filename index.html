@@ -332,6 +332,98 @@ button.mini.back{margin-bottom:10px}
 .autherr{color:var(--danger);font-size:12px;min-height:16px;margin:10px 0 0}
 #authEmail,#authPass{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:10px 11px;font-family:inherit;font-size:14px}
 
+/* ===== نظام بصري واحد: مقاسات وميقادير ===== */
+:root{
+  --t-title:26px; --t-card:17px; --t-num:42px; --t-body:15px; --t-meta:13px;
+  --s1:6px; --s2:10px; --s3:16px; --s4:26px;
+  --radius:16px;
+}
+body{font-size:var(--t-body); line-height:1.65}
+header{padding:var(--s3) var(--s3) var(--s2)}
+header .hrow2{display:flex; align-items:center; gap:var(--s2)}
+header h1{font-size:var(--t-title); font-weight:700; letter-spacing:-.3px}
+.hbtns{display:flex; align-items:center; gap:var(--s1); margin-inline-start:auto}
+.ghostbtn{
+  background:none; border:none; color:var(--muted); font-family:inherit; font-size:var(--t-meta);
+  min-height:40px; padding:0 8px; cursor:pointer;
+}
+.ghostbtn:hover{color:var(--accent)}
+.iconbtn{
+  background:none; border:none; color:var(--muted); font-size:20px; line-height:1;
+  min-width:40px; min-height:40px; cursor:pointer;
+}
+body.gated .hbtns{display:none}
+nav#tabs{gap:var(--s1); padding:var(--s2) var(--s3) var(--s2)}
+.tab{min-height:44px; padding:0 18px; font-size:var(--t-body); display:inline-flex; align-items:center; justify-content:center}
+main{padding:var(--s3) var(--s3) 0; max-width:560px}
+.card{padding:var(--s3); margin-bottom:var(--s3); border-radius:var(--radius)}
+.sec{margin-bottom:var(--s2)}
+.sec h2{font-size:var(--t-card); font-weight:700; letter-spacing:-.1px}
+button.add{min-height:46px; padding:0 20px; font-size:var(--t-body)}
+button.mini{min-height:36px; padding:0 14px; font-size:var(--t-meta)}
+.row input,.row select,textarea{min-height:46px; font-size:var(--t-body)}
+.row{gap:var(--s2)}
+.habit{min-height:54px; padding:12px 14px; font-size:var(--t-body)}
+.habit .chk{width:26px; height:26px}
+.item{padding:12px 14px}
+.chk2{width:26px; height:26px}
+button.del{min-height:32px; padding:4px 8px; font-size:var(--t-meta)}
+.empty,.savehint{font-size:var(--t-meta)}
+.scorecard .scorebig{margin-top:var(--s1)}
+.scorecard .scorebig b{font-size:var(--t-num); font-variant-numeric:tabular-nums; letter-spacing:-1px; line-height:1.1}
+.scorecard .scorebig span{font-size:var(--t-meta)}
+.cd b{font-size:28px; font-variant-numeric:tabular-nums; letter-spacing:.5px}
+.kpi b{font-size:22px; font-variant-numeric:tabular-nums}
+.daily{padding:var(--s3)}
+.wisdom{font-size:var(--t-body); line-height:1.7}
+.cap{padding:12px}
+.caprow input{min-height:46px; font-size:var(--t-body)}
+.gsearch{width:100%; background:var(--card2); border:1px solid var(--line); color:var(--ink);
+  border-radius:12px; padding:0 14px; min-height:46px; font-family:inherit; font-size:var(--t-body)}
+.gnoresult{color:var(--muted); font-size:var(--t-meta); margin:var(--s2) 0 0}
+.grow b{font-size:var(--t-body)}
+.grow span{font-size:var(--t-body)}
+
+/* شاشة الدخول: اسم التطبيق، حقلين، زرار واحد */
+.authcard{max-width:420px; margin:var(--s4) auto; padding:var(--s3); display:flex; flex-direction:column; gap:12px}
+.authfield{
+  width:100%; min-height:52px; background:var(--card2); border:1px solid var(--line); color:var(--ink);
+  border-radius:12px; padding:0 14px; font-family:inherit; font-size:var(--t-body); text-align:start;
+}
+.authfield::placeholder{color:#6f6a63}
+.authbtn{width:100%; min-height:52px; border-radius:12px; font-size:var(--t-body)}
+.autherr{color:var(--danger); font-size:var(--t-meta); margin:0; min-height:0}
+.autherr:empty{display:none}
+.linkbtn{
+  background:none; border:none; color:var(--muted); font-family:inherit; font-size:var(--t-meta);
+  padding:6px; cursor:pointer; align-self:center;
+}
+
+/* الرقم هو البطل */
+.scorecard .scorebig{display:flex; flex-direction:column; align-items:flex-start; gap:2px}
+.scorecard .scorebig b{font-size:46px; line-height:1.05; letter-spacing:-1.5px}
+.scorecard .scorebig span{font-size:var(--t-meta); color:var(--muted)}
+.srow2{font-size:var(--t-body); gap:10px; padding:2px 0}
+.srow2 .sname{flex:1 1 120px}
+.srow2 .spct{font-size:var(--t-meta); color:var(--ink); font-variant-numeric:tabular-nums}
+.cdrow{gap:var(--s3)}
+.cd{flex-direction:column; align-items:flex-start; gap:0; border-top:none; padding-top:0}
+.cd span{font-size:var(--t-meta)}
+.cd b{font-size:34px; line-height:1.1; letter-spacing:0}
+.daily .wisdom{margin-bottom:var(--s2)}
+.inboxitem{flex-direction:column; align-items:stretch; gap:var(--s2)}
+.inboxitem .tname{font-size:var(--t-body)}
+.irow{display:flex; align-items:center; gap:var(--s1)}
+.irow select{flex:1 1 auto; min-height:40px; font-size:var(--t-meta); background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:0 8px}
+.irow button.del{min-height:40px}
+.iconbtn.on{background:var(--accent-soft); color:var(--accent); border-radius:11px}
+@media (max-width:480px){
+  .grow{flex-direction:column; gap:2px}
+  .grow b{min-width:0; font-weight:700}
+}
+body.gated main{display:flex; align-items:center; min-height:68vh; padding-top:0}
+body.gated .authcard{width:100%}
+
 </style>
 </head>
 <body>
@@ -339,9 +431,11 @@ button.mini.back{margin-bottom:10px}
   <div class="hrow2">
     <div class="htext">
       <h1>نظام حياتي</h1>
-      <p class="sub">٧ محاور · أهداف وعادات ومهام وفلوس · بياناتك على جهازك</p>
     </div>
-    <button class="iconbtn" id="moreBtn" data-act="tab" data-id="more" aria-label="المزيد">⋯</button>
+    <div class="hbtns">
+      <button class="ghostbtn" data-act="tab" data-id="guide">الدليل</button>
+      <button class="iconbtn" id="moreBtn" data-act="tab" data-id="more" aria-label="المزيد">⋯</button>
+    </div>
   </div>
 </header>
 <nav id="tabs"></nav>
@@ -606,8 +700,8 @@ function bar(pct, color){
   const p = Math.max(0, Math.min(100, Math.round(pct)));
   return '<div class="bar"><span style="width:'+p+'%;background:'+(color||'#e0a02a')+'"></span></div>';
 }
-function section(title, line){
-  return '<div class="sec"><h2>'+title+'</h2><p class="line">'+(line||'')+'</p></div>';
+function section(title){
+  return '<div class="sec"><h2>'+title+'</h2></div>';
 }
 function areaOptions(sel){
   return AREAS.map(a=>'<option value="'+a.id+'"'+(a.id===sel?' selected':'')+'>'+a.name+'</option>').join('');
@@ -779,10 +873,12 @@ function startCountdown(){
     const lbl = document.getElementById('cdlbl');
     const end = dayEndAt();
     if(!end){
-      el.textContent = '—:—:—';
+      el.textContent = '';
+      el.hidden = true;
       if(lbl) lbl.textContent = 'يومك لسه مبدأش';
       return;
     }
+    el.hidden = false;
     const now = new Date();
     let s = Math.floor((end - now)/1000);
     const passed = s <= 0;
@@ -834,7 +930,7 @@ function overallScore(){
 function scoreCard(){
   const sc = overallScore();
   let h = '<div class="card scorecard">'+section('نسبة أهداف السنة','الرقم ده مربوط بأهداف السنة: كل هدف ١٠٠ نقطة، الربع ٢٥، والأسابيع والمهام بيتقسموا بالتساوي. النسبة = اللي خلصته من اللي كان مستحق لحد النهارده.')+
-    '<div class="scorebig"><b dir="ltr">'+(sc.pct===null?'—':(sc.pct+'%'))+'</b>'+
+    '<div class="scorebig">'+(sc.pct===null?'':'<b dir="ltr">'+sc.pct+'%</b>')+
     '<span>'+(sc.pct===null?'لسه مفيش مهام بتواريخ تحت أهداف السنة':'خلصت '+sc.done+' من '+sc.due+' نقطة مستحقة')+'</span></div>';
   if(sc.goals.length){
     h += '<div class="scoresplit">';
@@ -844,7 +940,7 @@ function scoreCard(){
         '<span class="spct" dir="ltr">'+(g.pct===null?'—':(g.pct+'%'))+'</span>'+
         bar(g.pct||0)+'</div>';
     });
-    h += '</div><p class="savehint">بيتحسب من مهام الشجرة اللي ليها تاريخ. المهام المتكررة مش داخلة في الرقم ده.</p>';
+    h += '</div>';
   }
   h += '</div>';
   return h;
@@ -855,10 +951,10 @@ function viewToday(){
   const planned = (S.plans[weekKey()]||'').trim().length>0;
   let h = '';
   h += '<div class="card cap"><div class="caprow"><input id="capText" placeholder="اكتب أي حاجة بسرعة"><button class="add" data-act="capture">حفظ في الصندوق</button></div>'+
-       (S.inbox.length ? ('<div class="list inbox">'+S.inbox.map(it=>'<div class="item"><span class="tname">'+esc(it.text)+'</span>'+
-          '<select class="filein" data-act="file-sel" data-id="'+it.id+'"><option value="">حط تحت هدف...</option>'+
+       (S.inbox.length ? ('<div class="list inbox">'+S.inbox.map(it=>'<div class="item inboxitem"><span class="tname">'+esc(it.text)+'</span>'+
+          '<div class="irow"><select class="filein" data-act="file-sel" data-id="'+it.id+'"><option value="">حط تحت هدف...</option>'+
           S.tree.filter(n=>n.level==='week').map(w=>'<option value="'+w.id+'">'+areaOf(w.area).name+' · '+esc(w.text)+'</option>').join('')+
-          '</select><button class="del" data-act="copy-inbox" data-id="'+it.id+'">نسخ</button><button class="del" data-act="del-inbox" data-id="'+it.id+'">حذف</button></div>').join('')+'</div>')
+          '</select><button class="del" data-act="copy-inbox" data-id="'+it.id+'">نسخ</button><button class="del" data-act="del-inbox" data-id="'+it.id+'">حذف</button></div></div>').join('')+'</div>')
          : '')+
        '</div>';
   h += scoreCard();
@@ -941,7 +1037,7 @@ function viewWeek(){
   const prevStart = new Date(weekStart()); prevStart.setDate(prevStart.getDate()-7);
   const prevEnd = new Date(prevStart); prevEnd.setDate(prevEnd.getDate()+6);
   let h = '<div class="card">'+section('خطة الأسبوع','من ٣ لـ ٥ سطور: أهم اللي عايز تخلصه الأسبوع ده.')+
-    '<textarea id="plan" rows="6" placeholder="اكتب خطتك هنا...">'+esc(plan)+'</textarea><p class="savehint">بيتحفظ لوحده أول ما تكتب.</p></div>';
+    '<textarea id="plan" rows="6" placeholder="اكتب خطتك هنا...">'+esc(plan)+'</textarea></div>';
   h += '<div class="card">'+section('أهدافي السبعة','ارجع لهم قبل ما تكتب الخطة.')+'<div class="goalrows">';
   AREAS.forEach(a=>{
     const g = areaFocusGoal(a.id);
@@ -965,7 +1061,7 @@ function viewGoals(){
   const rootsList = roots();
   let h = '<div class="card">'+section('الأهداف','شجرة واحدة: هدف السنة، تحته الأرباع، ثم الأسابيع، وفي الآخر مهامك اليومية. الشهر مش طبقة، هو شريط متابعة جوه الربع. نسبة كل هدف بتتحسب من اللي تحته.')+
     '<div class="row"><input id="gText" class="wide" placeholder="هدف السنة"><select id="gArea">'+areaOptions('study')+'</select><input id="gDate" type="date"><button class="add" data-act="add-year">إضافة</button></div>'+
-    '<p class="savehint">تحت كل هدف فيه زرار + بيفتح المستوى اللي بعده، والمحور بيورث لوحده.</p></div>';
+    '</div>';
   h += '<div class="card">';
   if(!rootsList.length) h += '<p class="empty">مفيش أهداف لسه. ابدأ بهدف السنة فوق.</p>';
   rootsList.forEach(n=>{ h += treeRow(n, 0); });
@@ -1285,7 +1381,7 @@ function viewSelf(){
   const j = journalFor(today) || {did:'', avoided:'', hard:''};
   let h = '<div class="card">'+section('مين أنا','جاوب في سطر أو سطرين. ده اللي التطبيق بيبني عليه المدرب، وبيتحفظ على جهازك بس.')+
     PROFILE_Q.map(q=>'<div class="qbox"><label>'+q.q+'</label><textarea id="p-'+q.id+'" rows="2" placeholder="اكتب...">'+esc(profileGet(q.id))+'</textarea></div>').join('')+
-    '<p class="savehint">بيتحفظ لوحده أول ما تكتب.</p></div>';
+    '</div>';
 
   if(checkinDue()){
     const from = (function(){ const d=new Date(); d.setDate(d.getDate()-2); return iso(d); })();
@@ -1294,7 +1390,7 @@ function viewSelf(){
       '<div class="qbox"><label>إيه اللي مشي كويس فيهم</label><textarea id="j-did" rows="2" placeholder="...">'+esc(j.did)+'</textarea></div>'+
       '<div class="qbox"><label>إيه اللي اتجنبته</label><textarea id="j-avoided" rows="2" placeholder="...">'+esc(j.avoided)+'</textarea></div>'+
       '<div class="qbox"><label>إيه اللي كان صعب</label><textarea id="j-hard" rows="2" placeholder="...">'+esc(j.hard)+'</textarea></div>'+
-      '<p class="savehint">بيتحفظ لوحده أول ما تكتب.</p></div>';
+      '</div>';
   } else {
     const left = 3 - daysSinceCheckin();
     h += '<div class="card"><div class="quiet">آخر مراجعة: '+esc((lastCheckin()||{}).date || '—')+' · الجاية بعد '+left+' '+(left===1?'يوم':'أيام')+'</div></div>';
@@ -1351,7 +1447,7 @@ function viewPage(){
   h += '<p class="gline">'+(isNode ? levelOf(it.level).label : ('متكررة · '+repeatLabel(it.repeat)))+' · '+ar.name+(isNode && it.date ? (' · '+esc(it.date)) : '')+'</p>';
   if(isNode && it.parent){ const par = nodeById(it.parent); if(par) h += '<button class="mini parentlink" data-act="open-node" data-id="'+par.id+'">فوقه: '+esc(par.text)+'</button>'; }
   if(!isNode && it.goal){ const par = nodeById(it.goal); if(par) h += '<button class="mini parentlink" data-act="open-node" data-id="'+par.id+'">من: '+esc(par.text)+'</button>'; }
-  h += '<div class="qbox"><label>ملاحظاتي</label><textarea id="pg-notes" rows="5" placeholder="اكتب هنا...">'+esc(it.notes||'')+'</textarea></div><p class="savehint">بيتحفظ لوحده أول ما تكتب.</p></div>';
+  h += '<div class="qbox"><label>ملاحظاتي</label><textarea id="pg-notes" rows="5" placeholder="اكتب هنا...">'+esc(it.notes||'')+'</textarea></div></div>';
   h += '<div class="card">'+section('تاريخه','آخر اللي حصل عليه، من سجلك.')+'<div class="list">';
   if(isNode){
     const lv = leavesOf(it.id).filter(x=>x.date).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,10);
@@ -1443,16 +1539,18 @@ function viewGuide(){
       ['رقم السنة','كل هدف سنوي ١٠٠ نقطة، الربع ٢٥، والأسابيع والمهام بتتقسم بالتساوي. النسبة = اللي خلصته من اللي كان مستحق لحد النهارده، مش من السنة كلها.'],
       ['مفيش عنصر من غير أب','هدف السنة هو الوحيد اللي بيتكتب من الصفر. الباقي بيتضاف من زرار + تحت اللي فوقه. الاستثناء الوحيد هو الصندوق.'],
       ['الأرقام من صفوفك','مفيش رقم جاهز في التطبيق. لو مفيش بيانات، التطبيق بيقول إن مفيش بيانات بدل ما يخترع رقم.'],
-      ['البيانات على جهازك','كل حاجة بتتحفظ في المتصفح على جهازك. مفيش حساب، مفيش سيرفر، ومفيش حاجة بتطلع بره.']
+      ['بياناتك','بتتحفظ على جهازك وفي حسابك في نفس الوقت. لو النت قطع، التطبيق بيفضل شغال وبيبعت اللي اتغير أول ما يرجع.']
     ]]
   ];
   let h = '';
+  h += '<div class="card gsearchcard"><input id="guideSearch" class="gsearch" type="search" placeholder="دوّر على أي حاجة" autocomplete="off">'+
+       '<p class="gnoresult" id="gNoResult" hidden>مفيش سطر في الدليل فيه الكلمة دي.</p></div>';
   G.forEach(g=>{
-    h += '<div class="card">'+section(g[0], '')+'<div class="guide">';
-    g[1].forEach(r=>{ h += '<div class="grow"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'; });
+    h += '<div class="card gcard">'+section(g[0])+'<div class="guide">';
+    g[1].forEach(r=>{ h += '<div class="grow" data-g="'+esc((r[0]+' '+r[1]).toLowerCase())+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'; });
     h += '</div></div>';
   });
-  h += '<div class="card">'+section('النسخة الاحتياطية','نزّل ملف JSON بكل بياناتك، أو استرجع ملف نزّلته قبل كده.')+
+  h += '<div class="card">'+section('النسخة الاحتياطية')+
     '<div class="row"><button class="add" data-act="export">تصدير نسخة</button><label class="filebtn">استيراد نسخة<input type="file" id="importFile" accept="application/json" data-act="import"></label></div>'+
     '<p class="savehint">الاستيراد بيستبدل البيانات الحالية باللي في الملف.</p></div>';
   return h;
@@ -1660,6 +1758,20 @@ document.addEventListener('click', function(e){
 
 document.addEventListener('input', function(e){
   const el = e.target;
+  if(el.id === 'guideSearch'){
+    const q = (el.value||'').trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('.grow[data-g]').forEach(function(row){
+      const hit = !q || row.getAttribute('data-g').indexOf(q) > -1;
+      row.hidden = !hit; if(hit) shown++;
+    });
+    document.querySelectorAll('.gcard').forEach(function(card){
+      const any = Array.prototype.some.call(card.querySelectorAll('.grow[data-g]'), function(r){ return !r.hidden; });
+      card.hidden = !any;
+    });
+    const none = document.getElementById('gNoResult'); if(none) none.hidden = shown > 0;
+    return;
+  }
   if(el.id && el.id.indexOf('sp-thoughts-')===0){ const e = S.space.thoughts.find(x=>x.id===el.id.slice(12)); if(e){ e.text = el.value; save(); } return; }
   if(el.id && el.id.indexOf('sp-ideas-')===0){ const e = S.space.ideas.find(x=>x.id===el.id.slice(9)); if(e){ e.text = el.value; save(); } return; }
   if(el.id==='pg-notes'){ const it = pageItem(); if(it){ it.notes = el.value; save(); } return; }
@@ -1748,16 +1860,12 @@ function fbReady(){
 }
 
 function authScreenHtml(){
-  const busy = window.AUTH_GATE === 'pending';
   return '<div class="card authcard">'+
-    '<h2 class="authtitle">سجل دخولك</h2>'+
-    '<p class="savehint">حسابك بيخلي نفس البيانات تظهر على الموبايل واللاب، ولو ضاع الموبايل بياناتك تفضل موجودة.</p>'+
-    '<div class="qbox"><label>الإيميل</label><input id="authEmail" type="email" dir="ltr" autocomplete="username" placeholder="name@gmail.com"></div>'+
-    '<div class="qbox"><label>الباسورد</label><input id="authPass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••"></div>'+
-    '<div class="authrow"><button class="add" id="authIn" data-act="auth-in">دخول</button>'+
-    '<button class="mini" id="authUp" data-act="auth-up">أول مرة؟ اعمل حساب</button></div>'+
-    '<p class="autherr" id="authErr">'+(busy ? 'بفتح جلستك...' : '')+'</p>'+
-    '<p class="savehint">لو النت مقطوع، التطبيق بيفضل شغال على جهازك وبيبعت اللي اتغير أول ما يرجع.</p>'+
+    '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل" aria-label="الإيميل">'+
+    '<input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="current-password" placeholder="الباسورد" aria-label="الباسورد">'+
+    '<button class="add authbtn" id="authIn" data-act="auth-in">دخول</button>'+
+    '<p class="autherr" id="authErr"></p>'+
+    '<button class="linkbtn" id="authUp" data-act="auth-up">أول مرة؟ اعمل حساب</button>'+
     '</div>';
 }
 function authErr(msg){
@@ -1847,8 +1955,14 @@ function fbSignOut(){
 }
 
 function fbBoot(){
-  if(!fbReady()){ window.AUTH_GATE = 'signin'; authErr('مكتبة المزامنة مش محمّلة.'); render(); return; }
+  if(!fbReady()){ window.AUTH_GATE = 'signin'; render(); return; }
+  let settled = false;
+  setTimeout(function(){
+    if(settled) return;
+    if(window.AUTH_GATE !== 'ready'){ window.AUTH_GATE = 'signin'; render(); }
+  }, 6000);
   FBA.auth().onAuthStateChanged(function(u){
+    settled = true;
     FBUSER = u || null;
     if(!u){ window.AUTH_GATE = 'signin'; render(); return; }
     window.AUTH_GATE = 'pending'; render();
