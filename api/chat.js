@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const MODEL = process.env.GEMINI_MODEL || '';
-const CANDIDATES = ['gemini-2.5-pro', 'gemini-pro-latest', MODEL, 'gemini-flash-latest', 'gemini-2.0-flash']
+const CANDIDATES = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-pro', MODEL, 'gemini-2.5-flash-lite', 'gemini-flash-latest']
   .filter(function (m, i, a) { return m && a.indexOf(m) === i; });
 const MAX_TURNS = 12;
 const MAX_CHARS = 4000;
@@ -135,20 +135,21 @@ module.exports = async function handler(req, res) {
           /flash/i,
           /pro/i
         ];
-        let pick = '';
-        for (let pi = 0; pi < prefs.length && !pick; pi++) {
-          pick = usable.filter(function (n) { return prefs[pi].test(n); })[0] || '';
+        const ordered = [];
+        for (let pi = 0; pi < prefs.length; pi++) {
+          usable.forEach(function (n) { if (prefs[pi].test(n) && ordered.indexOf(n) === -1) ordered.push(n); });
         }
-        if (!pick) pick = usable[0] || '';
-        if (pick) {
+        usable.forEach(function (n) { if (ordered.indexOf(n) === -1) ordered.push(n); });
+        const tries = ordered.slice(0, 4);
+        for (let ti = 0; ti < tries.length && !data; ti++) {
+          if (Date.now() > DEADLINE - 1500) break;
+          const pick = tries[ti];
           try {
             const r2 = await call(pick, null);
             lastStatus = r2.status;
-            if (!r2.ok) { try { upstreamDetail = await r2.text(); } catch (e) {} }
-            if (r2.ok) {
-              const d2 = await r2.json().catch(function () { return null; });
-              if (d2) { data = d2; usedModel = pick; }
-            }
+            if (!r2.ok) { try { upstreamDetail = await r2.text(); } catch (e) { } continue; }
+            const d2 = await r2.json().catch(function () { return null; });
+            if (d2 && d2.candidates) { data = d2; usedModel = pick; }
           } catch (e) { }
         }
       }
