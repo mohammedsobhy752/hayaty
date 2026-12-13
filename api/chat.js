@@ -2,7 +2,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || '';
+const CANDIDATES = [MODEL, 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-1.5-flash']
+  .filter(function (m, i, a) { return m && a.indexOf(m) === i; });
 const MAX_TURNS = 12;
 const MAX_CHARS = 4000;
 
@@ -50,27 +52,29 @@ module.exports = async function handler(req, res) {
     '\n\n---\n## صفوفه دلوقتي (JSON)\n' + rows +
     '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.';
 
-  let upstream;
-  try {
-    upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction }] },
-        contents: contents,
-        generationConfig: { temperature: 0.4, maxOutputTokens: 700 }
-      })
-    });
-  } catch (e) {
-    return json(res, 502, { ok: false, reason: 'upstream_unreachable' });
+  let upstream = null, data = null, lastStatus = 0;
+  for (let i = 0; i < CANDIDATES.length; i++) {
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + CANDIDATES[i] + ':generateContent';
+    try {
+      upstream = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instruction }] },
+          contents: contents,
+          generationConfig: { temperature: 0.4, maxOutputTokens: 700 }
+        })
+      });
+    } catch (e) {
+      return json(res, 502, { ok: false, reason: 'upstream_unreachable' });
+    }
+    lastStatus = upstream.status;
+    if (upstream.ok) {
+      try { data = await upstream.json(); } catch (e) { data = null; }
+      if (data) break;
+    }
   }
-
-  if (!upstream.ok) {
-    return json(res, 502, { ok: false, reason: 'upstream_error', status: upstream.status });
-  }
-
-  let data;
-  try { data = await upstream.json(); } catch (e) { return json(res, 502, { ok: false, reason: 'bad_upstream_json' }); }
+  if (!data) return json(res, 502, { ok: false, reason: 'upstream_error', status: lastStatus });
 
   const cand = (data.candidates && data.candidates[0]) || null;
   const parts = (cand && cand.content && cand.content.parts) || [];
