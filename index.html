@@ -1702,7 +1702,8 @@ function applyAction(aid){
   save(); render();
 }
 
-function viewChat(){
+function viewChat(scope){
+  const isAsst = scope === 'asst';
   const msgs = (S.chat||[]).slice(-40);
   let h = '<div class="card chatcard">';
   h += '<p class="slabel">المساعد</p>';
@@ -1715,15 +1716,19 @@ function viewChat(){
   if(CHAT_BUSY) h += '<div class="msg bot"><p>بيفكر...</p></div>';
   h += '</div>';
   const CHIPS = ['إيه اللي ورايا النهارده؟','إيه أهدافي؟','إيه المهام اللي فاضلة؟','ابدأ منين؟'];
-  h += '<div class="chips">'+CHIPS.map(function(q){ return '<button class="chip" data-act="ask" data-id="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'</div>';
-  h += '<div class="chatrow"><input id="chatText" placeholder="اكتب هنا" autocomplete="off"><button class="add" data-act="chat-send">ابعت</button></div>';
+  h += '<div class="chips">'+CHIPS.map(function(q){ return '<button class="chip" data-act="ask" data-id="'+esc(q)+'" data-scope="'+(isAsst?'asst':'page')+'">'+esc(q)+'</button>'; }).join('')+'</div>';
+  h += '<div class="chatrow"><input id="'+(isAsst?'asstText':'chatText')+'" placeholder="اكتب هنا" autocomplete="off"><button class="add" data-act="chat-send" data-id="'+(isAsst?'asst':'page')+'">ابعت</button></div>';
   h += '<p class="sfoot">بيرد من صفوفك اللي في التطبيق. لو طلبت منه حاجة، بيوريك كارت بالتفاصيل ومش بيكتب حاجة غير لما تأكد. ومش بيبعت رسايل ولا بيشتري.</p>';
   h += '</div>';
   return h;
 }
-function chatSend(){
+function chatInput(scope){
+  const box = scope==='asst' ? document.querySelector('#asst #asstText') : document.querySelector('#view #chatText');
+  return box || document.getElementById(scope==='asst' ? 'asstText' : 'chatText');
+}
+function chatSend(scope){
   if(CHAT_BUSY) return;
-  const inp = document.getElementById('chatText');
+  const inp = chatInput(scope);
   const text = inp ? (inp.value||'').trim() : '';
   if(!text) return;
   S.chat = S.chat || [];
@@ -2881,7 +2886,12 @@ function openAsst(){
   ASST_OPEN=true;
   document.getElementById('asst').classList.add('open');
   document.getElementById('asstbg').classList.add('on');
-  document.getElementById('asstBody').innerHTML=viewChat();
+  paintAsst();
+}
+function paintAsst(){
+  const ab=document.getElementById('asstBody');
+  if(!ab) return;
+  ab.innerHTML=viewChat('asst');
   const l=document.getElementById('chatList'); if(l) l.scrollTop=l.scrollHeight;
 }
 function closeAsst(){
@@ -2979,6 +2989,7 @@ function render(){
   if(BELL_OPEN) pre += bellPanelHtml();
   if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
   document.getElementById('view').innerHTML = body;
+  if(ASST_OPEN) paintAsst();
   startCountdown();
   if(TAB === 'session' && S.sess) sessClock(); else if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
   const bdot = document.getElementById('bellDot');
@@ -3098,11 +3109,12 @@ document.addEventListener('click', function(e){
   }
   if(act==='node-review-edit'){ const p = PENDING_NODE; PENDING_NODE = null; ADD_UNDER = p ? p.parent : null; render(); return; }
   if(act==='ask'){
-    const inp=document.getElementById('chatText');
-    if(inp){ inp.value=id || ''; chatSend(); }
+    const sc = (e.target && e.target.closest && e.target.closest('#asst')) ? 'asst' : 'page';
+    const inp=chatInput(sc);
+    if(inp){ inp.value=id || ''; chatSend(sc); }
     return;
   }
-  if(act==='chat-send'){ chatSend(); return; }
+  if(act==='chat-send'){ chatSend(id==='asst' ? 'asst' : 'page'); return; }
   if(act==='prayer-city'){
     const el = document.getElementById('prayerCity');
     const v = el ? (el.value||'').trim() : '';
