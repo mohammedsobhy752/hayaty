@@ -574,6 +574,13 @@ body.gated #rail,body.gated .topbar{display:none}
 .acard .acts .add{flex:1 1 auto;min-height:40px;font-size:13px}
 .acard .acts .mini{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--muted)}
 .acard.done{border-color:var(--line)}
+.lcard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}
+.lopen{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);font-family:inherit;font-size:var(--t-body,15px);cursor:pointer;padding:0;text-align:start}
+.lopen b{font-weight:600}
+.ltag{font-size:12px;color:var(--muted);flex:0 0 auto}
+.crumb{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.lcard .bar{margin-top:8px}
+.lcard .srow{margin-top:8px}
 .chclear{display:flex;justify-content:flex-start;margin-top:10px}
 .chclear .mini{background:none;border:1px solid var(--line);color:var(--muted);font-size:11.5px;min-height:32px}
 .acard.done .ahead{color:var(--muted)}
@@ -2141,8 +2148,9 @@ function viewStudy(){
   if(!S.study.length) h += '<p class="empty">مفيش مواد لسه.</p>';
   S.study.forEach(s=>{
     const pct = num(s.target) ? Math.round(num(s.done)/num(s.target)*100) : 0;
-    h += '<div class="sitem"><div class="shead"><b>'+esc(s.subject)+'</b><span>'+num(s.done)+' / '+num(s.target)+' '+esc(s.unit)+'</span></div>'+bar(pct,'#7c3aed')+
-      '<div class="srow"><button class="mini" data-act="study-plus" data-id="'+s.id+'">+1</button><button class="mini" data-act="study-minus" data-id="'+s.id+'">−1</button><span class="pct">'+pct+'%</span><button class="del" data-act="del-study" data-id="'+s.id+'">حذف</button></div></div>';
+    h += '<div class="lcard"><button class="lopen" data-act="open-study" data-id="'+s.id+'"><b>'+esc(s.subject)+'</b><span class="ltag">'+ard(num(s.done))+' من '+ard(num(s.target))+' '+esc(s.unit)+'</span></button>'+
+      bar(pct,'#7c3aed')+
+      '<div class="srow"><button class="mini" data-act="study-plus" data-id="'+s.id+'">+1</button><span class="pct">'+ard(pct)+'%</span></div></div>';
   });
   h += '</div></div>';
   const upcoming = S.exams.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -2397,11 +2405,48 @@ function pageItem(){
   if(PAGE.kind === 'node') return nodeById(PAGE.id);
   if(PAGE.kind === 'habit') return S.habits.find(h=>h.id===PAGE.id) || null;
   if(PAGE.kind === 'task') return S.tasks.find(t=>t.id===PAGE.id) || null;
+  if(PAGE.kind === 'study') return (S.study||[]).find(x=>x.id===PAGE.id) || null;
+  if(PAGE.kind === 'topic') return (S.topics||[]).find(x=>x.id===PAGE.id) || null;
   return null;
+}
+function pageName(kind){
+  return {study:'المذاكرة', topic:'المواضيع'}[kind] || 'رجوع';
+}
+function pageTitle(kind, it){
+  if(kind==='study') return it.subject || 'مادة';
+  if(kind==='topic') return it.name || 'موضوع';
+  return 'تفاصيل';
+}
+function pageSub(kind, it){
+  if(kind==='study') return 'المستهدف والمنجز، ومن هنا تعدّلهم.';
+  if(kind==='topic') return 'ليه مهم، وطريقتك الثابتة، والتقدم.';
+  return '';
+}
+function pageBody(kind, it){
+  if(kind==='study'){
+    const pct = num(it.target) ? Math.round(num(it.done)/num(it.target)*100) : 0;
+    let h = '<div class="frow"><div class="fld"><label>الوحدة</label><select id="pg-unit">'+
+      ['صفحات','فصول','مواضيع','دروس'].map(function(u){ return '<option'+(it.unit===u?' selected':'')+'>'+u+'</option>'; }).join('')+'</select></div>'+
+      '<div class="fld"><label>المستهدف</label><input id="pg-target" type="number" min="1" value="'+num(it.target)+'"></div></div>'+
+      '<div class="frow"><button class="add fbtn" data-act="study-save" data-id="'+it.id+'">احفظ</button></div>';
+    h += '<div class="sitem"><div class="shead"><b>المنجز</b><span>'+ard(num(it.done))+' من '+ard(num(it.target))+' '+esc(it.unit)+'</span></div>'+bar(pct,'#7c3aed')+
+      '<div class="srow"><button class="mini" data-act="study-plus" data-id="'+it.id+'">+1</button><button class="mini" data-act="study-minus" data-id="'+it.id+'">−1</button><span class="pct">'+ard(pct)+'%</span></div></div>';
+    h += '<div class="ractions"><button class="del" data-act="del-study" data-id="'+it.id+'">حذف المادة</button></div>';
+    return h;
+  }
+  return '<p class="empty">مفيش تفاصيل لسه.</p>';
+}
+function viewItemPage(it){
+  const kind = PAGE.kind;
+  let h = '<button class="mini back" data-act="page-back">‹ رجوع</button>';
+  h += '<p class="crumb">فوقه: '+esc(pageName(kind))+'</p>';
+  h += '<div class="card">'+section(pageTitle(kind,it), pageSub(kind,it))+pageBody(kind,it)+'</div>';
+  return h;
 }
 function viewPage(){
   const it = pageItem();
   if(!it){ PAGE = null; return VIEWS[TAB](); }
+  if(['node','habit','task'].indexOf(PAGE.kind) === -1) return viewItemPage(it);
   const isNode = PAGE.kind === 'node';
   const title = isNode ? it.text : it.name;
   const ar = areaOf(it.area);
@@ -2982,6 +3027,21 @@ document.addEventListener('click', function(e){
   if(e.target && e.target.id==='pal'){ closePal(); }
 });
 
+function applyHash(){
+  const raw = String(location.hash||'').replace(/^#\/?/, '');
+  if(!raw) return;
+  const parts = raw.split('/');
+  if(parts[0] && VIEWS[parts[0]]) TAB = parts[0];
+  PAGE = null;
+  if(parts[1]){
+    const m = /^([a-z]+)-(.+)$/.exec(parts[1]);
+    if(m) PAGE = {kind:m[1], id:decodeURIComponent(m[2])};
+  }
+}
+function setHash(){
+  const want = '#/' + (typeof TAB==='string'?TAB:'today') + (PAGE ? ('/' + PAGE.kind + '-' + encodeURIComponent(PAGE.id)) : '');
+  if(String(location.hash||'') !== want){ try{ history.replaceState(null,'',want); }catch(e){} }
+}
 function render(){
   if(window.AUTH_GATE && window.AUTH_GATE !== 'ready'){
     const rl=document.getElementById('rail'); if(rl) rl.innerHTML='';
@@ -3007,6 +3067,7 @@ function render(){
   if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
   document.getElementById('view').innerHTML = body;
   if(ASST_OPEN) paintAsst();
+  try{ setHash(); }catch(e){}
   startCountdown();
   if(TAB === 'session' && S.sess) sessClock(); else if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
   const bdot = document.getElementById('bellDot');
@@ -3360,9 +3421,20 @@ document.addEventListener('click', function(e){
     if(!s || !tg) return;
     S.study.push({id:uid(), subject:s, unit:document.getElementById('stUnit').value, target:tg, done:0}); save(); render(); return;
   }
+  if(act==='open-study'){ PAGE={kind:'study', id:id}; render(); return; }
+  if(act==='study-save'){
+    const s2 = S.study.find(x=>x.id===id);
+    if(s2){
+      const u = document.getElementById('pg-unit'); const t2 = document.getElementById('pg-target');
+      if(u) s2.unit = u.value;
+      if(t2) s2.target = Math.max(1, num(t2.value));
+      save(); render();
+    }
+    return;
+  }
   if(act==='study-plus'){ const s = S.study.find(x=>x.id===id); if(s){ s.done = num(s.done)+1; save(); render(); } return; }
   if(act==='study-minus'){ const s = S.study.find(x=>x.id===id); if(s){ s.done = Math.max(0, num(s.done)-1); save(); render(); } return; }
-  if(act==='del-study'){ S.study = S.study.filter(x=>x.id!==id); save(); render(); return; }
+  if(act==='del-study'){ S.study = S.study.filter(x=>x.id!==id); if(PAGE && PAGE.kind==='study') PAGE=null; save(); render(); return; }
   if(act==='add-exam'){
     const nm = (document.getElementById('exName').value||'').trim();
     const dt = document.getElementById('exDate').value;
@@ -3766,6 +3838,8 @@ document.addEventListener('click', function(e){
 });
 
 window.FB = {push: fbPush, boot: fbBoot, signOut: fbSignOut, user: function(){ return FBUSER; }};
+window.addEventListener('hashchange', function(){ applyHash(); render(); });
+try{ applyHash(); }catch(e){}
 fbBoot();
 
 </script>
