@@ -443,6 +443,17 @@ body.gated .authcard{width:100%}
   color:var(--ink); border-radius:11px; padding:0 10px; font-family:inherit; font-size:var(--t-body)}
 .runit{font-size:var(--t-meta); color:var(--muted)}
 
+/* جلسة شغل */
+.sline{margin:0 0 var(--s2); font-size:var(--t-body)}
+.sfoot{margin:var(--s2) 0 0; font-size:var(--t-meta); color:var(--muted)}
+.sesscard{border-color:#57431a}
+.sesshead{display:flex; align-items:baseline; justify-content:space-between; gap:var(--s2)}
+.stopic{font-size:var(--t-card); font-weight:700}
+.sessclock{font-size:40px; color:var(--accent); font-variant-numeric:tabular-nums; letter-spacing:-1px; line-height:1.1}
+.skind{font-size:var(--t-meta); color:var(--muted); margin:var(--s2) 0 4px}
+.stext{font-size:18px; line-height:1.6; margin:0 0 var(--s2)}
+.sessrow{margin-top:var(--s2)}
+
 </style>
 </head>
 <body>
@@ -485,6 +496,7 @@ const MAIN_TABS = [
   {id:'reports',name:'المراجعة'}
 ];
 const MORE = [
+  {id:'session',name:'جلسة شغل',  line:'تقول بتعمل إيه، والعداد يمشي، والتطبيق يغذّيك بأسئلة ووقفات'},
   {id:'goals',  name:'الأهداف',   line:'شجرة: سنة ← ربع ← أسبوع ← مهام يومية'},
   {id:'areas',  name:'العادات',   line:'العادات والمحاور السبعة'},
   {id:'self',   name:'شخصيتي',    line:'أسئلة عنك، مراجعة آخر ٣ أيام، وقراية بأدلة'},
@@ -497,7 +509,7 @@ const MORE = [
 const KEY = 'hayaty.v1';
 
 function blank(){
-  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}]};
+  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}]};
 }
 let S = (function(){
   try { const r = localStorage.getItem(KEY); if(!r) return blank(); return migrate(Object.assign(blank(), JSON.parse(r))); }
@@ -514,6 +526,7 @@ function migrate(d){
   if(!d.journal) d.journal = [];
   if(!d.range) d.range = 30;
   if(!d.bell) d.bell = {off:{}};
+  if(!d.sessions) d.sessions = [];
   if(!d.inbox) d.inbox = [];
   if(!d.space) d.space = {thoughts:[],ideas:[]};
   if(!d.space.thoughts) d.space.thoughts = [];
@@ -1064,6 +1077,138 @@ function bellPanelHtml(){
   return h + '</div>';
 }
 
+/* ---------- جلسة شغل: كل حاجة من بنك جاهز ومن صفوفه، بدون نت ---------- */
+let SESS_TICK = null;
+const SESS_BANK = [
+  {k:['احياء','بايولوجي','خليه','وراثه','تشريح','نبات','حيوان'],
+   q:['اقفل الكتاب واكتب اللي فاكره من آخر جزء في ٣ سطور.',
+      'إيه الفرق بين الحاجتين اللي لسه قريتهم؟ قوله من غير ما تبص.',
+      'ارسم اللي بتذاكره دلوقتي على ورقة من غير كلام.',
+      'إيه المصطلح اللي بيتلخبط عليك؟ عرّفه بكلامك.'],
+   p:['١٠ دقايق تركيز على أصعب جزء، وبعدها وقفة قصيرة.',
+      'اقرا الجزء اللي بعده وحاول تشرحه بصوت عالي.']},
+  {k:['رياض','ماث','تفاضل','تكامل','جبر','هندسه','احتمالات','احصاء'],
+   q:['حل مسألة واحدة من غير ما تبص للحل.',
+      'إيه الخطوة اللي بتنسى تعملها أول ما تبدأ؟',
+      'اكتب القاعدة اللي بتستخدمها دلوقتي في سطر واحد.'],
+   p:['حل ٣ مسائل ورا بعض، وبعدها صحّح غلطاتك.',
+      'ابدأ بمسألة سهلة عشان تسخن.']},
+  {k:['فيزياء','كيمياء','علوم'],
+   q:['اكتب القانون اللي بتستخدمه من الذاكرة، وبعدها قارنه.',
+      'إيه اللي بيحصل لو غيّرنا متغير واحد في المسألة؟',
+      'اشرح التجربة أو الفكرة لحد مش دارس.'],
+   p:['مسألة واحدة كاملة على ورقة، من غير مسودة.','راجع الوحدات والقوانين قبل ما تكمل.']},
+  {k:['برمجه','كود','مشروع','تطبيق','موقع','ويب','بايثون','جافا','جافاسكريبت','داتا'],
+   q:['إيه أصغر خطوة تقدر تخلصها في ١٠ دقايق؟',
+      'إيه اللي هيكسر لو شلت الجزء ده؟',
+      'اكتب بالكلام العادي إيه اللي المفروض يحصل في الجزء اللي بتشتغل عليه.'],
+   p:['اشغل حاجة صغيرة تشوفها شغالة قبل ما تكمل.',
+      'سيب الجزء الصعب شوية وخلّص حاجة جنبه.']},
+  {k:['انجليزي','لغه','كلمات','انجلش','توفل','ايلتس'],
+   q:['اكتب ٥ كلمات جديدة من اللي قريته، وكل واحدة في جملة.',
+      'اقرا فقرة بصوت عالي وبعدها قولها بكلامك.',
+      'إيه الكلمة اللي بتنسى معناها؟ اكتبها في جملة.'],
+   p:['٥ دقايق كلمات، ٥ دقايق قواعد، ٥ دقايق كلام.','اسمع جزء قصير وبعدها قول اللي فهمته.']},
+  {k:['قران','قرءان','حفظ','تفسير','ورد'],
+   q:['اقرا اللي حفظته من غير ما تبص، وبعدها افتح وصحّح.',
+      'إيه معنى الكلمة اللي وقفت عندها؟',
+      'اكتب الآية اللي حفظتها النهارده من الذاكرة.'],
+   p:['سمّع اللي حفظته لحد يسمعك، أو سجّله واسمعه.','راجع القديم قبل الجديد.']},
+  {k:['شغل','مذاكره','امتحان','محاضره','مراجعه','دراسه'],
+   q:['اكتب في ٣ سطور إيه اللي خلصته لحد دلوقتي.',
+      'إيه الحاجة اللي لو خلصتها الجلسة تبقى كسبانة؟',
+      'إيه أول حاجة هتعملها بعد الجلسة؟'],
+   p:['٢٥ دقيقة شغل و٥ وقفة، وبعدها كرر.','اقفل الموبايل على وضع الصامت لحد الوقفة الجاية.']}
+];
+const SESS_GENERIC = {
+  q:['اكتب في سطر إيه اللي عايز تخلصه قبل ما الجلسة تخلص.',
+     'إيه الحاجة اللي بتشغلك دلوقتي وعمالة تاخد منك وقت؟',
+     'لو هتشرح اللي بتعمله لحد، هتقول إيه في جملتين؟'],
+  p:['٢٥ دقيقة شغل و٥ دقايق وقفة.','اشرب مية، وبعدها كمّل ٢٥ دقيقة كمان.']
+};
+function normAr(x){
+  return String(x||'').toLowerCase()
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[^\u0600-\u06FF0-9a-z ]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function sessBankFor(topic){
+  const t = normAr(topic);
+  for(let i=0;i<SESS_BANK.length;i++){
+    const b = SESS_BANK[i];
+    for(let j=0;j<b.k.length;j++){ if(t.indexOf(normAr(b.k[j])) > -1) return b; }
+  }
+  return null;
+}
+function sessOwnCards(topic){
+  const t = normAr(topic);
+  const STOP = ['على','الي','مع','كان','هذا','هذه','اللي','عشان','كمان','انا','هو','هي'];
+  const words = t.split(' ').filter(function(w){ return w.length >= 4 && STOP.indexOf(w) === -1; });
+  const hit = function(txt){ const n = normAr(txt); for(let i=0;i<words.length;i++){ if(n.indexOf(words[i]) > -1) return true; } return false; };
+  const out = [];
+  (S.topics||[]).forEach(function(x){
+    if(!hit(x.name)) return;
+    if(x.method) out.push({kind:'من مواضيعك', text:'طريقتك في «'+x.name+'»: '+x.method});
+    if(x.why) out.push({kind:'من مواضيعك', text:'ليه «'+x.name+'» مهم عندك: '+x.why});
+  });
+  (S.tree||[]).forEach(function(n){ if(hit(n.text)) out.push({kind:'من أهدافك', text:(n.level==='day'?'مهمة تحت هدفك: ':'هدف عندك: ')+n.text}); });
+  (S.study||[]).forEach(function(st){ if(hit(st.subject)) out.push({kind:'من مذاكرتك', text:'«'+st.subject+'»: خلّصت '+ard(num(st.done))+' من '+ard(num(st.target))+' '+st.unit+'.'}); });
+  GUIDE_DATA.forEach(function(g){
+    g[1].forEach(function(r){ if(hit(r[0]+' '+r[1])) out.push({kind:'من الدليل', text:r[0]+': '+r[1]}); });
+  });
+  return out;
+}
+function sessCards(){
+  const topic = (S.sess && S.sess.topic) || '';
+  const b = sessBankFor(topic) || SESS_GENERIC;
+  const own = sessOwnCards(topic);
+  const out = [];
+  own.forEach(function(o){ out.push(o); });
+  b.q.forEach(function(x){ out.push({kind:'سؤال تختبر بيه نفسك', text:x}); });
+  b.p.forEach(function(x){ out.push({kind:'وقفة قصيرة', text:x}); });
+  return out;
+}
+function sessMins(){ if(!S.sess) return 0; return Math.max(0, Math.floor((Date.now() - S.sess.start)/60000)); }
+function sessClock(){
+  if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
+  const paint = function(){
+    const el = document.getElementById('sessClock');
+    if(!el) return;
+    const s = Math.max(0, Math.floor((Date.now() - S.sess.start)/1000));
+    const hh = Math.floor(s/3600); const mm = Math.floor((s-hh*3600)/60); const ss = s%60;
+    el.textContent = (hh?hh+':':'') + pad(mm) + ':' + pad(ss);
+  };
+  paint();
+  SESS_TICK = setInterval(paint, 1000);
+}
+function viewSession(){
+  let h = '';
+  if(!S.sess){
+    h += '<div class="card">'+section('جلسة شغل')+
+      '<p class="sline">بتشتغل على إيه دلوقتي؟</p>'+
+      '<div class="row"><input id="sessTopic" placeholder="مثال: بذاكر أحياء" autocomplete="off"><button class="add" data-act="sess-start">ابدأ</button></div>'+
+      '<p class="sfoot">الأسئلة والوقفات من بنك جاهز في التطبيق ومن صفوفك — مفيش موديل شغال ولا نت.</p></div>';
+    const last = (S.sessions||[]).slice(-3).reverse();
+    if(last.length){
+      h += '<div class="card">'+section('آخر الجلسات')+'<div class="list">';
+      last.forEach(function(x){ h += '<div class="item"><span class="tname">'+esc(x.topic)+'</span><span class="tag">'+ard(x.mins)+' دقيقة · '+esc(x.date)+'</span></div>'; });
+      h += '</div></div>';
+    }
+    return h;
+  }
+  const cards = sessCards();
+  const i = (S.sess.i || 0) % (cards.length || 1);
+  const c = cards[i] || {kind:'وقفة قصيرة', text:'خد نفس، وبعدها كمّل.'};
+  h += '<div class="card sesscard">'+
+    '<div class="sesshead"><span class="stopic">'+esc(S.sess.topic)+'</span><b id="sessClock" class="sessclock" dir="ltr">00:00</b></div>'+
+    '<p class="skind">'+esc(c.kind)+'</p>'+
+    '<p class="stext">'+esc(c.text)+'</p>'+
+    '<div class="row"><button class="add" data-act="sess-next">حاجة تانية</button><button class="mini" data-act="sess-stop">خلاص</button></div>'+
+    '<p class="sfoot">كل ده من بنك جاهز في التطبيق ومن صفوفك — مفيش موديل شغال ولا نت.</p></div>';
+  return h;
+}
+
 function viewToday(){
   const today = dayKey();
   const planned = (S.plans[weekKey()]||'').trim().length>0;
@@ -1078,7 +1223,8 @@ function viewToday(){
   h += scoreCard();
   h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p>'+
        '<div class="cdrow"><div class="cd"><span id="cdlbl">فاضل من يومك</span><b id="cd">--:--:--</b></div>'+
-       '<div class="miniring">'+svgRing(weekScore(), 'الأسبوع', 58)+'</div></div>'+dayBar()+'</div>';
+       '<div class="miniring">'+svgRing(weekScore(), 'الأسبوع', 58)+'</div></div>'+dayBar()+
+       '<div class="sessrow"><button class="mini" data-act="tab" data-id="session">'+(S.sess?('جلسة شغالة · '+esc(S.sess.topic)):'جلسة شغل')+'</button></div></div>';
   if(!planned){
     h += '<div class="note">الأسبوع بدأ. أهدافك السبعة الأول قبل ما تخطط. <button class="mini" data-act="tab" data-id="week">خطة الأسبوع</button></div>';
   }
@@ -1630,8 +1776,7 @@ function viewSpace(){
   return h;
 }
 
-function viewGuide(){
-  const G = [
+const GUIDE_DATA = [
     ['الشاشات', [
       ['النهارده','كل حاجة النهارده في مكان واحد: اكتب في الصندوق، شوف رقم السنة، عاداتك ومهامك المستحقة، ومواعيدك.'],
       ['الأسبوع','خطة الأسبوع في ٣ لـ ٥ سطور، وأرقام الأسبوع اللي فات، وأهدافك السبعة قبل ما تخطط.'],
@@ -1659,7 +1804,9 @@ function viewGuide(){
       ['الأرقام من صفوفك','مفيش رقم جاهز في التطبيق. لو مفيش بيانات، التطبيق بيقول إن مفيش بيانات بدل ما يخترع رقم.'],
       ['بياناتك','بتتحفظ على جهازك وفي حسابك في نفس الوقت. لو النت قطع، التطبيق بيفضل شغال وبيبعت اللي اتغير أول ما يرجع.']
     ]]
-  ];
+];
+function viewGuide(){
+  const G = GUIDE_DATA;
   let h = '';
   h += '<div class="card gsearchcard"><input id="guideSearch" class="gsearch" type="search" placeholder="دوّر على أي حاجة" autocomplete="off">'+
        '<p class="gnoresult" id="gNoResult" hidden>مفيش سطر في الدليل فيه الكلمة دي.</p></div>';
@@ -1674,7 +1821,7 @@ function viewGuide(){
   return h;
 }
 
-const VIEWS = {more:viewMore, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:viewStudy, money:viewMoney, guide:viewGuide};
+const VIEWS = {more:viewMore, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:viewStudy, money:viewMoney, guide:viewGuide};
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
 function render(){
@@ -1697,6 +1844,7 @@ function render(){
   if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
   document.getElementById('view').innerHTML = body;
   startCountdown();
+  if(TAB === 'session' && S.sess) sessClock(); else if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
   const bdot = document.getElementById('bellDot');
   if(bdot) bdot.hidden = bellItems().length === 0;
   window.scrollTo(0,0);
@@ -1804,6 +1952,23 @@ document.addEventListener('click', function(e){
     PENDING_NODE = null; ADD_UNDER = null; save(); render(); return;
   }
   if(act==='node-review-edit'){ const p = PENDING_NODE; PENDING_NODE = null; ADD_UNDER = p ? p.parent : null; render(); return; }
+  if(act==='sess-start'){
+    const inp = document.getElementById('sessTopic');
+    const t = inp ? (inp.value||'').trim() : '';
+    if(!t) return;
+    S.sess = {topic:t, start:Date.now(), i:0};
+    save(); render(); return;
+  }
+  if(act==='sess-next'){ if(S.sess){ S.sess.i = (S.sess.i||0) + 1; save(); render(); } return; }
+  if(act==='sess-stop'){
+    if(S.sess){
+      const mins = Math.max(1, Math.round((Date.now()-S.sess.start)/60000));
+      S.sessions = S.sessions || [];
+      S.sessions.push({id:uid(), topic:S.sess.topic, date:iso(), mins:mins});
+      S.sess = null; save();
+    }
+    render(); return;
+  }
   if(act==='bell'){ BELL_OPEN = !BELL_OPEN; render(); return; }
   if(act==='bell-off'){
     S.bell = S.bell || {off:{}};
