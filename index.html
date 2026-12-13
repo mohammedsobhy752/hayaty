@@ -2217,11 +2217,28 @@ function openPal(){
 function closePal(){ PAL_OPEN=false; const p=document.getElementById('pal'); if(p) p.classList.remove('open'); }
 function palItems(){
   const out=[];
+  const today = dayKey();
   RAIL.concat(RAILTOOLS).forEach(function(x){ out.push({k:'صفحة', t:x.name, run:function(){ goTab(x.id); }}); });
   out.push({k:'أمر', t:'افتح المساعد', run:openAsst});
   out.push({k:'أمر', t:'خطة الأسبوع', run:function(){ goTab('week'); }});
-  (S.tree||[]).filter(function(n){return n.level==='year';}).forEach(function(n){ out.push({k:'هدف', t:n.text, run:function(){ goTab('goals'); }}); });
-  (S.habits||[]).forEach(function(h){ out.push({k:'عادة', t:h.name, run:function(){ goTab('areas'); }}); });
+  out.push({k:'أمر', t:'إنهاء اليوم', run:function(){ goTab('reports'); }});
+  (S.tree||[]).filter(function(n){return n.level==='year';}).forEach(function(n){
+    out.push({k:'هدف', t:n.text, run:function(){ GOAL_SEL=n.id; GOAL_FILTER='all'; goTab('goals'); }});
+  });
+  (S.habits||[]).forEach(function(hb){
+    const due = dueOn(hb, today);
+    out.push({k:(due?'عادة مستحقة':'عادة'), t:hb.name, run:function(){
+      if(!due){ goTab('areas'); return; }
+      ensureDay(); setHabit(hb.id, today, !habitDone(hb.id, today)); render();
+    }});
+  });
+  (S.tasks||[]).forEach(function(tk){
+    const due = dueOn(tk, today);
+    out.push({k:(due?'مهمة النهارده':'مهمة'), t:tk.name, run:function(){
+      if(!due){ goTab('today'); return; }
+      ensureDay(); setHabit(tk.id, today, !habitDone(tk.id, today)); render();
+    }});
+  });
   (S.topics||[]).forEach(function(t){ out.push({k:'موضوع', t:t.name, run:function(){ goTab('topics'); }}); });
   return out;
 }
@@ -2270,6 +2287,10 @@ function render(){
   const active = inMore ? 'more' : TAB;
   renderRail(active); renderMbar(active);
   let body = PAGE ? viewPage() : VIEWS[TAB]();
+  const railHit = RAIL.filter(function(x){ return x.id===TAB; })[0];
+  if(railHit && body.indexOf('<h1') !== 0){
+    body = '<h1 class="h1">'+railHit.name+'</h1>'+body;
+  }
   if(inMore && !PAGE) body = '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + body;
   let pre = '';
   if(PENDING_NODE) pre += nodeReviewHtml();
