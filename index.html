@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="campaigns.css">
+<script src="campaign-render.js"></script>
 <style>
 :root{
   --bg:#f4f6f8; --card:#ffffff; --ink:#12212b; --muted:#6b7a86; --line:#e3e8ec;
@@ -2386,6 +2388,35 @@ function viewTopics(){
   return h;
 }
 
+/* ---------- الكمبينز ---------- */
+let CAMPS = null, CAMP_BUSY = false, CAMP_DATA = {}, CAMP_LOADING = {}, CAMP_COPIED = false;
+function loadCamps(){
+  if(CAMPS || CAMP_BUSY) return;
+  CAMP_BUSY = true;
+  fetch('campaigns/index.json', {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(list){ CAMPS = Array.isArray(list) ? list : []; CAMP_BUSY = false; render(); })
+    .catch(function(){ CAMPS = []; CAMP_BUSY = false; render(); });
+}
+function loadCamp(slug){
+  if(CAMP_DATA[slug] || CAMP_LOADING[slug]) return;
+  CAMP_LOADING[slug] = true;
+  fetch('campaigns/' + encodeURIComponent(slug) + '.json', {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('404'); return r.json(); })
+    .then(function(c){ CAMP_DATA[slug] = c; delete CAMP_LOADING[slug]; render(); })
+    .catch(function(){ delete CAMP_LOADING[slug]; CAMP_DATA[slug] = {error:true}; render(); });
+}
+function campShareUrl(slug){ return location.origin + '/campaign.html?c=' + encodeURIComponent(slug); }
+function viewCampaigns(){
+  let h = '<h1 class="h1">الكمبينز</h1><p class="sub">كل كمبين مكتوب بالمصري، وكل نقطة فيه واخدة دليلها ومصدرها.</p>';
+  if(CAMPS === null){ loadCamps(); h += '<div class="card"><p class="empty">بيحمّل…</p></div>'; return h; }
+  if(!CAMPS.length){ h += '<div class="card"><p class="empty">مفيش كمبينز لسه.</p></div>'; return h; }
+  h += '<div class="card">'+section('الكمبينز المتاحة','اضغط على أي كمبين يفتح صفحته.')+'<div class="cp-grid">';
+  CAMPS.forEach(function(c){ if(window.CAMPAIGN) h += CAMPAIGN.card(c); });
+  h += '</div></div>';
+  return h;
+}
+
 let PAGE = null;
 function pageItem(){
   if(!PAGE) return null;
@@ -2413,6 +2444,7 @@ function pageItem(){
   }
   if(PAGE.kind === 'gd') return (GUIDE_DATA.filter(g=>g[0]===PAGE.id)[0]) ? {id:PAGE.id, name:PAGE.id} : null;
   if(PAGE.kind === 'monthly') return {id:'m'};
+  if(PAGE.kind === 'camp') return {id:PAGE.id, slug:PAGE.id};
   return null;
 }
 function pageName(kind){
@@ -2434,6 +2466,10 @@ function pageTitle(kind, it){
   if(kind==='sp') return it.kind==='ideas' ? 'فكرة' : 'خاطرة';
   if(kind==='gd') return it.name || 'الدليل';
   if(kind==='monthly') return 'المراجعة الشهرية';
+  if(kind==='camp'){
+    const c = CAMP_DATA[it.slug];
+    return (c && c.title) ? c.title : 'كمبين';
+  }
   return 'تفاصيل';
 }
 function pageSub(kind, it){
@@ -2452,6 +2488,7 @@ function pageSub(kind, it){
   if(kind==='sp') return 'اكتب براحتك، وبيتحفظ لوحده.';
   if(kind==='gd') return 'كل اللي يخص القسم ده.';
   if(kind==='monthly') return 'الشهر اللي فات بالأرقام، وقرار واحد بيعدّل الخطة.';
+  if(kind==='camp') return 'كمبين كامل: المشكلة، اللي بيحصل، الخطة، اللي بيتقاس، والمصادر.';
   return '';
 }
 function pageBody(kind, it){
@@ -2589,6 +2626,17 @@ function pageBody(kind, it){
       '<button class="del" data-act="del-space" data-kind="'+it.kind+'" data-id="'+it.id+'">حذف</button></div></div>';
   }
   if(kind==='monthly') return cardMonthly();
+  if(kind==='camp'){
+    const slug = it.slug;
+    const data = CAMP_DATA[slug];
+    if(!data){ loadCamp(slug); return '<p class="empty">بيحمّل…</p>'; }
+    if(data.error) return '<p class="empty">الكمبين ده مش موجود.</p>';
+    let h = '<div class="cp-share"><button class="add" data-act="camp-share" data-id="'+esc(slug)+'">انسخ لينك المشاركة</button>'+
+      (CAMP_COPIED ? '<span class="cp-toast">اتنسخ، ابعته لأي حد</span>' : '')+
+      '<span class="cp-shareurl">'+esc(campShareUrl(slug))+'</span></div>';
+    h += (window.CAMPAIGN ? CAMPAIGN.page(data) : '');
+    return h;
+  }
   if(kind==='gd'){
     const g = GUIDE_DATA.filter(x=>x[0]===it.id)[0];
     let h = '<div class="guide">';
@@ -2602,6 +2650,7 @@ function viewItemPage(it){
   const kind = PAGE.kind;
   let h = '<button class="mini back" data-act="page-back">‹ رجوع</button>';
   h += '<p class="crumb">فوقه: '+esc(pageName(kind))+'</p>';
+  if(kind === 'camp') return h + '<div class="card">' + pageBody(kind,it) + '</div>';
   h += '<div class="card">'+section(pageTitle(kind,it), pageSub(kind,it))+pageBody(kind,it)+'</div>';
   return h;
 }
@@ -3055,11 +3104,11 @@ function cardMonthly(){
   return h;
 }
 
-const VIEWS = {more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide};
+const VIEWS = {campaigns:viewCampaigns, more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide};
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
 /* ===== الشكل الجديد: الشريط الجانبي، لوحة الأوامر، لوحة المساعد ===== */
-const RAIL=[{id:'today',name:'الرئيسية'},{id:'goals',name:'الأهداف'},{id:'areas',name:'العادات'},{id:'study',name:'المذاكرة'},{id:'money',name:'الفلوس'},{id:'topics',name:'المواضيع'},{id:'self',name:'شخصيتي'},{id:'space',name:'المساحة الحرة'},{id:'reports',name:'المراجعة'}];
+const RAIL=[{id:'today',name:'الرئيسية'},{id:'goals',name:'الأهداف'},{id:'areas',name:'العادات'},{id:'study',name:'المذاكرة'},{id:'money',name:'الفلوس'},{id:'topics',name:'المواضيع'},{id:'self',name:'شخصيتي'},{id:'space',name:'المساحة الحرة'},{id:'reports',name:'المراجعة'},{id:'campaigns',name:'الكمبينز'}];
 const RAILTOOLS=[{id:'session',name:'جلسة شغل'},{id:'food',name:'الأكل'},{id:'train',name:'الرياضة'},{id:'people',name:'الالتزامات'},{id:'decisions',name:'القرارات'},{id:'time',name:'الوقت'},{id:'guide',name:'الدليل'},{id:'more',name:'كل الأدوات'}];
 let ASST_OPEN=false, PAL_OPEN=false, PAL_ITEMS=[], PAL_IDX=0, SHEET_OPEN=false;
 function renderRail(active){
@@ -3573,6 +3622,20 @@ document.addEventListener('click', function(e){
   if(act==='open-sp'){ PAGE={kind:'sp', id:id}; render(); return; }
   if(act==='open-gd'){ PAGE={kind:'gd', id:id}; render(); return; }
   if(act==='open-monthly'){ PAGE={kind:'monthly', id:'m'}; render(); return; }
+  if(act==='open-camp'){ PAGE={kind:'camp', id:id}; render(); return; }
+  if(act==='camp-share'){
+    const url = campShareUrl(id);
+    const done = function(){ CAMP_COPIED = true; render(); setTimeout(function(){ CAMP_COPIED = false; }, 2500); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(done);
+    } else {
+      const ta = document.createElement('textarea'); ta.value = url; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta); done();
+    }
+    return;
+  }
   if(act==='open-topic'){ PAGE={kind:'topic', id:id}; render(); return; }
   if(act==='open-shop'){ PAGE={kind:'shop', id:'shop'}; render(); return; }
   if(act==='study-save'){
