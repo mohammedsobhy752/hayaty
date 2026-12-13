@@ -518,15 +518,6 @@ body.gated .authcard{width:100%}
   header .hrow2{max-width:1120px; margin:0 auto; padding:14px 32px}
   .card{padding:20px}
   .authcard{max-width:520px; margin-top:40px}
-  body[data-screen="today"] main, body[data-screen="week"] main, body[data-screen="review"] main{
-    display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:18px; align-items:start;
-  }
-  body[data-screen="today"] main > *, body[data-screen="week"] main > *,
-  body[data-screen="review"] main > *{margin-bottom:0}
-  body[data-screen="today"] main > .scorecard, body[data-screen="week"] main > .scorecard{grid-column:2; grid-row:1}
-  body[data-screen="today"] main > .cap{grid-column:1; grid-row:1}
-  body[data-screen="today"] main > .note{grid-column:1/-1}
-  body[data-screen="today"] main > .daily{grid-column:1/-1}
   main p, main li, main .authnote{max-width:74ch}
   .rows{max-width:74ch}
 }
@@ -590,6 +581,25 @@ body.gated #rail,body.gated .topbar{display:none}
   .mbar .mb.on{color:var(--accent);background:var(--accent-soft)}
   .asst{width:100%;max-width:100%}
 }
+
+/* ===== بلوكات الرئيسية ===== */
+.kpis{display:grid; gap:12px; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:14px}
+.ktile{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:13px 14px}
+.ktile h4{margin:0 0 6px; font-size:12px; color:var(--muted); font-weight:600}
+.kbig{font-size:30px; font-weight:700; letter-spacing:-1px; line-height:1.15; font-variant-numeric:tabular-nums}
+.kbig small{font-size:13px; color:var(--muted); font-weight:500; letter-spacing:0}
+.kbar{height:6px; border-radius:5px; background:var(--card2); overflow:hidden; margin-top:9px}
+.kbar i{display:block; height:100%; background:var(--accent)}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .ktile{padding:10px 11px}
+  .kbig{font-size:21px}
+  .ktile h4{font-size:11px}
+}
+
+.grid{display:grid; gap:14px}
+.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:start}
+@media (max-width:900px){ .g2{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -1433,10 +1443,41 @@ function viewSession(){
   return h;
 }
 
+function ktile(title, big, pct, sub){
+  return '<div class="ktile"><h4>'+title+'</h4><div class="kbig" dir="auto">'+big+(sub?'<small>'+sub+'</small>':'')+'</div>'+
+    (pct===null?'':'<div class="kbar"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>')+'</div>';
+}
 function viewToday(){
   const today = dayKey();
   const planned = (S.plans[weekKey()]||'').trim().length>0;
+  const dueTasks = S.tasks.filter(t=>dueOn(t, today));
+  const dayNodes = S.tree.filter(n=>n.level==='day' && n.date===today);
+  const dueHabits = S.habits.filter(h=>dueOn(h, today));
+  const sc = overallScore();
+  const doneTasks = dueTasks.filter(t=>habitDone(t.id, today)).length + dayNodes.filter(n=>n.done).length;
+  const totalTasks = dueTasks.length + dayNodes.length;
+  const habitsLeft = dueHabits.filter(hb=>!habitDone(hb.id, today)).length;
+
   let h = '';
+  h += '<div class="kpis">'+
+       ktile('نسبة أهداف السنة', (sc.pct===null?'—':sc.pct+'%'), sc.pct, '')+
+       ktile('مهام النهارده', doneTasks+' <small>من '+totalTasks+'</small>', totalTasks?Math.round(doneTasks/totalTasks*100):0, '')+
+       ktile('عادات مستحقة', habitsLeft+' <small>لسه</small>', dueHabits.length?Math.round((dueHabits.length-habitsLeft)/dueHabits.length*100):0, '')+
+       '</div>';
+
+  h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p>'+
+       '<div class="cdrow"><div class="cd"><span id="cdlbl">فاضل من يومك</span><b id="cd">--:--:--</b></div>'+
+       '<div class="miniring">'+svgRing(weekScore(), 'الأسبوع', 58)+'</div></div>'+dayBar()+
+       '<div class="sessrow"><button class="mini" data-act="tab" data-id="session">'+(S.sess?('جلسة شغالة · '+esc(S.sess.topic)):'جلسة شغل')+'</button>'+
+       '<button class="mini" data-act="asst">المساعد</button></div></div>';
+  if(!planned){
+    h += '<div class="note">الأسبوع بدأ. أهدافك السبعة الأول قبل ما تخطط. <button class="mini" data-act="tab" data-id="week">خطة الأسبوع</button></div>';
+  }
+
+  h += '<div class="grid g2">';
+
+  /* العمود الأول: التقاط + مهام + عادات */
+  h += '<div>';
   h += '<div class="card cap"><div class="caprow"><input id="capText" placeholder="اكتب أي حاجة بسرعة"><button class="add" data-act="capture">حفظ في الصندوق</button></div>'+
        (S.inbox.length ? ('<div class="list inbox">'+S.inbox.map(it=>'<div class="item inboxitem"><span class="tname">'+esc(it.text)+'</span>'+
           '<div class="irow"><select class="filein" data-act="file-sel" data-id="'+it.id+'"><option value="">حط تحت هدف...</option>'+
@@ -1444,28 +1485,9 @@ function viewToday(){
           '</select><button class="del" data-act="copy-inbox" data-id="'+it.id+'">نسخ</button><button class="del" data-act="del-inbox" data-id="'+it.id+'">حذف</button></div></div>').join('')+'</div>')
          : '')+
        '</div>';
-  h += scoreCard();
-  h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p>'+
-       '<div class="cdrow"><div class="cd"><span id="cdlbl">فاضل من يومك</span><b id="cd">--:--:--</b></div>'+
-       '<div class="miniring">'+svgRing(weekScore(), 'الأسبوع', 58)+'</div></div>'+dayBar()+
-       '<div class="sessrow"><button class="mini" data-act="tab" data-id="session">'+(S.sess?('جلسة شغالة · '+esc(S.sess.topic)):'جلسة شغل')+'</button>'+
-       '<button class="mini" data-act="tab" data-id="chat">المساعد</button></div></div>';
-  if(!planned){
-    h += '<div class="note">الأسبوع بدأ. أهدافك السبعة الأول قبل ما تخطط. <button class="mini" data-act="tab" data-id="week">خطة الأسبوع</button></div>';
-  }
-  h += '<div class="card">'+section('أهدافي السبعة','سطر لكل محور، من أقرب هدف أسبوعي عندك.')+'<div class="goalrows">';
-  AREAS.forEach(a=>{
-    const g = areaFocusGoal(a.id);
-    h += '<div class="goalrow"><span class="dot" style="background:'+a.color+'"></span><span class="gn">'+a.name+'</span><span class="gv">'+(g?esc(g):'لسه مفيش هدف')+'</span></div>';
-  });
-  h += '</div></div>';
-
-  const dueTasks = S.tasks.filter(t=>dueOn(t, today));
-  const dayNodes = S.tree.filter(n=>n.level==='day' && n.date===today);
-  const dueHabits = S.habits.filter(h=>dueOn(h, today));
 
   const weekGoals = S.tree.filter(n=>n.level==='week');
-  h += '<div class="card">'+section('مهام النهارده','كل مهمة جاية من هدف أسبوعي. مفيش حاجة بتتكتب هنا من غير أب.')+
+  h += '<div class="card">'+section('مهام النهارده')+
     (weekGoals.length
       ? ('<div class="row"><input id="taskName" placeholder="مهمة تتكرر"><select id="taskGoal">'+
          weekGoals.map(n=>'<option value="'+n.id+'">'+areaOf(n.area).name+' · '+esc(n.text)+'</option>').join('')+
@@ -1475,14 +1497,14 @@ function viewToday(){
     '<div class="list">';
   if(!dueTasks.length && !dayNodes.length) h += '<p class="empty">مفيش مهام النهارده.</p>';
   const shown = [];
-  dueTasks.forEach(t=>{ if(shown.length>=5) return; shown.push(1);
+  dueTasks.forEach(t=>{ if(shown.length>=6) return; shown.push(1);
     const on = habitDone(t.id, today);
     const from = t.goal && nodeById(t.goal) ? nodeById(t.goal).text : '';
     h += '<div class="item'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="tick-task" data-id="'+t.id+'">'+(on?'✓':'')+'</button>'+
       '<span class="tname" data-act="open-task" data-id="'+t.id+'">'+esc(t.name)+'<span class="from">'+repeatLabel(t.repeat)+(from?(' · من: '+esc(from)):'')+'</span></span>'+
       '<button class="del" data-act="del-task" data-id="'+t.id+'">حذف</button></div>';
   });
-  dayNodes.forEach(t=>{ if(shown.length>=5) return; shown.push(1);
+  dayNodes.forEach(t=>{ if(shown.length>=6) return; shown.push(1);
     const from = parentText(t);
     h += '<div class="item'+(t.done?' done':'')+'"><button class="chk2'+(t.done?' on':'')+'" data-act="done-node" data-id="'+t.id+'">'+(t.done?'✓':'')+'</button>'+
       '<span class="tname">'+esc(t.text)+(from?('<span class="from">من: '+esc(from)+'</span>'):'')+'</span>'+
@@ -1492,7 +1514,7 @@ function viewToday(){
   if(extra>0) h += '<p class="empty">وفيه '+extra+' كمان مستحقين النهارده، شوفهم في الأسبوع.</p>';
   h += '</div></div>';
 
-  h += '<div class="card">'+section('عادات اليوم','العادات المستحقة النهارده بس، على حسب تكرارها.')+'<div>';
+  h += '<div class="card">'+section('عادات النهارده')+'<div>';
   let anyHabit = false;
   AREAS.forEach(a=>{
     const hs = dueHabits.filter(x=>x.area===a.id);
@@ -1505,11 +1527,21 @@ function viewToday(){
     });
     h += '</div>';
   });
-  if(!anyHabit) h += '<p class="empty">مفيش عادات مستحقة النهارده. ضيفها من تاب المحاور.</p>';
+  if(!anyHabit) h += '<p class="empty">مفيش عادات مستحقة النهارده. ضيفها من قسم العادات.</p>';
+  h += '</div></div>';
+  h += '</div>';
+
+  /* العمود التاني: المحاور + المواعيد */
+  h += '<div>';
+  h += '<div class="card">'+section('أهدافي السبعة')+'<div class="goalrows">';
+  AREAS.forEach(a=>{
+    const g = areaFocusGoal(a.id);
+    h += '<div class="goalrow"><span class="dot" style="background:'+a.color+'"></span><span class="gn">'+a.name+'</span><span class="gv">'+(g?esc(g):'لسه مفيش هدف')+'</span></div>';
+  });
   h += '</div></div>';
 
   const appts = S.appts.filter(a=>(a.when||'').slice(0,10)===today).sort((x,y)=>(x.when||'').localeCompare(y.when||''));
-  h += '<div class="card">'+section('مواعيد النهارده','الموعد بالتاريخ والوقت، وبيظهر هنا في يومه.')+
+  h += '<div class="card">'+section('مواعيد النهارده')+
     '<div class="row"><input id="apptName" placeholder="اسم الموعد"><input id="apptWhen" type="datetime-local"><button class="add" data-act="add-appt">إضافة</button></div>'+
     '<div class="list">';
   if(!appts.length) h += '<p class="empty">مفيش مواعيد النهارده.</p>';
@@ -1517,6 +1549,9 @@ function viewToday(){
     h += '<div class="item"><span class="tname">'+esc(a.name)+'</span><span class="tag">'+(a.when||'').slice(11,16)+'</span><button class="del" data-act="del-appt" data-id="'+a.id+'">حذف</button></div>';
   });
   h += '</div></div>';
+  h += '</div>';
+
+  h += '</div>';
   return h;
 }
 
