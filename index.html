@@ -1649,31 +1649,51 @@ function viewGoals(){
   return h;
 }
 
+let HAB_FILTER='all';
 function viewAreas(){
-  let h = '<div class="card">'+section('المحاور السبعة','كل محور فيه هدفه وعاداته وأرقامه. ضيف عاداتك من هنا.')+'</div>';
-  AREAS.forEach(a=>{
+  const today = dayKey();
+  const due = S.habits.filter(h=>dueOn(h, today));
+  const done = due.filter(h=>habitDone(h.id, today)).length;
+  let h = '<h1 class="h1">العادات</h1><p class="sub">اللي بتعمله كل يوم أو كل كام يوم، بعدّاد مش بمزاج.</p>';
+  h += '<div class="kpis">'+
+       ktile('مستحق النهارده', due.length+' <small>عادة</small>', 0, '')+
+       ktile('خلصت النهارده', done+' <small>من '+due.length+'</small>', due.length?Math.round(done/due.length*100):0, '')+
+       ktile('إجمالي عاداتك', S.habits.length+' <small>عادة</small>', 0, '')+
+       '</div>';
+  h += '<div class="chips">';
+  h += '<span class="chip'+(HAB_FILTER==='all'?' on':'')+'" data-act="hab-filter" data-id="all">الكل</span>';
+  AREAS.forEach(function(a){ h += '<span class="chip'+(HAB_FILTER===a.id?' on':'')+'" data-act="hab-filter" data-id="'+a.id+'">'+a.name+'</span>'; });
+  h += '</div>';
+  h += '<div class="grid g2">';
+  const list = AREAS.filter(function(a){ return HAB_FILTER==='all'||a.id===HAB_FILTER; });
+  if(!list.length) h += '<div class="card"><p class="empty">مفيش محور بالاسم ده.</p></div>';
+  list.forEach(function(a){
     const hs = areaHabits(a.id);
     const st = areaPeriod(a.id, iso(weekStart()), iso());
     const g = areaFocusGoal(a.id);
-    const goalsHere = S.tree.filter(n=>n.area===a.id && n.level!=='day');
+    const goalsHere = S.tree.filter(function(n){ return n.area===a.id && n.level!=='day'; });
     h += '<div class="card"><div class="cardhead"><span class="dot" style="background:'+a.color+'"></span><h3>'+a.name+'</h3><span class="badge">'+st.pct+'% الأسبوع ده</span></div>'+
       '<p class="gline">'+(g?esc(g):'لسه مفيش هدف للمحور ده')+'</p>'+
       '<div class="habits">';
     if(!hs.length) h += '<p class="empty">مفيش عادات. ضيف أول عادة.</p>';
-    hs.forEach(hb=>{
+    hs.forEach(function(hb){
       const gl = hb.goal && nodeById(hb.goal) ? nodeById(hb.goal).text : '';
-      h += '<div class="hrow"><span class="hname" data-act="open-habit" data-id="'+hb.id+'">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+(gl?(' · لـ '+esc(gl)):'')+'</span></span><span class="stk">'+(streak(hb.id)?(streak(hb.id)+' يوم'):'')+'</span><button class="del" data-act="del-habit" data-id="'+hb.id+'">حذف</button></div>';
+      const on = habitDone(hb.id, today);
+      const isDue = dueOn(hb, today);
+      h += '<div class="hrow"><button class="chk2'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"'+(isDue?'':' disabled style="opacity:.35"')+'>'+(on?'✓':'')+'</button>'+
+        '<span class="hname" data-act="open-habit" data-id="'+hb.id+'">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+(gl?(' · لـ '+esc(gl)):'')+'</span></span>'+
+        '<span class="stk">'+(streak(hb.id)?(streak(hb.id)+' يوم'):'')+'</span><button class="del" data-act="del-habit" data-id="'+hb.id+'">حذف</button></div>';
     });
     h += '</div><div class="row"><input id="nh-'+a.id+'" placeholder="عادة جديدة">'+
       '<select id="rp-nh-'+a.id+'" data-act="repeat-sel" data-key="nh-'+a.id+'">'+repeatOptions('daily')+'</select>';
     if(goalsHere.length){
-      h += '<select id="ng-'+a.id+'"><option value="">بدون هدف</option>'+goalsHere.map(n=>'<option value="'+n.id+'">'+esc(n.text)+'</option>').join('')+'</select>';
+      h += '<select id="ng-'+a.id+'"><option value="">بدون هدف</option>'+goalsHere.map(function(n){ return '<option value="'+n.id+'">'+esc(n.text)+'</option>'; }).join('')+'</select>';
     }
     h += '<button class="add" data-act="add-habit" data-area="'+a.id+'">إضافة</button></div>'+dayPicker('nh-'+a.id)+'</div>';
   });
+  h += '</div>';
   return h;
 }
-
 
 /* ---------- رسوم التقارير ---------- */
 function dayScoreSeries(n){
@@ -2274,6 +2294,7 @@ document.addEventListener('click', function(e){
   if(act==='pal-run'){ e.preventDefault(); palRun(parseInt(id,10)); return; }
   if(act==='sel-node'){ GOAL_SEL = id; render(); return; }
   if(act==='goal-filter'){ GOAL_FILTER = id; GOAL_SEL = null; render(); return; }
+  if(act==='hab-filter'){ HAB_FILTER = id; render(); return; }
   if(act==='tab'){ TAB = id; ADD_UNDER = null; closePal(); closeSheet(); render(); return; }
   if(act==='capture'){
     const v = (document.getElementById('capText').value||'').trim();
