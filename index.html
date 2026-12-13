@@ -600,6 +600,31 @@ body.gated #rail,body.gated .topbar{display:none}
 .grid{display:grid; gap:14px}
 .g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:start}
 @media (max-width:900px){ .g2{grid-template-columns:minmax(0,1fr)} }
+
+/* ===== الأهداف: شجرة + لوحة تفاصيل ===== */
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 14px}
+.chip{font-size:13px; border:1px solid var(--line); background:var(--card); color:#cfcac2; border-radius:20px; padding:5px 12px; cursor:pointer}
+.chip:hover{border-color:#3a3a44}
+.chip.on{background:var(--accent-soft); border-color:#4a3a15; color:var(--ink)}
+.split{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:14px; align-items:start}
+.trow{cursor:pointer}
+.trow:hover .tname{color:#fff}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; position:sticky; top:74px}
+.panel h3{margin:0 0 3px; font-size:17px; letter-spacing:-.3px}
+.panel .pm{color:var(--muted); font-size:12px; margin:0 0 12px}
+.pbar{margin-bottom:8px}
+.prow{display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:7px 0; border-top:1px solid var(--line)}
+.prow span{color:var(--muted)}
+.pempty{color:var(--muted); font-size:13px; margin:0}
+.pbtn{width:100%; margin-top:8px; background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:9px; font-size:13.5px; cursor:pointer; font-family:inherit; color:var(--ink)}
+.pbtn:hover{border-color:#3a3a44}
+.pbtn.acc{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700}
+@media (max-width:900px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .panel{position:static}
+  .chips{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
+  .chip{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -916,7 +941,7 @@ function treeRow(n, depth){
   const color = areaOf(n.area).color;
   const d = Math.min(depth, 4);
   let h = '<div class="tnode'+(depth?' nested':'')+'" style="--d:'+d+'">';
-  h += '<div class="trow">';
+  h += '<div class="trow" data-act="sel-node" data-id="'+n.id+'">';
   if(kids.length) h += '<button class="caret" data-act="toggle-node" data-id="'+n.id+'">'+(shut?'◂':'▾')+'</button>';
   else h += '<span class="caret ghost">·</span>';
   if(n.level==='day') h += '<button class="chk2'+(n.done?' on':'')+'" data-act="done-node" data-id="'+n.id+'">'+(n.done?'✓':'')+'</button>';
@@ -1581,14 +1606,45 @@ function viewWeek(){
   return h;
 }
 
+let GOAL_FILTER='all', GOAL_SEL=null;
+function goalPanel(n){
+  if(!n) return '<div class="panel"><p class="pempty">اختار هدف من الشجرة تشوف تفاصيله هنا.</p></div>';
+  const lv = levelOf(n.level);
+  const kids = childrenOf(n.id);
+  const leaves = leavesOf(n.id);
+  const dn = leaves.filter(x=>x.done).length;
+  const pct = nodeProgress(n.id);
+  const cl = childLevel(n.level);
+  let h = '<div class="panel">';
+  h += '<h3>'+esc(n.text)+'</h3>';
+  h += '<p class="pm">'+lv.label+' · '+areaOf(n.area).name+(n.date?(' · '+esc(n.date)):'')+'</p>';
+  h += '<div class="pbar">'+bar(pct)+'</div>';
+  h += '<div class="prow"><span>التقدم</span><b dir="ltr">'+pct+'%</b></div>';
+  h += '<div class="prow"><span>تحته مباشرة</span><b>'+kids.length+'</b></div>';
+  h += '<div class="prow"><span>مهام تحته</span><b dir="ltr">'+dn+'/'+leaves.length+'</b></div>';
+  if(n.note) h += '<div class="prow"><span>ملاحظة</span><b style="font-weight:400">'+esc(n.note)+'</b></div>';
+  if(cl) h += '<button class="pbtn acc" data-act="open-add" data-id="'+n.id+'">+ '+levelOf(cl).label+'</button>';
+  if(n.level==='quarter' || n.level==='week') h += '<button class="pbtn" data-act="tab" data-id="week">خطة الأسبوع</button>';
+  h += '<button class="pbtn" data-act="open-node" data-id="'+n.id+'">عدّل الهدف</button>';
+  h += '</div>';
+  return h;
+}
 function viewGoals(){
-  const rootsList = roots();
-  let h = '<div class="card">'+section('الأهداف','شجرة واحدة: هدف السنة، تحته الأرباع، ثم الأسابيع، وفي الآخر مهامك اليومية. الشهر مش طبقة، هو شريط متابعة جوه الربع. نسبة كل هدف بتتحسب من اللي تحته.')+
-    '<div class="row"><input id="gText" class="wide" placeholder="هدف السنة"><select id="gArea">'+areaOptions('study')+'</select><input id="gDate" type="date"><button class="add" data-act="add-year">إضافة</button></div>'+
-    '</div>';
+  const all = roots();
+  const rootsList = GOAL_FILTER==='all' ? all : all.filter(n=>n.area===GOAL_FILTER);
+  const sel = GOAL_SEL ? nodeById(GOAL_SEL) : (rootsList[0]||null);
+  let h = '<h1 class="h1">الأهداف</h1><p class="sub">سنة ← ربع ← أسبوع ← مهام. كل حاجة مربوطة بأصلها.</p>';
+  h += '<div class="chips">';
+  h += '<span class="chip'+(GOAL_FILTER==='all'?' on':'')+'" data-act="goal-filter" data-id="all">الكل</span>';
+  AREAS.forEach(a=>{ h += '<span class="chip'+(GOAL_FILTER===a.id?' on':'')+'" data-act="goal-filter" data-id="'+a.id+'">'+a.name+'</span>'; });
+  h += '</div>';
+  h += '<div class="card"><div class="row"><input id="gText" class="wide" placeholder="هدف السنة"><select id="gArea">'+areaOptions('study')+'</select><input id="gDate" type="date"><button class="add" data-act="add-year">إضافة</button></div></div>';
+  h += '<div class="split">';
   h += '<div class="card">';
-  if(!rootsList.length) h += '<p class="empty">مفيش أهداف لسه. ابدأ بهدف السنة فوق.</p>';
+  if(!rootsList.length) h += '<p class="empty">'+(GOAL_FILTER==='all'?'مفيش أهداف لسه. ابدأ بهدف السنة فوق.':'مفيش أهداف في المحور ده.')+'</p>';
   rootsList.forEach(n=>{ h += treeRow(n, 0); });
+  h += '</div>';
+  h += goalPanel(sel);
   h += '</div>';
   return h;
 }
@@ -2179,7 +2235,7 @@ function render(){
   }
   document.body.classList.remove('gated');
   document.body.setAttribute('data-screen', (typeof TAB==='string'? TAB : 'today'));
-  const inMore = MORE.some(m=>m.id===TAB);
+  const inMore = false; /* الشريط الجانبي بقى فيه كل الأقسام، مفيش تاب «المزيد» بيغلّف صفحات */
   const active = inMore ? 'more' : TAB;
   renderRail(active); renderMbar(active);
   let body = PAGE ? viewPage() : VIEWS[TAB]();
@@ -2216,6 +2272,8 @@ document.addEventListener('click', function(e){
   if(act==='asst-close'){ e.preventDefault(); closeAsst(); return; }
   if(act==='sheet'){ e.preventDefault(); openSheet(); return; }
   if(act==='pal-run'){ e.preventDefault(); palRun(parseInt(id,10)); return; }
+  if(act==='sel-node'){ GOAL_SEL = id; render(); return; }
+  if(act==='goal-filter'){ GOAL_FILTER = id; GOAL_SEL = null; render(); return; }
   if(act==='tab'){ TAB = id; ADD_UNDER = null; closePal(); closeSheet(); render(); return; }
   if(act==='capture'){
     const v = (document.getElementById('capText').value||'').trim();
