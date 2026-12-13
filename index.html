@@ -632,7 +632,10 @@ body.gated #rail,body.gated .topbar{display:none}
 }
 
 .sessleft{font-size:12.5px; color:var(--muted); margin:2px 0 6px}
+.crow{display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--line)}
+.crow .tname{flex:1 1 auto}
 .mealw{display:grid; grid-template-columns:1fr; gap:10px}
+@media (min-width:900px){ .mealw{grid-template-columns:1fr 1fr} }
 .mealday{border:1px solid var(--line); border-radius:12px; padding:10px 11px; background:var(--card2); display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end}
 .mealday.on{border-color:var(--accent)}
 .mday{font-weight:600; font-size:13.5px; flex:0 0 100%}
@@ -2476,7 +2479,7 @@ function viewFood(){
     '<div class="list">';
   if(!shop.length) h += '<p class="empty">مفيش حاجات في القايمة.</p>';
   shop.forEach(function(it){
-    h += '<div class="item"><button class="chk2'+(it.done?' on':'')+'" data-act="shop-toggle" data-id="'+it.id+'">'+(it.done?'✓':'')+'</button>'+
+    h += '<div class="crow"><button class="chk2'+(it.done?' on':'')+'" data-act="shop-toggle" data-id="'+it.id+'">'+(it.done?'✓':'')+'</button>'+
       '<span class="tname">'+esc(it.name)+'</span><button class="del" data-act="shop-del" data-id="'+it.id+'">حذف</button></div>';
   });
   h += '</div>';
@@ -2497,7 +2500,7 @@ function viewTrain(){
   if(todayList.length){
     todayList.forEach(function(ex){
       const on = todayDone.indexOf(ex.id) > -1;
-      h += '<div class="item"><button class="chk2'+(on?' on':'')+'" data-act="train-tick" data-id="'+ex.id+'">'+(on?'✓':'')+'</button><span class="tname">'+esc(ex.name)+'</span></div>';
+      h += '<div class="crow"><button class="chk2'+(on?' on':'')+'" data-act="train-tick" data-id="'+ex.id+'">'+(on?'✓':'')+'</button><span class="tname">'+esc(ex.name)+'</span></div>';
     });
   }
   h += '</div>';
@@ -2529,7 +2532,7 @@ function viewPeople(){
   if(!open.length) h += '<p class="empty">مفيش حاجة فاضلة.</p>';
   open.forEach(function(x){
     const late = x.due && x.due < iso();
-    h += '<div class="item"><button class="chk2" data-act="person-toggle" data-id="'+x.id+'">✓</button>'+
+    h += '<div class="crow"><button class="chk2" data-act="person-toggle" data-id="'+x.id+'">✓</button>'+
       '<span class="tname">'+esc(x.name)+' — '+esc(x.what)+'<span class="from">'+(x.dir==='mine'?'هو مستني مني':'أنا مستني منه')+(x.due?(' · '+esc(x.due)):'')+(late?' · عدى':'')+'</span></span>'+
       '<button class="del" data-act="person-del" data-id="'+x.id+'">حذف</button></div>';
   });
