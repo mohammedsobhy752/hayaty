@@ -656,6 +656,9 @@ body.gated #rail,body.gated .topbar{display:none}
 .fld label{font-size:11.5px; color:var(--muted); font-weight:500}
 .fld input{width:100%; min-width:0}
 .fbtn{white-space:nowrap}
+.frow.wrap{flex-wrap:wrap}
+.frow.wrap .fld{flex:1 1 42%}
+.frow.wrap .fbtn{flex:1 1 100%}
 .fbtn{flex:0 0 auto}
 .nrow{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); margin-top:10px}
 .nrow b{color:var(--ink); font-weight:600}
@@ -720,7 +723,7 @@ const MORE = [
 const KEY = 'hayaty.v1';
 
 function blank(){
-  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}]};
+  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{}};
 }
 let S = (function(){
   try { const r = localStorage.getItem(KEY); if(!r) return blank(); return migrate(Object.assign(blank(), JSON.parse(r))); }
@@ -1869,8 +1872,12 @@ function viewReports(){
 }
 
 function viewStudy(){
-  let h = '<div class="card">'+section('المذاكرة','بالكم مش بالساعة: المستهدف والمنجز وشريط التقدم.')+
-    '<div class="row"><input id="stSubject" placeholder="المادة أو الموضوع"><select id="stUnit"><option>صفحات</option><option>فصول</option><option>مواضيع</option><option>دروس</option></select><input id="stTarget" type="number" min="1" placeholder="المستهدف"><button class="add" data-act="add-study">إضافة</button></div>'+
+  let h = '<h1 class="h1">المذاكرة</h1><p class="sub">المستهدف والمنجز لكل مادة، والامتحانات، وأسئلة بترجعلك في وقتها.</p>';
+  h += '<div class="card">'+section('موادك','المستهدف والمنجز وشريط التقدم.')+
+    '<div class="frow"><div class="fld"><label>المادة</label><input id="stSubject" placeholder="المادة أو الموضوع"></div></div>'+
+    '<div class="frow"><div class="fld"><label>الوحدة</label><select id="stUnit"><option>صفحات</option><option>فصول</option><option>مواضيع</option><option>دروس</option></select></div>'+
+    '<div class="fld"><label>المستهدف</label><input id="stTarget" type="number" min="1" placeholder="0"></div></div>'+
+    '<div class="frow"><button class="add fbtn" style="flex:1 1 100%" data-act="add-study">إضافة</button></div>'+
     '<div class="list">';
   if(!S.study.length) h += '<p class="empty">مفيش مواد لسه.</p>';
   S.study.forEach(s=>{
@@ -1893,10 +1900,15 @@ function viewStudy(){
 
 function viewMoney(){
   const t = moneyTotals();
-  let h = '<div class="card">'+section('الفلوس','مبلغ البداية + الدخل − المصروف = الرصيد. كله من صفوفك.')+
+  let h = '<h1 class="h1">الفلوس</h1><p class="sub">مبلغ البداية + الدخل − المصروف = الرصيد، وكله من صفوفك انت.</p>';
+  h += '<div class="card">'+section('الرصيد','الرقم اللي فاضل دلوقتي.')+
     '<div class="kpis"><div class="kpi big"><span>الرصيد الحالي</span><b>'+fmt(t.balance)+'</b></div></div>'+
     '<div class="kpis"><div class="kpi"><span>مبلغ البداية</span><b>'+fmt(t.start)+'</b></div><div class="kpi"><span>الدخل</span><b>'+fmt(t.inc)+'</b></div><div class="kpi"><span>المصروف</span><b>'+fmt(t.exp)+'</b></div></div>'+
-    '<div class="row"><select id="mType"><option value="start">مبلغ بداية</option><option value="income">دخل</option><option value="expense">مصروف</option></select><input id="mAmount" type="number" min="0" step="any" placeholder="المبلغ"><input id="mCat" placeholder="البند"><input id="mDate" type="date" value="'+iso()+'"><button class="add" data-act="add-money">إضافة</button></div>'+
+    '<div class="frow"><div class="fld"><label>النوع</label><select id="mType"><option value="start">مبلغ بداية</option><option value="income">دخل</option><option value="expense">مصروف</option></select></div>'+
+    '<div class="fld"><label>المبلغ</label><input id="mAmount" type="number" min="0" step="any" placeholder="0"></div></div>'+
+    '<div class="frow"><div class="fld"><label>البند</label><input id="mCat" placeholder="مثال: أكل"></div>'+
+    '<div class="fld"><label>التاريخ</label><input id="mDate" type="date" value="'+iso()+'"></div></div>'+
+    '<div class="frow"><button class="add fbtn" style="flex:1 1 100%" data-act="add-money">إضافة</button></div>'+
     '<div class="list">';
   const rows = S.money.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
   if(!rows.length) h += '<p class="empty">مفيش حركات مسجلة.</p>';
@@ -1907,7 +1919,9 @@ function viewMoney(){
   h += '</div></div>';
 
   h += '<div class="card">'+section('ميزانية الشهر','حد لكل بند، والمصروف بيتحسب من حركات الشهر.')+
-    '<div class="row"><input id="bName" placeholder="اسم البند"><input id="bLimit" type="number" min="0" step="any" placeholder="الحد"><button class="add" data-act="add-budget">إضافة</button></div><div class="rows">';
+    '<div class="frow"><div class="fld" style="flex:2 1 0"><label>البند</label><input id="bName" placeholder="مثال: مواصلات"></div>'+
+    '<div class="fld"><label>الحد الشهري</label><input id="bLimit" type="number" min="0" step="any" placeholder="0"></div>'+
+    '<button class="add fbtn" data-act="add-budget">إضافة</button></div><div class="rows">';
   if(!S.budget.length) h += '<p class="empty">مفيش بنود ميزانية.</p>';
   S.budget.forEach(b=>{
     const sp = spentInMonth(b.name);
@@ -2066,7 +2080,8 @@ function coachTips(node){
 function viewSelf(){
   const today = iso();
   const j = journalFor(today) || {did:'', avoided:'', hard:''};
-  let h = '<div class="card">'+section('مين أنا','جاوب في سطر أو سطرين. ده اللي التطبيق بيبني عليه المدرب، وبيتحفظ على جهازك بس.')+
+  let h = '<h1 class="h1">شخصيتي</h1><p class="sub">أسئلة عنك، مراجعة كل ٣ أيام، وقراية بأدلة من كلامك.</p>';
+  h += '<div class="card">'+section('مين أنا','جاوب في سطر أو سطرين. ده اللي التطبيق بيبني عليه المدرب، وبيتحفظ على جهازك بس.')+
     PROFILE_Q.map(q=>'<div class="qbox"><label>'+q.q+'</label><textarea id="p-'+q.id+'" rows="2" placeholder="اكتب...">'+esc(profileGet(q.id))+'</textarea></div>').join('')+
     '</div>';
 
@@ -2100,8 +2115,10 @@ function viewSelf(){
 
 
 function viewTopics(){
-  let h = '<div class="card">'+section('مواضيع','حاجات عايز تتقنها. لكل موضوع طريقة واحدة ثابتة تتبعها كل مرة، عشان متتعلمهاش من جديد كل مرة.')+
-    '<div class="row"><input id="tpName" placeholder="موضوع جديد"><button class="add" data-act="add-topic">إضافة</button></div></div>';
+  let h = '<h1 class="h1">المواضيع</h1><p class="sub">حاجات عايز تتقنها، ولكل واحدة طريقة ثابتة تتبعها كل مرة.</p>';
+  h += '<div class="card">'+section('موضوع جديد','اكتب الاسم، وبعدها حدد ليه مهم وطريقتك فيه.')+
+    '<div class="frow"><div class="fld"><label>الموضوع</label><input id="tpName" placeholder="مثال: الإنجليزية"></div>'+
+    '<button class="add fbtn" data-act="add-topic">إضافة</button></div></div>';
   if(!S.topics.length) h += '<div class="card"><p class="empty">مفيش مواضيع. ضيف أول واحد فوق.</p></div>';
   S.topics.forEach(t=>{
     h += '<div class="card topic"><div class="cardhead"><h3>'+esc(t.name||'بدون اسم')+'</h3>'+
@@ -2194,7 +2211,8 @@ function viewSpace(){
     h += '</div></div>';
     return h;
   }
-  let h = listOf('thoughts','خواطر','أي حاجة في دماغك، من غير ترتيب ولا قواعد. بتتحفظ لوحدها.','اكتب خاطرة...');
+  let h = '<h1 class="h1">المساحة الحرة</h1><p class="sub">خواطر وأفكار، من غير قواعد ولا ترتيب.</p>';
+  h += listOf('thoughts','خواطر','أي حاجة في دماغك، من غير ترتيب ولا قواعد. بتتحفظ لوحدها.','اكتب خاطرة...');
   h += listOf('ideas','أفكار','أفكار عايز تحتفظ بيها. لما تجهز، حوّلها للصندوق وحددها تحت هدف بعدين.','اكتب فكرة...');
   return h;
 }
@@ -2952,6 +2970,8 @@ document.addEventListener('click', function(e){
   if(act==='qa-del'){ S.qa = (S.qa||[]).filter(x=>x.id!==id); save(); render(); return; }
   if(act==='food-meal'){
     const b=document.getElementById('fm-'+id+'-b'), l=document.getElementById('fm-'+id+'-l'), d=document.getElementById('fm-'+id+'-d');
+    if(!S.meals) S.meals = {plan:{}};
+    if(!S.meals.plan) S.meals.plan = {};
     S.meals.plan[id] = {b:(b?b.value:'').trim(), l:(l?l.value:'').trim(), d:(d?d.value:'').trim()};
     save(); render(); return;
   }
