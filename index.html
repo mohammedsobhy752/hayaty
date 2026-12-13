@@ -1813,7 +1813,7 @@ function viewToday(){
   let h = '';
   h += '<div class="kpis">'+
        ktile('نسبة أهداف السنة', (sc.pct===null?'—':sc.pct+'%'), sc.pct, '')+
-       ktile('مهام النهارده', doneTasks+' <small>من '+totalTasks+'</small>', totalTasks?Math.round(doneTasks/totalTasks*100):0, '')+
+       ktile('مهام النهارده', ard(doneTasks)+' <small>من '+ard(totalTasks)+'</small>', totalTasks?Math.round(doneTasks/totalTasks*100):0, '')+
        ktile('عادات مستحقة', habitsLeft+' <small>لسه</small>', dueHabits.length?Math.round((dueHabits.length-habitsLeft)/dueHabits.length*100):0, '')+
        '</div>';
 
@@ -1995,7 +1995,7 @@ function viewAreas(){
   let h = '<h1 class="h1">العادات</h1><p class="sub">اللي بتعمله كل يوم أو كل كام يوم، بعدّاد مش بمزاج.</p>';
   h += '<div class="kpis">'+
        ktile('مستحق النهارده', due.length+' <small>عادة</small>', 0, '')+
-       ktile('خلصت النهارده', done+' <small>من '+due.length+'</small>', due.length?Math.round(done/due.length*100):0, '')+
+       ktile('خلصت النهارده', ard(done)+' <small>من '+ard(due.length)+'</small>', due.length?Math.round(done/due.length*100):0, '')+
        ktile('إجمالي عاداتك', S.habits.length+' <small>عادة</small>', 0, '')+
        '</div>';
   h += '<div class="chips">';
@@ -2088,8 +2088,8 @@ function viewReports(){
   let h = '<h1 class="h1">المراجعة</h1><p class="sub">أرقام من صفوفك انت، مش تقديرات.</p>';
   h += '<div class="kpis">'+
        ktile('أداء الأسبوع', wk+'%', wk, '')+
-       ktile('مهام الأسبوع', weekLeaves.filter(n=>n.done).length+' <small>من '+weekLeaves.length+'</small>', weekLeaves.length?Math.round(weekLeaves.filter(n=>n.done).length/weekLeaves.length*100):0, '')+
-       ktile('عادات الأسبوع', wstats.reduce((t,x)=>t+x.st.done,0)+' <small>من '+wstats.reduce((t,x)=>t+x.st.slots,0)+'</small>', 0, '')+
+       ktile('مهام الأسبوع', ard(weekLeaves.filter(n=>n.done).length)+' <small>من '+ard(weekLeaves.length)+'</small>', weekLeaves.length?Math.round(weekLeaves.filter(n=>n.done).length/weekLeaves.length*100):0, '')+
+       ktile('عادات الأسبوع', ard(wstats.reduce((t,x)=>t+x.st.done,0))+' <small>من '+ard(wstats.reduce((t,x)=>t+x.st.slots,0))+'</small>', 0, '')+
        '</div>';
   h += '<div class="grid g2">';
   h += '<div>';
@@ -2660,8 +2660,8 @@ function cardNumbers(){
   const qDue = (S.qa||[]).filter(function(q){ return (q.due||'') <= t; }).length;
   const pct = function(a,b){ return b ? Math.round(a/b*100) : 0; };
   let h = '<div class="card">'+section('أرقامك','آخر ٧ أيام، محسوبة من صفوفك انت.')+'<div class="kpis">'+
-    ktile('مهام خلصتها', (totT?doneT+' <small>من '+totT+'</small>':'—'), (totT?pct(doneT,totT):null), '')+
-    ktile('عادات التزمت بيها', (totH?doneH+' <small>من '+totH+'</small>':'—'), (totH?pct(doneH,totH):null), '')+
+    ktile('مهام خلصتها', (totT?ard(doneT)+' <small>من '+ard(totT)+'</small>':'—'), (totT?pct(doneT,totT):null), '')+
+    ktile('عادات التزمت بيها', (totH?ard(doneH)+' <small>من '+ard(totH)+'</small>':'—'), (totH?pct(doneH,totH):null), '')+
     ktile('جلسات شغل', ard(sess.length)+' <small>جلسة</small>', null, ard(sessMins)+' دقيقة')+
     '</div><div class="nrow">'+
     '<span>صفحات قراية: <b>'+ard(pages)+'</b></span>'+
