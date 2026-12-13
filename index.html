@@ -2387,15 +2387,13 @@ function viewTopics(){
     '<div class="frow"><div class="fld"><label>الموضوع</label><input id="tpName" placeholder="مثال: الإنجليزية"></div>'+
     '<button class="add fbtn" data-act="add-topic">إضافة</button></div></div>';
   if(!S.topics.length) h += '<div class="card"><p class="empty">مفيش مواضيع. ضيف أول واحد فوق.</p></div>';
+  h += '<div class="card">'+section('مواضيعك','كل موضوع بيفتح صفحته: ليه مهم، وطريقتك، والتقدم.')+'<div class="list">';
+  if(!S.topics.length) h += '<p class="empty">مفيش مواضيع لسه.</p>';
   S.topics.forEach(t=>{
-    h += '<div class="card topic"><div class="cardhead"><h3>'+esc(t.name||'بدون اسم')+'</h3>'+
-      '<button class="del" data-act="del-topic" data-id="'+t.id+'">حذف</button></div>'+
-      '<div class="qbox"><label>ليه مهم بالنسبالك</label><textarea id="tp-why-'+t.id+'" rows="2" placeholder="...">'+esc(t.why)+'</textarea></div>'+
-      '<div class="qbox"><label>الطريقة الثابتة (خطوة في كل سطر)</label><textarea id="tp-method-'+t.id+'" rows="4" placeholder="١) ...&#10;٢) ...">'+esc(t.method)+'</textarea></div>'+
-      '<div class="qbox"><label>التقدم</label><div class="prow"><input id="tp-prog-'+t.id+'" type="range" min="0" max="100" step="5" value="'+num(t.progress)+'" data-act="topic-progress" data-id="'+t.id+'"><b dir="ltr">'+num(t.progress)+'%</b></div>'+bar(num(t.progress))+'</div>'+
-      '<div class="qbox"><label>ملاحظة</label><input id="tp-notes-'+t.id+'" value="'+esc(t.notes)+'" placeholder="سطر واحد">'+
-      '</div></div>';
+    h += '<div class="lcard"><button class="lopen" data-act="open-topic" data-id="'+t.id+'"><b>'+esc(t.name||'بدون اسم')+'</b>'+
+      '<span class="ltag">'+ard(num(t.progress))+'%</span></button>'+bar(num(t.progress))+'</div>';
   });
+  h += '</div></div>';
   return h;
 }
 
@@ -2408,6 +2406,7 @@ function pageItem(){
   if(PAGE.kind === 'study') return (S.study||[]).find(x=>x.id===PAGE.id) || null;
   if(PAGE.kind === 'topic') return (S.topics||[]).find(x=>x.id===PAGE.id) || null;
   if(PAGE.kind === 'day') return WDAYS.filter(x=>x.k===PAGE.id)[0] || null;
+  if(PAGE.kind === 'tday') return WDAYS.filter(x=>x.k===PAGE.id)[0] || null;
   if(PAGE.kind === 'shop') return {id:'shop'};
   return null;
 }
@@ -2418,7 +2417,7 @@ function pageName(kind){
 function pageTitle(kind, it){
   if(kind==='study') return it.subject || 'مادة';
   if(kind==='topic') return it.name || 'موضوع';
-  if(kind==='day') return it.n || 'يوم';
+  if(kind==='day' || kind==='tday') return it.n || 'يوم';
   if(kind==='shop') return 'قائمة المشتريات';
   return 'تفاصيل';
 }
@@ -2426,6 +2425,7 @@ function pageSub(kind, it){
   if(kind==='study') return 'المستهدف والمنجز، ومن هنا تعدّلهم.';
   if(kind==='topic') return 'ليه مهم، وطريقتك الثابتة، والتقدم.';
   if(kind==='day') return 'وجبات اليوم ده. اكتبها مرة واحدة وارجع لها.';
+  if(kind==='tday') return 'تمارين اليوم ده من جدولك.';
   if(kind==='shop') return 'اللي خلص بيتشطب، والعداد بيقل لوحده.';
   return '';
 }
@@ -2439,6 +2439,24 @@ function pageBody(kind, it){
     h += '<div class="sitem"><div class="shead"><b>المنجز</b><span>'+ard(num(it.done))+' من '+ard(num(it.target))+' '+esc(it.unit)+'</span></div>'+bar(pct,'#7c3aed')+
       '<div class="srow"><button class="mini" data-act="study-plus" data-id="'+it.id+'">+1</button><button class="mini" data-act="study-minus" data-id="'+it.id+'">−1</button><span class="pct">'+ard(pct)+'%</span></div></div>';
     h += '<div class="ractions"><button class="del" data-act="del-study" data-id="'+it.id+'">حذف المادة</button></div>';
+    return h;
+  }
+  if(kind==='topic'){
+    let h = '<div class="qbox"><label>ليه مهم بالنسبالك</label><textarea id="tp-why-'+it.id+'" rows="2" placeholder="...">'+esc(it.why)+'</textarea></div>'+
+      '<div class="qbox"><label>الطريقة الثابتة (خطوة في كل سطر)</label><textarea id="tp-method-'+it.id+'" rows="4" placeholder="١) ...&#10;٢) ...">'+esc(it.method)+'</textarea></div>'+
+      '<div class="qbox"><label>التقدم</label><div class="prow"><input id="tp-prog-'+it.id+'" type="range" min="0" max="100" step="5" value="'+num(it.progress)+'" data-act="topic-progress" data-id="'+it.id+'"><b dir="ltr">'+ard(num(it.progress))+'%</b></div>'+bar(num(it.progress))+'</div>'+
+      '<div class="qbox"><label>ملاحظة</label><input id="tp-notes-'+it.id+'" value="'+esc(it.notes)+'" placeholder="سطر واحد"></div>'+
+      '<div class="ractions"><button class="del" data-act="del-topic" data-id="'+it.id+'">حذف الموضوع</button></div>';
+    return h;
+  }
+  if(kind==='tday'){
+    const plan = ((S.train&&S.train.plan)||{})[it.k] || [];
+    let h = '<div class="list">';
+    if(!plan.length) h += '<p class="empty">مفيش تمارين في اليوم ده.</p>';
+    plan.forEach(function(ex){
+      h += '<div class="trow"><span>'+esc(ex.name)+'</span><button class="del" data-act="train-del" data-id="'+ex.id+'" data-day="'+it.k+'">حذف</button></div>';
+    });
+    h += '</div><div class="row"><input id="tr-'+it.k+'" placeholder="تمرين" autocomplete="off"><button class="mini" data-act="train-add" data-id="'+it.k+'">ضيف</button></div>';
     return h;
   }
   if(kind==='day'){
@@ -2782,14 +2800,12 @@ function viewTrain(){
     });
   }
   h += '</div>';
-  h += '<div class="card">'+section('جدول الأسبوع','ضيف التمارين لكل يوم.')+'<div class="mealw">';
+  h += '<div class="card">'+section('جدول الأسبوع','اختار اليوم وضيف تمارينه.')+'<div class="list">';
   WDAYS.forEach(function(d){
     const list = plan[d.k] || [];
-    h += '<div class="mealday'+(d.k===todayWD()?' on':'')+'"><div class="mday">'+d.n+'</div>';
-    list.forEach(function(ex){
-      h += '<div class="trow"><span>'+esc(ex.name)+'</span><button class="del" data-act="train-del" data-id="'+ex.id+'" data-day="'+d.k+'">حذف</button></div>';
-    });
-    h += '<div class="row"><input id="tr-'+d.k+'" placeholder="تمرين" autocomplete="off"><button class="mini" data-act="train-add" data-id="'+d.k+'">ضيف</button></div></div>';
+    const names = list.map(function(x){ return x.name; }).join(' · ');
+    h += '<div class="lcard"><button class="lopen" data-act="open-tday" data-id="'+d.k+'"><b>'+d.n+(d.k===todayWD()?' · النهارده':'')+'</b>'+
+      '<span class="ltag">'+(names ? esc(names.slice(0,42)) : 'مفيش تمارين')+'</span></button></div>';
   });
   h += '</div></div>';
   return h;
@@ -3166,7 +3182,7 @@ document.addEventListener('click', function(e){
     S.topics.push({id:uid(), name:v, why:'', method:'', progress:0, notes:''});
     save(); render(); return;
   }
-  if(act==='del-topic'){ S.topics = S.topics.filter(t=>t.id!==id); save(); render(); return; }
+  if(act==='del-topic'){ S.topics = S.topics.filter(t=>t.id!==id); if(PAGE && PAGE.kind==='topic') PAGE=null; save(); render(); return; }
   if(act==='range'){ S.range = Number(id) || 30; save(); render(); return; }
   if(act==='habit'){ ensureDay(); setHabit(id, dayKey(), !habitDone(id, dayKey())); render(); return; }
   if(act==='add-year'){
@@ -3437,6 +3453,8 @@ document.addEventListener('click', function(e){
   }
   if(act==='open-study'){ PAGE={kind:'study', id:id}; render(); return; }
   if(act==='open-day'){ PAGE={kind:'day', id:id}; render(); return; }
+  if(act==='open-tday'){ PAGE={kind:'tday', id:id}; render(); return; }
+  if(act==='open-topic'){ PAGE={kind:'topic', id:id}; render(); return; }
   if(act==='open-shop'){ PAGE={kind:'shop', id:'shop'}; render(); return; }
   if(act==='study-save'){
     const s2 = S.study.find(x=>x.id===id);
