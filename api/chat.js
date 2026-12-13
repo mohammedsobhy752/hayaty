@@ -8,6 +8,95 @@ const CANDIDATES = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-pro',
 const MAX_TURNS = 12;
 const MAX_CHARS = 4000;
 
+/* المساعد بيرجع JSON: رد قصير + فعل واحد ممكن يتنفّذ بعد ما المستخدم يأكد بنفسه.
+   السيرفر بينضّف الفعل ويتأكد من شكله، والتنفيذ نفسه في المتصفح بعد التأكيد. */
+const ACTION_SCHEMA = {
+  type: 'object',
+  properties: {
+    reply: { type: 'string' },
+    action: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', enum: ['none', 'appt', 'goal', 'task', 'habit'] },
+        name: { type: 'string' },
+        when: { type: 'string' },
+        remind: { type: 'integer' },
+        date: { type: 'string' },
+        cadence: { type: 'string' }
+      },
+      required: ['kind']
+    }
+  },
+  required: ['reply', 'action']
+};
+
+const ACTION_RULES = [
+  '',
+  '---',
+  '## شكل الرد',
+  'ردّك JSON فيه مفتاحين بس: reply و action.',
+  '- reply: كلامك للمستخدم بالمصري، قصير، سطر أو اتنين. متقولش إنك عملت حاجة — إنت بس بتقترح وهو اللي يأكد.',
+  '- action.kind: "none" لو مفيش فعل مطلوب، أو واحد من دول:',
+  '  - "appt": طلب ميعاد أو مقابلة. name = اسم الموعد، when = YYYY-MM-DDTHH:MM بالتوقيت المحلي بتاعه (احسب «بكرة» و«الساعة ٩» من today و now)، remind = دقايق التنبيه قبل الموعد (٣٠ لو مش محدد).',
+  '  - "goal": طلب هدف. name = نص الهدف بكلامه، cadence = "daily" أو "weekly" أو "once".',
+  '  - "task": طلب مهمة. name = نص المهمة، date = YYYY-MM-DD لو فيها يوم، وإلا سيبها فاضية.',
+  '  - "habit": قال علّم أو سجّل عادة. name = اسم العادة زي ما قاله بالظبط.',
+  'لو مش متأكد إنه بيطلب فعل، خليها "none" واسأله.',
+  'لو طلب أكتر من حاجة في رسالة واحدة، اقترح أول واحدة بس واذكر الباقي في reply.'
+].join('\n');
+
+const KINDS = ['none', 'appt', 'goal', 'task', 'habit'];
+function clipText(v, n) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 120); }
+function isoDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim());
+  if (!m) return '';
+  const d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00');
+  return isNaN(d.getTime()) ? '' : m[1] + '-' + m[2] + '-' + m[3];
+}
+function isoWhen(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v || '').trim());
+  if (!m) return '';
+  const d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00');
+  return isNaN(d.getTime()) ? '' : m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5];
+}
+function cleanAction(a) {
+  if (!a || typeof a !== 'object') return { kind: 'none' };
+  const kind = KINDS.indexOf(a.kind) > -1 ? a.kind : 'none';
+  if (kind === 'appt') {
+    const when = isoWhen(a.when), name = clipText(a.name, 80);
+    if (!when || !name) return { kind: 'none' };
+    let remind = parseInt(a.remind, 10);
+    if (!isFinite(remind) || remind < 0 || remind > 240) remind = 30;
+    return { kind: 'appt', name: name, when: when, remind: remind };
+  }
+  if (kind === 'goal') {
+    const name = clipText(a.name, 120);
+    if (!name) return { kind: 'none' };
+    const cadence = ['daily', 'weekly', 'once'].indexOf(a.cadence) > -1 ? a.cadence : 'weekly';
+    return { kind: 'goal', name: name, cadence: cadence };
+  }
+  if (kind === 'task') {
+    const name = clipText(a.name, 120);
+    if (!name) return { kind: 'none' };
+    return { kind: 'task', name: name, date: isoDate(a.date) };
+  }
+  if (kind === 'habit') {
+    const name = clipText(a.name, 60);
+    if (!name) return { kind: 'none' };
+    return { kind: 'habit', name: name };
+  }
+  return { kind: 'none' };
+}
+function parseModelJson(txt) {
+  let t = String(txt || '').trim();
+  if (!t) return null;
+  if (t.slice(0, 3) === '```') t = t.replace(/^```[a-zA-Z]*\s*/, '').replace(/```$/, '').trim();
+  const tryParse = function (s) { try { return JSON.parse(s); } catch (e) { return null; } };
+  let o = tryParse(t);
+  if (!o) { const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i > -1 && j > i) o = tryParse(t.slice(i, j + 1)); }
+  return (o && typeof o === 'object') ? o : null;
+}
+
 function systemInstruction() {
   const file = path.join(process.cwd(), 'prompts', 'system-ar.md');
   try { return fs.readFileSync(file, 'utf8'); } catch (e) { return ''; }
@@ -45,7 +134,8 @@ module.exports = async function handler(req, res) {
   /* السماح بعدد محدود من الحقول: تاريخ النهارده، الأهداف، والمهام. أي حاجة تانية بتتشال قبل ما تطلع. */
   const raw = (body.context && typeof body.context === 'object') ? body.context : {};
   const clip = function (v) { return String(v === null || v === undefined ? '' : v).slice(0, 200); };
-  const context = { today: clip(raw.today) };
+  /* now = ساعة الجهاز بس (تاريخ وساعة محلية)، عشان يفهم «بكرة» و«الساعة ٩». مفيش أي بيانات تانية بتزيد. */
+  const context = { today: clip(raw.today), now: clip(raw.now) };
   if (Array.isArray(raw.goals)) {
     context.goals = raw.goals.slice(0, 200).map(function (g) {
       return { level: clip(g && g.level), text: clip(g && g.text), done: !!(g && g.done) };
@@ -60,17 +150,19 @@ module.exports = async function handler(req, res) {
   const rows = JSON.stringify(context);
   const instruction = systemInstruction() +
     '\n\n---\n## صفوفه دلوقتي (JSON)\n' + rows +
-    '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.';
+    '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.' + ACTION_RULES;
 
   let upstream = null, data = null, lastStatus = 0, usedModel = '', upstreamDetail = '';
   /* مفيش استنزاف: كل نداء ليه سقف وقت، والمجموع كله ليه سقف كمان،
      عشان لو موديل علّق المستخدم ميقعدش مستني دقيقة ونص على شاشة فاضية. */
   const DEADLINE = Date.now() + 20000;
   const CALL_MS = 9000;
-  const call = async function (model, budget) {
+  const call = async function (model, budget, plain) {
     const left = DEADLINE - Date.now();
     if (left < 1500) throw new Error('deadline');
-    const gen = { temperature: 0.4, maxOutputTokens: 700 };
+    const gen = plain
+      ? { temperature: 0.35, maxOutputTokens: 800 }
+      : { temperature: 0.35, maxOutputTokens: 800, responseMimeType: 'application/json', responseSchema: ACTION_SCHEMA };
     if (budget !== null) gen.thinkingConfig = { thinkingBudget: budget };
     const ac = new AbortController();
     const timer = setTimeout(function () { ac.abort(); }, Math.min(CALL_MS, left));
@@ -102,6 +194,14 @@ module.exports = async function handler(req, res) {
       try { data = await upstream.json(); } catch (e) { data = null; }
       if (data) { usedModel = CANDIDATES[i]; break; }
     }
+  }
+  /* لو الموديل رفض وضع JSON، جرّب مرة واحدة من غيره عشان المساعد ما يقفش. */
+  if (!data && lastStatus === 400 && /schema|response_mime|responseMimeType|response_schema/i.test(String(upstreamDetail))) {
+    try {
+      const r0 = await call(CANDIDATES[0], 0, true);
+      lastStatus = r0.status;
+      if (r0.ok) { const d0 = await r0.json().catch(function () { return null; }); if (d0 && d0.candidates) { data = d0; usedModel = CANDIDATES[0]; } }
+    } catch (e) { }
   }
   /* لو كل الأسماء اللي فوق مش موجودة (٤٠٤)، اسأل جوجل نفسها إيه الموديلات المتاحة
      على المفتاح ده وجرّب واحد منها مرة واحدة. */
@@ -163,8 +263,13 @@ module.exports = async function handler(req, res) {
 
   const cand = (data.candidates && data.candidates[0]) || null;
   const parts = (cand && cand.content && cand.content.parts) || [];
-  const reply = parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
-  if (!reply) return json(res, 502, { ok: false, reason: 'empty_reply' });
+  const rawText = parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
+  if (!rawText) return json(res, 502, { ok: false, reason: 'empty_reply' });
 
-  return json(res, 200, { ok: true, reply: reply, model: usedModel });
+  /* لو رجّع JSON بنستخدمه؛ لو رجّع كلام عادي، بنعرضه كرد من غير فعل. */
+  const parsed = parseModelJson(rawText);
+  const reply = (parsed ? clipText(parsed.reply, 1200) : '') || rawText.slice(0, 1200);
+  const action = parsed ? cleanAction(parsed.action) : { kind: 'none' };
+
+  return json(res, 200, { ok: true, reply: reply, action: action, model: usedModel });
 };
