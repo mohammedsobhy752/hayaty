@@ -1369,29 +1369,12 @@ function sessClock(){
 /* ---------- المساعد ---------- */
 let CHAT_BUSY = false;
 function chatContext(){
+  /* الحد الأدنى: أهداف ومهام بس. مفيش اسم ولا تليفون ولا إيميل ولا محادثة ولا مذكرات ولا فلوس ولا امتحانات. */
   const t = dayKey();
-  const sc = overallScore();
-  const guide = [];
-  GUIDE_DATA.forEach(function(g){ g[1].forEach(function(r){ guide.push(r[0]+': '+r[1]); }); });
   return {
     today: t,
-    yearPct: sc.pct,
-    pointsDone: sc.done, pointsDue: sc.due,
-    pace21: Math.round(pacePerDay(21)*10)/10,
-    goals: (S.tree||[]).map(function(n){
-      return {level:n.level, text:n.text, area:(areaOf(n.area)||{}).name||n.area, date:n.date||'', done:!!n.done};
-    }),
-    habits: (S.habits||[]).map(function(h){ return {name:h.name, repeat:(h.repeat||{}).type||'', start:h.start||'', doneToday:habitDone(h.id,t)}; }),
-    tasks: (S.tasks||[]).map(function(x){ return {name:x.name, repeat:(x.repeat||{}).type||'', start:x.start||'', doneToday:habitDone(x.id,t)}; }),
-    dueToday: (S.habits||[]).filter(function(x){ return dueOn(x,t); }).map(function(x){ return {name:x.name, done:habitDone(x.id,t)}; })
-      .concat((S.tasks||[]).filter(function(x){ return dueOn(x,t); }).map(function(x){ return {name:x.name, done:habitDone(x.id,t)}; })),
-    topics: (S.topics||[]).map(function(x){ return {name:x.name, why:x.why||'', method:x.method||'', progress:x.progress, notes:x.notes||''}; }),
-    study: (S.study||[]).map(function(x){ return {subject:x.subject, done:x.done, target:x.target, unit:x.unit}; }),
-    exams: (S.exams||[]).map(function(x){ return {name:x.name, date:x.date}; }),
-    money: {balance: (typeof moneyTotals==='function' ? moneyTotals().balance : null)},
-    sessions: (S.sessions||[]),
-    reviews: (S.reviews||[]).map(function(r){ return {period:r.period, date:r.date, notes:r.notes}; }),
-    guide: guide
+    goals: (S.tree||[]).map(function(n){ return {level:n.level, text:n.text, done:!!n.done}; }),
+    tasks: (S.tasks||[]).map(function(x){ return {name:x.name, doneToday:habitDone(x.id,t)}; })
   };
 }
 function viewChat(){
@@ -1420,11 +1403,11 @@ function chatSend(){
   if(S.chat.length > 60) S.chat = S.chat.slice(-60);
   CHAT_BUSY = true;
   save(); render();
-  const history = S.chat.slice(-12).map(function(m){ return {role:m.role, content:m.content}; });
+  /* بنبعت السؤال الحالي بس. المحادثة القديمة بتفضل على الجهاز ومش بتطلع منه. */
   fetch('/api/chat', {
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({messages: history, context: chatContext()})
+    body: JSON.stringify({messages: [{role:'user', content:text}], context: chatContext()})
   }).then(function(r){ return r.json().catch(function(){ return {ok:false, reason:'bad_json'}; }); })
     .then(function(j){
       let reply;
