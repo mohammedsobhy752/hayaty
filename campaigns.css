@@ -1,0 +1,75 @@
+/* ستايل الكمبينز — نفس توكنز التطبيق، مستخدم في التطبيق وفي الصفحة اللي بتتشارك */
+.cp-head{border-bottom:1px solid var(--line);padding-bottom:var(--s3,16px);margin-bottom:var(--s3,16px)}
+.cp-kicker{font-size:11.5px;letter-spacing:.06em;color:var(--accent);font-weight:600;margin:0 0 8px}
+.cp-title{font-size:24px;line-height:1.45;font-weight:700;margin:0 0 8px;color:var(--ink)}
+.cp-sub{font-size:14px;line-height:1.8;color:var(--muted);margin:0 0 10px}
+.cp-meta{font-size:11.5px;color:var(--muted);margin:0}
+.cp-sec{margin:0 0 var(--s4,26px)}
+.cp-sechead{display:flex;align-items:center;gap:10px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.cp-sechead h3{font-size:16.5px;font-weight:700;margin:0;color:var(--ink)}
+.cp-secnum{font-size:12px;color:var(--accent);border:1px solid #57431a;border-radius:20px;padding:1px 9px;font-weight:600}
+.cp-para{font-size:14.5px;line-height:1.95;color:#d9d5ce;margin:0 0 12px}
+.cp-para.lead{font-size:16px;color:var(--ink);line-height:1.9}
+.cp-claim{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:0 0 12px}
+.cp-claimhead{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+.cp-claimhead h4{font-size:14.5px;font-weight:600;margin:0;flex:1 1 auto;color:var(--ink);line-height:1.6}
+.cp-num{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 7px;flex:0 0 auto}
+.cp-strength{font-size:10.5px;font-weight:600;border-radius:20px;padding:2px 9px;flex:0 0 auto;white-space:nowrap}
+.cp-strength.strong{background:var(--accent);color:var(--accent-ink)}
+.cp-strength.moderate{background:#3a2d12;color:#e0a02a;border:1px solid #57431a}
+.cp-strength.mixed{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.cp-caveat{display:flex;gap:8px;align-items:flex-start;border-inline-start:2px solid #57431a;background:#191207;border-radius:0 8px 8px 0;padding:8px 11px;margin:4px 0 10px}
+.cp-caveat b{font-size:11.5px;color:var(--accent);flex:0 0 auto;font-weight:600}
+.cp-caveat span{font-size:12.5px;line-height:1.8;color:#cfc8bc}
+.cp-callout{border:1px solid #57431a;background:#15100a;border-radius:12px;padding:13px 15px;margin:0 0 14px}
+.cp-tag{display:inline-block;font-size:11px;color:var(--accent);font-weight:600;margin-bottom:6px}
+.cp-callout p{font-size:13.5px;line-height:1.9;color:#d9d5ce;margin:0}
+.cp-stage{border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:0 0 12px;background:var(--card2)}
+.cp-stagehead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.cp-stagehead h4{font-size:14.5px;font-weight:600;margin:0;color:var(--ink)}
+.cp-badge{font-size:11px;color:var(--accent-ink);background:var(--accent);border-radius:20px;padding:2px 10px;font-weight:600}
+.cp-steps{list-style:none;margin:0;padding:0}
+.cp-steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed #24242c}
+.cp-steps li:first-child{border-top:0}
+.cp-clock{font-size:11.5px;color:var(--accent);flex:0 0 62px;font-weight:600}
+.cp-steptext{font-size:13.5px;line-height:1.9;color:#d9d5ce;flex:1 1 auto}
+.cp-bullets{margin:0 0 10px;padding-inline-start:18px}
+.cp-bullets li{font-size:13.5px;line-height:1.9;color:#d9d5ce;margin-bottom:7px}
+.cp-bullets b{color:var(--ink);font-weight:600}
+.cp-habits{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.cp-habit{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cp-habit b{font-size:13.5px;color:var(--ink);font-weight:600}
+.cp-habit span{font-size:12.5px;color:var(--muted);line-height:1.7}
+.cp-ref{font-size:10.5px;color:#6f6a63;border:1px solid var(--line);border-radius:20px;padding:0 7px;margin-inline-start:auto}
+.cp-appmap{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 14px}
+.cp-appmap h4{font-size:13.5px;font-weight:600;margin:0 0 9px;color:var(--ink)}
+.cp-maprow{display:flex;gap:10px;padding:7px 0;border-top:1px dashed #24242c}
+.cp-maprow:first-of-type{border-top:0}
+.cp-where{font-size:12px;color:var(--accent);flex:0 0 84px;font-weight:600}
+.cp-maprow span:last-child{font-size:13px;line-height:1.85;color:#d9d5ce}
+.cp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.cp-chip{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 8px;background:var(--card)}
+.cp-review{border:1px solid #57431a;border-radius:12px;padding:13px 15px;margin:6px 0 0;background:#15100a}
+.cp-reviewhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cp-reviewhead h4{font-size:13.5px;font-weight:600;margin:0;color:var(--ink)}
+.cp-reviewhead span{font-size:11px;color:var(--muted)}
+.cp-metrics{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.cp-metric{flex:1 1 160px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.cp-metric span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.cp-metric b{font-size:15px;color:var(--ink);font-weight:600}
+.cp-sources{display:flex;flex-direction:column;gap:9px}
+.cp-src{display:flex;gap:10px;align-items:flex-start}
+.cp-srcn{font-size:11px;color:var(--muted);flex:0 0 22px;text-align:center;border:1px solid var(--line);border-radius:20px;padding:0 0}
+.cp-srcbody{flex:1 1 auto;min-width:0}
+.cp-srcline{font-size:11.5px;line-height:1.7;color:#bdb8b0;text-align:left}
+.cp-srcurl{display:block;font-size:11px;color:var(--accent);text-align:left;word-break:break-all;text-decoration:none;margin-top:2px}
+.cp-srcurl:hover{text-decoration:underline}
+.cp-safety{margin-top:var(--s4,26px);border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.cp-safety b{font-size:12px;color:var(--accent);font-weight:600}
+.cp-safety span{font-size:12.5px;line-height:1.9;color:var(--muted)}
+.cp-cardsub{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.7}
+.cp-cardmeta{font-size:11px;color:#6f6a63;margin:5px 0 0}
+.cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cp-share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.cp-shareurl{font-size:11px;color:var(--muted);word-break:break-all;flex:1 1 100%;direction:ltr;text-align:left}
+.cp-toast{font-size:12px;color:var(--accent)}
