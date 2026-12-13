@@ -53,6 +53,7 @@ const ACTION_RULES = [
   '٥. لما تذكر هدف، اذكر نسبة تقدمه لو موجودة (pct). متجمّعش صفوف ملهاش علاقة بالسؤال عشان تملا الرد.',
   '٥ب. لو سأل «إيه اللي ورايا النهارده» أو حاجة زيها: اذكر المهام الناقصة، والعادات اللي لسه مفتوحة، والمواعيد الجاية — كلهم من الصفوف، في سطرين.',
   '٦. متقولش إنك عملت حاجة. الأفعال بتتنفّذ بعد ما يأكدها بكارت.',
+  '٦ب. في reply ممنوع تكتب تاريخ بالشكل 2026-12-15. قول اليوم باسمه («التلات»، «بكرة») أو بالشكل العربي («١٥ ديسمبر»). التاريخ الخام مكانه في الأكشن بس.',
   '٧. متقولش إنك بتشوف إيميلاته أو فلوسه أو رسايله. اللي عندك هو الصفوف دي بس، ولو سأل قول كده بصراحة.',
   '',
   '## شكل الرد',
@@ -135,6 +136,11 @@ function cleanAction(a, userText) {
   }
   return { kind: 'none' };
 }
+function modelText(d) {
+  const c = (d && d.candidates && d.candidates[0]) || null;
+  const parts = (c && c.content && c.content.parts) || [];
+  return parts.map(function (p) { return (p && p.text) ? p.text : ''; }).join('').trim();
+}
 function parseModelJson(txt) {
   let t = String(txt || '').trim();
   if (!t) return null;
@@ -177,7 +183,9 @@ module.exports = async function handler(req, res) {
   const incoming = Array.isArray(body.messages) ? body.messages : [];
   const lastUser = incoming.slice().reverse().filter(function (m) { return m && m.role !== 'assistant'; })[0];
   if (!lastUser) return json(res, 400, { ok: false, reason: 'empty' });
-  const contents = [{ role: 'user', parts: [{ text: String(lastUser.content || '').slice(0, MAX_CHARS) }] }];
+  const userText = String(lastUser.content || lastUser.text || '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS);
+  if (!userText) return json(res, 400, { ok: false, reason: 'empty' });
+  const contents = [{ role: 'user', parts: [{ text: userText }] }];
 
   /* السماح بعدد محدود من الحقول بس. أي حاجة تانية بتتشال قبل ما تطلع للموديل:
      مفيش إيميلات، مفيش فلوس، مفيش باسوردات، مفيش رسايل. */
@@ -270,6 +278,7 @@ module.exports = async function handler(req, res) {
         continue;
       }
       try { data = await upstream.json(); } catch (e) { data = null; }
+      if (data && !modelText(data)) { data = null; upstreamDetail = 'empty_reply'; continue; }
       if (data) { usedModel = CANDIDATES[i]; break; }
     }
   }
@@ -339,15 +348,13 @@ module.exports = async function handler(req, res) {
     return json(res, 502, { ok: false, reason: 'upstream_error', status: lastStatus, detail: detail });
   }
 
-  const cand = (data.candidates && data.candidates[0]) || null;
-  const parts = (cand && cand.content && cand.content.parts) || [];
-  const rawText = parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
+  const rawText = modelText(data);
   if (!rawText) return json(res, 502, { ok: false, reason: 'empty_reply' });
 
   /* لو رجّع JSON بنستخدمه؛ لو رجّع كلام عادي، بنعرضه كرد من غير فعل. */
   const parsed = parseModelJson(rawText);
   const reply = (parsed ? clipText(parsed.reply, 1200) : '') || rawText.slice(0, 1200);
-  const action = parsed ? cleanAction(parsed.action, String(lastUser.content || '')) : { kind: 'none' };
+  const action = parsed ? cleanAction(parsed.action, userText) : { kind: 'none' };
   const handoff = (parsed && parsed.handoff) ? clipText(parsed.handoff, 400) : '';
   /* لو الرد جه من موديل أخف لأن الأول مش متاح، بنقولها له في سطر */
   const light = LIGHT_RE.test(String(usedModel || ''));
