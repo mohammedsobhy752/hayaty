@@ -47,6 +47,19 @@ const ACTION_RULES = [
 
 const KINDS = ['none', 'appt', 'goal', 'task', 'habit'];
 const WEEKDAYS_AR = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+function pad2(x) { return (x < 10 ? '0' : '') + x; }
+function nextDaysAr(today) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(today || ''));
+  if (!m) return '';
+  const base = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00');
+  if (isNaN(base.getTime())) return '';
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(base.getTime() + i * 86400000);
+    out.push(WEEKDAYS_AR[d.getDay()] + ' ' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()));
+  }
+  return out.join(' · ');
+}
 function weekdayAr(d) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
   if (!m) return '';
@@ -85,7 +98,7 @@ function cleanAction(a) {
   if (kind === 'task') {
     const name = clipText(a.name, 120);
     if (!name) return { kind: 'none' };
-    return { kind: 'task', name: name, date: isoDate(a.date) };
+    return { kind: 'task', name: name, date: isoDate(a.date) || isoDate(String(a.when || '').slice(0, 10)) };
   }
   if (kind === 'habit') {
     const name = clipText(a.name, 60);
@@ -159,7 +172,12 @@ module.exports = async function handler(req, res) {
     '\n\n---\n## صفوفه دلوقتي (JSON)\n' + rows +
     '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.' + ACTION_RULES +
     '\n- النهارده ' + (weekdayAr(raw.today) || '') + ' ' + clip(raw.today) +
-    '. أي يوم أسبوع يقوله احسبه من التاريخ ده: «الخميس» = أول خميس جاي، و«بكرة» = اليوم اللي بعده.';
+    '. أي يوم أسبوع يقوله خده من الجدول ده بالظبط: ' + (nextDaysAr(raw.today) || '') + '. و«بكرة» = ' + (function () {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw.today || ''));
+      if (!m) return '';
+      const d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00');
+      return isNaN(d.getTime()) ? '' : String(new Date(d.getTime() + 86400000).toISOString()).slice(0, 10);
+    })();
 
   let upstream = null, data = null, lastStatus = 0, usedModel = '', upstreamDetail = '';
   /* مفيش استنزاف: كل نداء ليه سقف وقت، والمجموع كله ليه سقف كمان،
