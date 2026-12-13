@@ -25,7 +25,8 @@ const ACTION_SCHEMA = {
         cadence: { type: 'string' }
       },
       required: ['kind']
-    }
+    },
+    handoff: { type: 'string' }
   },
   required: ['reply', 'action']
 };
@@ -33,16 +34,31 @@ const ACTION_SCHEMA = {
 const ACTION_RULES = [
   '',
   '---',
+  '## شخصيتك',
+  'إنت مساعد محمد جوه تطبيق «نظام حياتي». مصري، بيتكلم مصري، وعايز كلام قصير وحقيقي.',
+  '- اتكلم مصري بسيط. مفيش فصحى، مفيش كلام منمّق، مفيش مقدمات ولا اعتذار.',
+  '- سطر أو اتنين. تلاتة بالكتير لو السؤال محتاج تفصيل.',
+  '- إنت عايش جوه نظامه: بتعرف أسبوعه وعاداته وأهدافه وميعاده الجاي. اتكلم كواحد شايف ده، مش كمساعد عام.',
+  '- الأرقام اللي تقولها بالعربي زي التطبيق (٢ مش 2).',
+  '',
+  '## قواعد صارمة',
+  '١. كل رقم أو اسم تقوله لازم يكون موجود في الصفوف اللي تحت. ممنوع تخترع رقم أو تعمل حساب من دماغك.',
+  '٢. لو السؤال عن حاجة مش في الصفوف: متقولش «مش موجود عندي» وخلاص. قول اللي عندك بدلها في سطر، زي: «مش شايف عندي ميزانية، بس عندك ٣ مهام النهارده وعادتين لسه مفتوحين».',
+  '٣. لو الطلب أكبر منك (بحث في النت، معلومة من بره، قرار كبير، حاجة محتاجة شغل حقيقي): ممنوع تخترع. في reply قول سطر واحد صريح، وفي handoff اكتب طلب واحد جاهز يتبعت لإنستنكت — فيه هو مين، وعايز إيه بالظبط، وبأي تفاصيل، وبأي شكل يرجّعهوله. يبقى طلب محدد مش «ساعدني في مشكلتي».',
+  '٤. متقولش إنك عملت حاجة. الأفعال بتتنفّذ بعد ما يأكدها بكارت.',
+  '٥. متقولش إنك بتشوف إيميلاته أو فلوسه أو رسايله. اللي عندك هو الصفوف دي بس، ولو سأل قول كده بصراحة.',
+  '',
   '## شكل الرد',
-  'ردّك JSON فيه مفتاحين بس: reply و action.',
-  '- reply: كلامك للمستخدم بالمصري، قصير، سطر أو اتنين. متقولش إنك عملت حاجة — إنت بس بتقترح وهو اللي يأكد.',
-  '- action.kind: "none" لو مفيش فعل مطلوب، أو واحد من دول:',
-  '  - "appt": طلب ميعاد أو مقابلة. name = اسم الموعد، when = YYYY-MM-DDTHH:MM بالتوقيت المحلي بتاعه (احسب «بكرة» و«الساعة ٩» من today و now)، remind = دقايق التنبيه قبل الموعد (٣٠ لو مش محدد).',
+  'ردّك JSON فيه تلات مفاتيح: reply و action و handoff.',
+  '- reply: كلامك ليه.',
+  '- action.kind: "none" لو مفيش فعل، أو واحد من دول:',
+  '  - "appt": طلب ميعاد. name = اسم الموعد، when = YYYY-MM-DDTHH:MM بالتوقيت المحلي (احسب «بكرة» و«الساعة ٩» من today و now)، remind = دقايق التنبيه قبل الموعد (٣٠ لو مش محدد).',
   '  - "goal": طلب هدف. name = نص الهدف بكلامه، cadence = "daily" أو "weekly" أو "once".',
-  '  - "task": طلب مهمة. name = نص المهمة، date = YYYY-MM-DD لو فيها يوم، وإلا سيبها فاضية.',
-  '  - "habit": قال علّم أو سجّل عادة. name = اسم العادة زي ما قاله بالظبط.',
-  'لو مش متأكد إنه بيطلب فعل، خليها "none" واسأله.',
-  'لو طلب أكتر من حاجة في رسالة واحدة، اقترح أول واحدة بس واذكر الباقي في reply.'
+  '  - "task": طلب مهمة. name = نص المهمة، date = YYYY-MM-DD لو فيها يوم.',
+  '  - "habit": قال علّم أو سجّل عادة. name = اسم العادة زي ما قاله.',
+  '  لو مش متأكد إنه بيطلب فعل، خليها "none" واسأله.',
+  '  لو طلب أكتر من حاجة في رسالة واحدة، اقترح أول واحدة بس واذكر الباقي في reply.',
+  '- handoff: نص الطلب الجاهز لو محتاج يتنقل لإنستنكت، وإلا سلسلة فاضية "".'
 ].join('\n');
 
 const KINDS = ['none', 'appt', 'goal', 'task', 'habit'];
@@ -156,20 +172,43 @@ module.exports = async function handler(req, res) {
   if (!lastUser) return json(res, 400, { ok: false, reason: 'empty' });
   const contents = [{ role: 'user', parts: [{ text: String(lastUser.content || '').slice(0, MAX_CHARS) }] }];
 
-  /* السماح بعدد محدود من الحقول: تاريخ النهارده، الأهداف، والمهام. أي حاجة تانية بتتشال قبل ما تطلع. */
+  /* السماح بعدد محدود من الحقول بس. أي حاجة تانية بتتشال قبل ما تطلع للموديل:
+     مفيش إيميلات، مفيش فلوس، مفيش باسوردات، مفيش رسايل. */
   const raw = (body.context && typeof body.context === 'object') ? body.context : {};
-  const clip = function (v) { return String(v === null || v === undefined ? '' : v).slice(0, 200); };
-  /* now = ساعة الجهاز بس (تاريخ وساعة محلية)، عشان يفهم «بكرة» و«الساعة ٩». مفيش أي بيانات تانية بتزيد. */
-  const context = { today: clip(raw.today), now: clip(raw.now) };
+  const clip = function (v) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 200); };
+  const clipN = function (v, n) { const x = parseFloat(v); return isFinite(x) ? Math.round(x * 10) / 10 : 0; };
+  const context = { today: clip(raw.today), weekday: weekdayAr(raw.today), now: clip(raw.now) };
   if (Array.isArray(raw.goals)) {
-    context.goals = raw.goals.slice(0, 200).map(function (g) {
-      return { level: clip(g && g.level), text: clip(g && g.text), done: !!(g && g.done) };
+    context.goals = raw.goals.slice(0, 120).map(function (g) {
+      return { level: clip(g && g.level), text: clip(g && g.text), done: !!(g && g.done), pct: clipN(g && g.pct) };
+    });
+  }
+  if (Array.isArray(raw.habits)) {
+    context.habits = raw.habits.slice(0, 60).map(function (h) {
+      return { name: clip(h && h.name), done: !!(h && h.done) };
     });
   }
   if (Array.isArray(raw.tasks)) {
-    context.tasks = raw.tasks.slice(0, 200).map(function (t) {
-      return { name: clip(t && t.name), doneToday: !!(t && t.doneToday) };
+    context.tasks = raw.tasks.slice(0, 80).map(function (t) {
+      return { name: clip(t && t.name), done: !!(t && t.done), date: clip(t && t.date) };
     });
+  }
+  if (Array.isArray(raw.appts)) {
+    context.appts = raw.appts.slice(0, 20).map(function (a) {
+      return { name: clip(a && a.name), when: clip(a && a.when) };
+    });
+  }
+  if (Array.isArray(raw.campaigns)) {
+    context.campaigns = raw.campaigns.slice(0, 20).map(function (c) { return clip(c); });
+  }
+  if (raw.numbers && typeof raw.numbers === 'object') {
+    const n = raw.numbers;
+    context.numbers = {
+      tasksDone: clipN(n.tasksDone), tasksTotal: clipN(n.tasksTotal),
+      habitsDone: clipN(n.habitsDone), habitsTotal: clipN(n.habitsTotal),
+      sessions: clipN(n.sessions), sessionMins: clipN(n.sessionMins),
+      pages: clipN(n.pages), sleepAvg: clipN(n.sleepAvg), qaDue: clipN(n.qaDue)
+    };
   }
 
   const rows = JSON.stringify(context);
@@ -302,6 +341,7 @@ module.exports = async function handler(req, res) {
   const parsed = parseModelJson(rawText);
   const reply = (parsed ? clipText(parsed.reply, 1200) : '') || rawText.slice(0, 1200);
   const action = parsed ? cleanAction(parsed.action, String(lastUser.content || '')) : { kind: 'none' };
+  const handoff = (parsed && parsed.handoff) ? clipText(parsed.handoff, 400) : '';
 
-  return json(res, 200, { ok: true, reply: reply, action: action, model: usedModel });
+  return json(res, 200, { ok: true, reply: reply, action: action, handoff: handoff, model: usedModel });
 };
