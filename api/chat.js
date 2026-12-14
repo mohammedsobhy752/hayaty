@@ -241,7 +241,7 @@ module.exports = async function handler(req, res) {
   let upstream = null, data = null, lastStatus = 0, usedModel = '', upstreamDetail = '';
   /* مفيش استنزاف: كل نداء ليه سقف وقت، والمجموع كله ليه سقف كمان،
      عشان لو موديل علّق المستخدم ميقعدش مستني دقيقة ونص على شاشة فاضية. */
-  const DEADLINE = Date.now() + 20000;
+  const DEADLINE = Date.now() + 14000;
   const CALL_MS = 9000;
   const call = async function (model, budget, plain) {
     const left = DEADLINE - Date.now();
@@ -343,6 +343,8 @@ module.exports = async function handler(req, res) {
     } catch (e) { }
   }
   if (!data) {
+    /* حد الاستخدام خلص: بنقولها للعميل باسمها عشان يرد من صفوفه بدل ما يسكت. */
+    if (lastStatus === 429) return json(res, 200, { ok: false, reason: 'quota' });
     let detail = '';
     try { detail = String(upstreamDetail || '').slice(0, 300); } catch (e) { detail = ''; }
     return json(res, 502, { ok: false, reason: 'upstream_error', status: lastStatus, detail: detail });
