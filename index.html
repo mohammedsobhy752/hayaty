@@ -712,6 +712,40 @@ body.gated #rail,body.gated .topbar{display:none}
 .brow b.on{color:var(--accent)}
 .nrow{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); margin-top:10px}
 .nrow b{color:var(--ink); font-weight:600}
+
+/* ===== الديزاين سيستم =====
+   مقياس واحد للخط والمسافات والحواف، وكل حاجة بترجع له.
+   مقياس الخط: 11.5 تسمية · 13 ميتا · 15 نص · 17 عنوان كارت · 26 عنوان شاشة.
+   مقياس المسافة: 4 · 8 · 12 · 16 · 24. الحواف: 10 صغير · 14 صف · 18 كارت. */
+:root{
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+  --r1:10px; --r2:14px; --r3:18px;
+  --t-label:11.5px; --t-meta:13px; --t-body:15px; --t-card:17px; --t-title:26px;
+}
+.card{padding:var(--s4); margin-bottom:var(--s3); border-radius:var(--r3)}
+.sec{margin-bottom:var(--s3)}
+.sec h2{font-size:var(--t-card); line-height:1.45; letter-spacing:-.2px}
+.sec .sub,.sub{font-size:var(--t-meta); line-height:1.65; color:var(--muted); margin-top:var(--s1)}
+.h1{font-size:var(--t-title); margin-bottom:var(--s1)}
+.item,.lcard{border-radius:var(--r2); min-height:48px}
+.item{padding:10px var(--s3); font-size:var(--t-body)}
+.lcard{padding:var(--s3) var(--s4)}
+.lopen{font-size:var(--t-body)}
+.add,.mini{border-radius:var(--r1); min-height:40px; display:inline-flex; align-items:center; justify-content:center}
+.add{font-size:var(--t-body); padding:0 18px}
+.mini{font-size:var(--t-meta); padding:0 12px}
+.kpis{gap:var(--s3); margin-top:var(--s3)}
+.ktile{border-radius:var(--r2); padding:var(--s3) var(--s4)}
+.ktile h4{font-size:var(--t-label); letter-spacing:.02em; margin-bottom:var(--s2)}
+.nrow{font-size:var(--t-meta); gap:var(--s2) var(--s4); margin-top:var(--s3); line-height:1.7}
+.list{gap:var(--s2); margin-top:var(--s3)}
+.row{gap:var(--s2); margin-top:var(--s3)}
+.empty{font-size:var(--t-meta); line-height:1.7}
+.tag{font-size:var(--t-label)}
+.sline{font-size:var(--t-meta); line-height:1.7; color:var(--muted)}
+.hl{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7}
+.note{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7; display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap; justify-content:space-between}
+.kbig{font-size:var(--t-num); letter-spacing:-1px}
 </style>
 </head>
 <body>
