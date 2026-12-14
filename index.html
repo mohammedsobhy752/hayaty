@@ -747,6 +747,9 @@ body.gated #rail,body.gated .topbar{display:none}
 .note{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7; display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap; justify-content:space-between}
 /* على الموبايل الرقم الكبير بيفضل صغير زي الأصل، وإلا الكارت بيطول */
 @media (max-width:900px){ .kbig{font-size:21px} .ktile{padding:10px var(--s3)} .kpis{gap:var(--s2)} }
+/* خانات الأرقام: التسمية بتاخد سطرين ثابتين، فالرقم بيقعد على نفس الخط في التلاتة */
+.ktile{display:flex; flex-direction:column; justify-content:space-between; text-align:center}
+.ktile h4{min-height:2.6em; display:flex; align-items:center; justify-content:center; text-align:center}
 </style>
 </head>
 <body>
