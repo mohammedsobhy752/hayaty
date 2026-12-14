@@ -57,6 +57,8 @@ NUMBERS = r"""
   ok('fmt بيكتب الآلاف بالفاصلة العربية', fmt(1234)==='١٬٢٣٤', fmt(1234));
   ok('fmt بيكتب عربي-هندي', fmt(12000)==='١٢٬٠٠٠', fmt(12000));
   ok('ard بيحوّل', ard(2026)==='٢٠٢٦', ard(2026));
+  ok('fmt بيكتب العلامة العشرية عربية', fmt(1234.5)==='١٬٢٣٤٫٥', fmt(1234.5));
+  ok('fmt بيكتب نص جنيه عربي', fmt(0.5)==='٠٫٥', fmt(0.5));
   ['today','goals','areas','money','study','topics','self','space','reports','campaigns','session','food','train','people','decisions','time','guide','more'].forEach(function(tab){
     var latin=[], threw='';
     try{
