@@ -373,6 +373,34 @@ SLEEPLINK = r"""
 })();
 """
 
+MONTHCMP = r"""
+(function(){
+  S.habits = [{id:'h1', name:'الجيم', start: isoAfter(-70), repeat:{type:'daily'}}];
+  S.log = {h1:{}};
+  S.tasks = []; S.money = [];
+  /* الشهر ده: تعليم كل يوم. الشهر اللي فات: ولا يوم */
+  const thisYm = iso().slice(0, 7);
+  for(let i = 0; i < 28; i++){
+    const k = isoAfter(-i);
+    if(k.slice(0, 7) === thisYm) S.log.h1[k] = true;
+  }
+  S.money = [
+    {id:'m1', type:'expense', amount:1000, date: thisYm + '-02'},
+    {id:'m2', type:'expense', amount:400, date: (function(){ const d = new Date(); d.setMonth(d.getMonth() - 1); return iso(d).slice(0,7) + '-02'; })()}
+  ];
+  const c = monthCompare();
+  ok('فيه مقارنة', !!c, '');
+  ok('عادات الشهر ده أعلى', c.a.habitPct > c.b.habitPct, c.a.habitPct + '/' + c.b.habitPct);
+  ok('والمصروف اتقرأ صح', c.a.spent === 1000 && c.b.spent === 400, c.a.spent + '/' + c.b.spent);
+  const html = monthCompareHtml();
+  ok('الكارت فيه التلات أرقام', html.indexOf('عادات') > -1 && html.indexOf('مهام') > -1 && html.indexOf('مصروف') > -1, html.slice(0, 60));
+  ok('ومكتوب بالأرقام العربي', html.indexOf('١٠٠٠') > -1 && html.indexOf('٤٠٠') > -1, html.slice(0, 80));
+  TAB='today'; PAGE=null; render();
+  ok('والكارت على الرئيسية', document.getElementById('view').textContent.indexOf('مقابل اللي فات') > -1, '');
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -389,4 +417,5 @@ SUITES = [
     ('search', SEARCH),
     ('recur', RECUR),
     ('sleeplink', SLEEPLINK),
+    ('monthcmp', MONTHCMP),
 ]
