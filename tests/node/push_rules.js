@@ -85,6 +85,13 @@ function state(over) {
     assert.ok(texts.indexOf('فلوس') === -1 && texts.indexOf('راتب') === -1, texts);
   });
 
+  const reading = await dueItems(state({ hour: 20, reading: { book: 'كتاب كذا', pages: {} } }), { date: NOW.date, hour: 20, mins: 20 * 60 });
+  ok('تنبيه القراية من غير اسم الكتاب', () => {
+    const hit = reading.filter(function (i) { return i.id === 'read'; })[0];
+    assert.ok(hit, JSON.stringify(reading.map(function (i) { return i.id; })));
+    assert.ok(hit.text.indexOf('كتاب كذا') === -1, hit.text);
+  });
+
   ok('devicesOf بيشيل المقفول والقديم', () => {
     const now = Date.now();
     const d = devicesOf({
