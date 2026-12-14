@@ -2605,26 +2605,32 @@ function viewTopics(){
 
 /* ---------- الكمبينز ---------- */
 let CAMPS = null, CAMP_BUSY = false, CAMP_DATA = {}, CAMP_LOADING = {}, CAMP_COPIED = false;
-function loadCamps(){
-  if(CAMPS || CAMP_BUSY) return;
-  CAMP_BUSY = true;
+let CAMP_ERR = false;
+function loadCamps(force){
+  if(CAMP_BUSY) return;
+  if(CAMPS && !force) return;
+  CAMP_BUSY = true; CAMP_ERR = false;
   fetch('campaigns/index.json', {cache:'no-store'})
-    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
     .then(function(list){ CAMPS = Array.isArray(list) ? list : []; CAMP_BUSY = false; render(); })
-    .catch(function(){ CAMPS = []; CAMP_BUSY = false; render(); });
+    /* فشل تحميل مش معناه إن مفيش كمبينز — بنقولها زي ما هي وبنخلي له زرار يجرب تاني */
+    .catch(function(){ CAMPS = []; CAMP_ERR = true; CAMP_BUSY = false; render(); });
 }
-function loadCamp(slug){
-  if(CAMP_DATA[slug] || CAMP_LOADING[slug]) return;
+function loadCamp(slug, force){
+  if(CAMP_LOADING[slug]) return;
+  if(CAMP_DATA[slug] && !force) return;
   CAMP_LOADING[slug] = true;
   fetch('campaigns/' + encodeURIComponent(slug) + '.json', {cache:'no-store'})
-    .then(function(r){ if(!r.ok) throw new Error('404'); return r.json(); })
+    .then(function(r){ if(r.status === 404) return {error:'missing'}; if(!r.ok) throw new Error('http '+r.status); return r.json(); })
     .then(function(c){ CAMP_DATA[slug] = c; delete CAMP_LOADING[slug]; render(); })
-    .catch(function(){ delete CAMP_LOADING[slug]; CAMP_DATA[slug] = {error:true}; render(); });
+    .catch(function(){ delete CAMP_LOADING[slug]; CAMP_DATA[slug] = {error:'net'}; render(); });
 }
 function campShareUrl(slug){ return location.origin + '/campaign.html?c=' + encodeURIComponent(slug); }
 function viewCampaigns(){
   let h = '<h1 class="h1">الكمبينز</h1><p class="sub">كل كمبين مكتوب بالمصري، وكل نقطة فيه واخدة دليلها ومصدرها.</p>';
   if(CAMPS === null){ loadCamps(); h += '<div class="card"><p class="empty">بيحمّل…</p></div>'; return h; }
+  if(CAMP_ERR){ h += '<div class="card"><p class="empty">مش قادر أحمّل الكمبينز دلوقتي. النت ولا السيرفر.</p>'+
+    '<button class="mini" data-act="camp-retry">جرّب تاني</button></div>'; return h; }
   if(!CAMPS.length){ h += '<div class="card"><p class="empty">مفيش كمبينز لسه.</p></div>'; return h; }
   h += '<div class="card">'+section('الكمبينز المتاحة','اضغط على أي كمبين يفتح صفحته.')+'<div class="cp-grid">';
   CAMPS.forEach(function(c){ if(window.CAMPAIGN) h += CAMPAIGN.card(c); });
@@ -2845,7 +2851,9 @@ function pageBody(kind, it){
     const slug = it.slug;
     const data = CAMP_DATA[slug];
     if(!data){ loadCamp(slug); return '<p class="empty">بيحمّل…</p>'; }
-    if(data.error) return '<p class="empty">الكمبين ده مش موجود.</p>';
+    if(data.error === 'missing') return '<p class="empty">الكمبين ده مش موجود.</p>';
+    if(data.error) return '<p class="empty">مش قادر أحمّل الكمبين ده دلوقتي. النت ولا السيرفر.</p>'+
+      '<button class="mini" data-act="camp-retry" data-id="'+esc(slug)+'">جرّب تاني</button>';
     let h = '<div class="cp-share"><button class="add" data-act="camp-share" data-id="'+esc(slug)+'">انسخ لينك المشاركة</button>'+
       (CAMP_COPIED ? '<span class="cp-toast">اتنسخ، ابعته لأي حد</span>' : '')+
       '<span class="cp-shareurl" data-raw>'+esc(campShareUrl(slug))+'</span></div>';
@@ -3848,6 +3856,11 @@ document.addEventListener('click', function(e){
   if(act==='open-gd'){ PAGE={kind:'gd', id:id}; render(); return; }
   if(act==='open-monthly'){ PAGE={kind:'monthly', id:'m'}; render(); return; }
   if(act==='open-camp'){ PAGE={kind:'camp', id:id}; render(); return; }
+  if(act==='camp-retry'){
+    if(id){ delete CAMP_DATA[id]; loadCamp(id, true); }
+    else { CAMPS = null; loadCamps(true); }
+    render(); return;
+  }
   if(act==='camp-share'){
     const url = campShareUrl(id);
     /* بننسخ بالطريقة القديمة الأول (بتشتغل مع الضغطة على طول) وبعدين بنجرّب الـclipboard،
