@@ -221,6 +221,27 @@ PUSHUI = r"""
 })();
 """
 
+
+CAMPLINKS = r"""
+(function(){
+  /* فهرس الكمبين جوه التطبيق مبيغيّرش الهاش، وبره التطبيق بيفضل رابط عادي */
+  var camp = {
+    id:'t', slug:'t', title:'عنوان', subtitle:'تحت عنوان', kicker:'كمبين',
+    sections:[{id:'problem', order:1, title:'المشكلة', blocks:[{type:'paragraph', text:'كلام.'}]},
+              {id:'plan', order:2, title:'الخطة', blocks:[{type:'paragraph', text:'كلام تاني.'}]}],
+    sources:[], review:{paragraphs:[]}
+  };
+  var figs = [{section:'problem', headline:'١٢٪', title:'تدريب', source:'مصدر'}];
+  var inApp = window.CAMPAIGN.page(camp, {slug:'t', inApp:true, figures:figs, pdf:''});
+  var out = window.CAMPAIGN.page(camp, {slug:'t', figures:figs, pdf:''});
+  ok('جوه التطبيق مفيش رابط بيغيّر الهاش', inApp.indexOf('href="#sec-')===-1, inApp.slice(0,200));
+  ok('جوه التطبيق الفهرس شغال بـ data-toc', inApp.indexOf('data-toc="sec-problem"')>-1 && inApp.indexOf('data-toc="sec-plan"')>-1, '');
+  ok('بره التطبيق الرابط عادي', out.indexOf('href="#sec-problem"')>-1 && out.indexOf('data-toc')===-1, out.slice(0,160));
+  ok('الصفحتين فيهم نفس الأقسام', inApp.indexOf('id="sec-problem"')>-1 && out.indexOf('id="sec-problem"')>-1, '');
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -231,4 +252,5 @@ SUITES = [
     ('pages', PAGES),
     ('lookups', LOOKUPS),
     ('pushui', PUSHUI),
+    ('camplinks', CAMPLINKS),
 ]
