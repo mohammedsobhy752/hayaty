@@ -182,6 +182,8 @@ LOOKUPS = r"""
   ok('وبيقول الكام', /[٠-٩]|واحدة/.test(h), h);
   var m = ans('فاضل كام مهمة؟');
   ok('سؤال عن المهام بيرد عن المهام', m.indexOf('مهام')>-1, m);
+  /* موعد بكرة، عشان الاختبار مايبقاش معتمد على تاريخ النهارده */
+  S.appts = [{id:'a1', name:'دكتور أسنان', when: isoAfter(1)+'T12:00', remind:30}];
   ok('المواعيد بترد بالمواعيد', ans('إيه مواعيدي؟').indexOf('دكتور أسنان')>-1, ans('إيه مواعيدي؟'));
   ok('الأهداف بترد بالأهداف', ans('إيه أهدافي؟').indexOf('هندسة')>-1, ans('إيه أهدافي؟'));
   ok('بكرة بترد عن بكرة', ans('إيه مهام بكرة؟').indexOf('بكره')>-1, ans('إيه مهام بكرة؟'));
@@ -242,6 +244,30 @@ CAMPLINKS = r"""
 })();
 """
 
+BACKUP = r"""
+(function(){
+  try{ Object.keys(localStorage).filter(function(k){ return k.indexOf('hayaty.snap.')===0; }).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+  localStorage.removeItem('hayaty.snapmark');
+  snapTake();
+  var one = snapsList().length;
+  snapTake();
+  var two = snapsList().length;
+  ok('نسخة واحدة في اليوم مهما فتح', one === 1 && two === 1, one + '/' + two);
+  ok('النسخة فيها اللي متحفظ', (localStorage.getItem(snapsList()[0].key)||'').length > 100, '');
+  ok('سطر النسخة بيقول النهارده', snapLine().indexOf('النهارده') > -1, snapLine());
+  ['2026-01-01','2026-01-02','2026-01-03','2026-01-04','2026-01-05','2026-01-06','2026-01-07','2026-01-08','2026-01-09','2026-02-01'].forEach(function(d){
+    localStorage.setItem('hayaty.snap.' + d, '{"tree":[]}');
+  });
+  snapPrune();
+  var dailies = snapsList().filter(function(x){ return !/\d{4}-\d{2}-01$/.test(x.date); }).length;
+  ok('التقليم بيسيب ٧ أيام', dailies <= 7, dailies);
+  ok('وسايب أول الشهر', snapsList().filter(function(x){ return /\d{4}-\d{2}-01$/.test(x.date); }).length >= 1, '');
+  TAB='today'; PAGE=null; render();
+  ok('الرئيسية فيها سطر النسخة', document.getElementById('view').textContent.indexOf('نسخة احتياطية') > -1, '');
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -253,4 +279,5 @@ SUITES = [
     ('lookups', LOOKUPS),
     ('pushui', PUSHUI),
     ('camplinks', CAMPLINKS),
+    ('backup', BACKUP),
 ]
