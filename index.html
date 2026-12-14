@@ -847,8 +847,17 @@ function weekEnd(d){ const s = weekStart(d); return new Date(s.getFullYear(), s.
 function weekKey(d){ return iso(weekStart(d)); }
 function monthKey(d){ d = d || new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
 function areaOf(id){ return AREAS.find(a=>a.id===id) || AREAS[0]; }
-function num(x){ return Number(x) || 0; }
-function fmt(x){ return ard(num(x).toLocaleString('en-US')); }
+/* أرقام عربي-هندي (٥) والفاصلة العربية (٫) بتتحسب زي اللاتيني، عشان أي حقل يقبل الاتنين */
+function num(x){
+  if(typeof x === 'string'){
+    const t = x.replace(/[٠-٩]/g, c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[٫]/g,'.').replace(/[،,٬\s]/g,'');
+    const n = Number(t);
+    return isFinite(n) ? n : 0;
+  }
+  const n = Number(x);
+  return isFinite(n) ? n : 0;
+}
+function fmt(x){ return ard(num(x).toLocaleString('en-US')).replace(/,/g,'٬'); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function levelOf(id){ return LEVELS.find(x=>x.id===id) || LEVELS[0]; }
 function childLevel(id){ const l = levelOf(id); return l.child; }
