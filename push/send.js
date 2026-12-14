@@ -322,4 +322,8 @@ async function main() {
   console.log('done');
 }
 
-main().catch(function (e) { console.error('failed:', e && e.message); process.exit(1); });
+if (require.main === module) {
+  main().catch(function (e) { console.error('failed:', e && e.message); process.exit(1); });
+}
+
+module.exports = { dueItems, dueOn, habitDone, devicesOf, dec, cairoNow, ard, naiveMins };
