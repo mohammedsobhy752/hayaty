@@ -3304,6 +3304,37 @@ function readingSum(days){
   const last = num(pages[win[win.length-1]]);
   return Math.max(0, last - base);
 }
+/* نسبة العادات اللي اتعلّمت في يوم معيّن */
+function dayDonePct(d){
+  let due = 0, done = 0;
+  (S.habits || []).forEach(function(x){ if(dueOn(x, d)){ due++; if(habitDone(x.id, d)) done++; } });
+  return due ? Math.round(done / due * 100) : null;
+}
+/* الفرق بين اليوم اللي بعد ليلة قصيرة واليوم اللي بعد ليلة كفاية، من سجله هو */
+function sleepNextDay(){
+  const log = (S.sleep && S.sleep.log) || {};
+  const keys = Object.keys(log).sort().slice(-30);
+  const short = [], ok = [];
+  keys.forEach(function(k){
+    const hh = sleepHours(log[k] && log[k].bed, log[k] && log[k].wake);
+    if(hh === null) return;
+    const d = new Date(k + 'T00:00:00');
+    if(isNaN(d.getTime())) return;
+    d.setDate(d.getDate() + 1);
+    const next = iso(d);
+    const pct = dayDonePct(next);
+    if(pct === null) return;
+    (hh < 6.5 ? short : ok).push(pct);
+  });
+  if(short.length < 2 || ok.length < 2) return null;
+  const avg = function(a){ return Math.round(a.reduce(function(x,y){ return x + y; }, 0) / a.length); };
+  return {short: avg(short), ok: avg(ok), nShort: short.length, nOk: ok.length};
+}
+function sleepNextLine(){
+  const r = sleepNextDay();
+  if(!r) return 'سجّل ٤ ليالي على الأقل عشان يبان الفرق بين الليلة القصيرة والكفاية.';
+  return 'بعد ليالي أقل من ٦ ساعات ونص: خلّصت ' + ard(r.short) + '٪ من عاداتك اليوم اللي بعدها. بعد الليالي التانية: ' + ard(r.ok) + '٪.';
+}
 function cardSleep(){
   const sl = S.sleep || {bed:'23:00', wake:'07:00', log:{}};
   const t = iso();
@@ -3316,6 +3347,7 @@ function cardSleep(){
     '<div class="frow"><div class="fld"><label>نمت آخر ليلة</label><input id="slLogBed" type="time" value="'+esc(rec?rec.bed:'')+'"></div>'+
       '<div class="fld"><label>وصحيت</label><input id="slLogWake" type="time" value="'+esc(rec?rec.wake:'')+'"></div>'+
       '<button class="add fbtn" data-act="sleep-log">سجّل</button></div>';
+  h += '<p class="sline">'+esc(sleepNextLine())+'</p>';
   if(rec){
     const hh = sleepHours(rec.bed, rec.wake);
     const target = sleepHours(sl.bed, sl.wake);
