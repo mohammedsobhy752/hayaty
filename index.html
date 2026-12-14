@@ -1798,7 +1798,9 @@ function dayLabelFor(dk){
   if(diff===-1) return 'امبارح';
   const d = new Date(dk+'T00:00:00');
   const M = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  return ard(d.getDate())+' '+M[d.getMonth()];
+  const yr = new Date().getFullYear();
+  /* لو التاريخ في سنة تانية، بنكتب السنة — عشان «٣١ ديسمبر» لوحدها مش بتقول أي سنة */
+  return ard(d.getDate())+' '+M[d.getMonth()]+(d.getFullYear()===yr ? '' : (' '+ard(d.getFullYear())));
 }
 function whenText(w){
   if(!w) return '';
