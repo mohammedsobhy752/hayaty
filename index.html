@@ -1642,88 +1642,111 @@ function weekNumbers(){
     qaDue: (S.qa||[]).filter(function(q){ return (q.due||'') <= t; }).length
   };
 }
-/* لو المساعد مش متاح (نت أو حد استخدام)، بنرد من صفوفه هو — أرقام حقيقية، مفيش تخمين.
-   ده مش موديل: بيجاوب على الأسئلة اللي التطبيق عارفها، وبيسكت عن أي حاجة تانية. */
-function localReply(text){
-  const t = String(text||'').trim();
+/* الأسئلة اللي هي أصلاً بحث في صفوفه بتتجاوب هنا، من غير أي نداء للموديل:
+   دقيق، فوري، ومفيش أي حاجة بتطلع من الجهاز. */
+function lk(x){
+  return String(x||'').toLowerCase()
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[^\u0600-\u06FF0-9a-z ]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function localAnswer(text){
+  const t = lk(text);
   if(!t) return null;
-  const t2 = normAr(t);
+  /* لو بيطلب يعمل حاجة (هدف/مهمة/عادة/ميعاد) ده شغل المساعد، مش بحث في صفوفه */
+  if(/(^| )(ضيف|ضيفلي|اضف|اضيف|اعمل|اعملي|اعمللي|احجز|احجزي|احجزلي|سجل|سجلي|سجللي|علم|علمي|علملي|حدد|حددلي|اكتب|اكتبلي|خلي|خليلي|الغى|الغي|امسح|شيل)( |$)/.test(t)) return null;
   const today = dayKey();
-  const openHabits = (S.habits||[]).filter(function(h){ return dueOn(h, today) && !habitDone(h.id, today); }).map(function(h){ return h.name; });
-  const doneHabits = (S.habits||[]).filter(function(h){ return dueOn(h, today) && habitDone(h.id, today); }).map(function(h){ return h.name; });
-  const openTasks = (S.tree||[]).filter(function(n){ return n.level==='day' && !n.done && String(n.date||'') >= today && String(n.date||'') <= isoAfter(4); })
-    .map(function(n){ return n.text + (n.date===today ? '' : ' ('+dLabel(n.date)+')'); });
-  (S.tasks||[]).forEach(function(x){ const d=String(x.start||''); if(d && d>=today && d<=isoAfter(4) && !habitDone(x.id, today)) openTasks.push(x.name); });
-  const nextAppt = (S.appts||[]).filter(function(a){ return String(a.when||'') >= today; })
-    .sort(function(a,b){ return String(a.when||'').localeCompare(String(b.when||'')); })[0];
-  const goals = (S.tree||[]).filter(function(n){ return n.level==='year'; });
-  const wk = weekNumbers();
+  const tree = S.tree||[];
+  const next4 = isoAfter(4);
+  const openHabitList = (S.habits||[]).filter(function(h){ return dueOn(h, today) && !habitDone(h.id, today); });
+  const doneHabitList = (S.habits||[]).filter(function(h){ return dueOn(h, today) && habitDone(h.id, today); });
+  const openTasks = [];
+  tree.filter(function(n){ return n.level==='day' && !n.done && String(n.date||'') >= today && String(n.date||'') <= next4; })
+    .forEach(function(n){ openTasks.push({name:n.text, date:n.date}); });
+  (S.tasks||[]).forEach(function(x){ const d=String(x.start||''); if(d && d>=today && d<=next4 && !habitDone(x.id, today)) openTasks.push({name:x.name, date:d}); });
+  const appts = (S.appts||[]).filter(function(a){ return String(a.when||'') >= today; })
+    .sort(function(a,b){ return String(a.when||'').localeCompare(String(b.when||'')); });
+  const yearGoals = tree.filter(function(n){ return n.level==='year'; });
+  const pctOf = function(g){
+    const leaves = leavesOf(g.id).filter(function(x){ return x.level==='day'; });
+    return leaves.length ? Math.round(leaves.filter(function(x){ return x.done; }).length/leaves.length*100) : 0;
+  };
+  const has = function(re){ return re.test(t); };
 
-  if(/ورايا|النهارده|النهاردة|يومي|عندي ايه|ايه عندي|مهامي/.test(t2)){
+  if(has(/ابد[أا] منين|اعمل ايه|ابد[أا] بايه|اجيبه منين/)){
+    const firstTask = openTasks[0];
+    const firstHabit = openHabitList[0];
+    if(firstTask) return {reply:'ابدأ بـ«'+firstTask.name+'»'+(firstTask.date===today?' النهارده':' '+dLabel(firstTask.date))+'، وبعدها '+(openHabitList.length?('«'+openHabitList[0].name+'»'):'كمّل مهامك')+'.'};
+    if(firstHabit) return {reply:'مفيش مهام مفتوحة. أسهل حاجة تبدأ بيها: «'+firstHabit.name+'».'};
+    if(appts[0]) return {reply:'مفيش مهام ولا عادات مفتوحة. أقرب حاجة عندك: '+appts[0].name+' '+whenText(appts[0].when)+'.'};
+    return {reply:'مفيش حاجة مفتوحة النهارده. تحب تضيف مهمة أو عادة؟'};
+  }
+  if(has(/ورايا|النهارده|النهاردة|يومي|عندي ايه|ايه عندي|مهامي/)){
     const bits = [];
-    bits.push(openTasks.length ? 'وراك ' + openTasks.slice(0,3).join('، ') : 'مفيش مهام مفتوحة');
-    bits.push(openHabits.length ? 'وعاداتك اللي لسه: ' + openHabits.slice(0,3).join('، ') : 'وعاداتك كلها خلصت');
-    if(nextAppt) bits.push('وعندك ' + nextAppt.name + ' ' + whenText(nextAppt.when));
-    return {reply: bits.join('. ') + '.', note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+    bits.push(openTasks.length ? 'وراك ' + openTasks.slice(0,3).map(function(x){ return '«'+x.name+'»'+(x.date===today?'':' '+dLabel(x.date)); }).join('، ') : 'مفيش مهام مفتوحة');
+    bits.push(openHabitList.length ? 'وعاداتك اللي لسه: ' + openHabitList.slice(0,3).map(function(h){ return '«'+h.name+'»'; }).join('، ') : 'وعاداتك كلها خلصت');
+    if(appts[0]) bits.push('وعندك ' + appts[0].name + ' ' + whenText(appts[0].when));
+    return {reply: bits.join('. ') + '.'};
   }
-  if(/اهداف|هدفي|هدف/.test(t2)){
-    if(!goals.length) return {reply: 'مفيش أهداف سنة متسجلة لسه. تبدأ من صفحة الأهداف.', note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
-    const line = goals.slice(0,4).map(function(g){
-      const leaves = leavesOf(g.id).filter(function(x){ return x.level==='day'; });
-      const pct = leaves.length ? Math.round(leaves.filter(function(x){ return x.done; }).length/leaves.length*100) : 0;
-      return g.text + ' (' + ard(pct) + '٪)';
-    }).join('، ');
-    return {reply: 'أهدافك: ' + line + '.', note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+  if(has(/اهداف|هدفي|هدف|تقدمي/)){
+    if(!yearGoals.length) return {reply:'مفيش أهداف سنة متسجلة لسه. تبدأ من صفحة الأهداف.'};
+    return {reply:'أهدافك: ' + yearGoals.slice(0,4).map(function(g){ return '«'+g.text+'» ('+ard(pctOf(g))+'٪)'; }).join('، ') + '.'};
   }
-  if(/ارقامي|احصائيات|الاسبوع|تقدمي/.test(t2)){
-    return {reply: 'أرقام الأسبوع: مهام ' + ard(wk.tasksDone) + ' من ' + ard(wk.tasksTotal) + '، عادات ' + ard(wk.habitsDone) + ' من ' + ard(wk.habitsTotal) + '، جلسات ' + ard(wk.sessions) + ' (' + ard(wk.sessionMins) + ' دقيقة).', note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+  if(has(/عادات|لسه مفتوح|مفتوحه/)){
+    const line = (doneHabitList.length? 'خلصت: ' + doneHabitList.map(function(h){ return '«'+h.name+'»'; }).join('، ') + '. ' : '') +
+      (openHabitList.length? 'لسه: ' + openHabitList.map(function(h){ return '«'+h.name+'»'; }).join('، ') + '.' : 'كله خلص.');
+    return {reply: line};
   }
-  if(/عاداتي|العادات/.test(t2)){
-    const line = (doneHabits.length? 'خلصت: ' + doneHabits.join('، ') + '. ' : '') + (openHabits.length? 'لسه: ' + openHabits.join('، ') + '.' : 'كله خلص.');
-    return {reply: line, note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+  if(has(/مهام|مهمه|فاضل|ناقص/)){
+    if(!openTasks.length) return {reply:'مفيش مهام مفتوحة لحد آخر الأسبوع.'};
+    return {reply:'المهام المفتوحة: ' + openTasks.slice(0,5).map(function(x){ return '«'+x.name+'»'+(x.date===today?' النهارده':' '+dLabel(x.date)); }).join('، ') + '.'};
+  }
+  if(has(/مواعيد|ميعاد|الجاي|جاي عليا/)){
+    if(!appts.length) return {reply:'مفيش مواعيد جاية متسجلة.'};
+    return {reply:'الجاي عندك: ' + appts.slice(0,3).map(function(a){ return a.name + ' ' + whenText(a.when); }).join('، ') + '.'};
+  }
+  if(has(/ارقام|احصائيات|الاسبوع|نسبه|عدادي/)){
+    const wk = weekNumbers();
+    return {reply:'أرقام الأسبوع: مهام ' + ard(wk.tasksDone) + ' من ' + ard(wk.tasksTotal) + '، عادات ' + ard(wk.habitsDone) + ' من ' + ard(wk.habitsTotal) + '، جلسات ' + ard(wk.sessions) + ' (' + ard(wk.sessionMins) + ' دقيقة).'};
   }
   return null;
 }
+/* لو المساعد مش متاح (نت أو حد استخدام)، بنرد من صفوفه هو — أرقام حقيقية، مفيش تخمين. */
+function localReply(text){
+  const r = localAnswer(text);
+  return r ? {reply:r.reply, note:'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'} : null;
+}
 
 function chatContext(){
-  /* الصفوف اللي الموديل بيشوفها: يومه، أهدافه بتقدمها، عاداته النهارده، مهامه القريبة، مواعيده،
-     أسماء الكمبينز، وأرقام الأسبوع. مفيش اسم ولا تليفون ولا إيميل ولا فلوس ولا رسايل ولا مذكرات. */
+  /* اللي بيطلع للموديل: تاريخ النهارده وساعته وأعداد بس.
+     مفيش ولا اسم هدف ولا عادة ولا موعد ولا مهمة ولا رقم شخصي — التفاصيل بتتجاوب في التطبيق نفسه. */
   const t = dayKey();
   const nw = new Date();
   const tree = S.tree||[];
-  const goals = tree.slice(0, 60).map(function(n){
-    let pct = 0;
-    if(n.level !== 'day'){
-      const leaves = leavesOf(n.id).filter(function(x){ return x.level === 'day'; });
-      if(leaves.length) pct = Math.round(leaves.filter(function(x){ return x.done; }).length / leaves.length * 100);
-    }
-    return {level:n.level, text:String(n.text||'').slice(0,120), done:!!n.done, pct:pct};
-  });
-  const habits = (S.habits||[]).filter(function(h){ return dueOn(h, t); }).slice(0,20).map(function(h){
-    return {name:String(h.name||'').slice(0,80), done:habitDone(h.id, t)};
-  });
-  const until = iso(new Date(Date.now() + 4*86400000));
-  const tasks = [];
-  tree.filter(function(n){ return n.level==='day' && n.date && n.date >= t && n.date <= until; }).forEach(function(n){
-    tasks.push({name:String(n.text||'').slice(0,100), done:!!n.done, date:n.date});
-  });
-  (S.tasks||[]).forEach(function(x){
-    const d = String(x.start||'');
-    if(d && (d < t || d > until)) return;
-    if(!d && !dueOn(x, t)) return;
-    tasks.push({name:String(x.name||'').slice(0,100), done:habitDone(x.id, t), date:d || t});
-  });
-  const appts = (S.appts||[]).filter(function(a){ return String(a.when||'') >= t; })
-    .sort(function(a,b){ return String(a.when||'').localeCompare(String(b.when||'')); })
-    .slice(0,8).map(function(a){ return {name:String(a.name||'').slice(0,80), when:String(a.when||'')}; });
-  if(CAMPS === null) loadCamps();
-  const campaigns = (CAMPS||[]).map(function(c){ return String(c.title||c.slug||'').slice(0,120); });
+  const goals = tree.filter(function(n){ return n.level==='year'; }).length;
+  const habitsDue = (S.habits||[]).filter(function(h){ return dueOn(h, t); });
+  const openHabits = habitsDue.filter(function(h){ return !habitDone(h.id, t); }).length;
+  const tasksToday = tree.filter(function(n){ return n.level==='day' && String(n.date||'')===t; }).length;
+  const openTasksToday = tree.filter(function(n){ return n.level==='day' && String(n.date||'')===t && !n.done; }).length;
+  const apptsNext = (S.appts||[]).filter(function(a){ return String(a.when||'') >= t; }).length;
+  const wk = weekNumbers();
   return {
     today: t,
-    /* ساعة الجهاز بس، عشان يفهم «بكرة» و«الساعة ٩». */
     now: iso() + 'T' + pad(nw.getHours()) + ':' + pad(nw.getMinutes()),
-    goals: goals, habits: habits, tasks: tasks.slice(0,24), appts: appts,
-    campaigns: campaigns, numbers: weekNumbers()
+    counts: {
+      goals: goals,
+      habitsDue: habitsDue.length,
+      habitsOpen: openHabits,
+      tasksToday: tasksToday,
+      tasksOpenToday: openTasksToday,
+      apptsComing: apptsNext,
+      sessionsWeek: wk.sessions,
+      tasksDoneWeek: wk.tasksDone,
+      tasksTotalWeek: wk.tasksTotal,
+      habitsDoneWeek: wk.habitsDone,
+      habitsTotalWeek: wk.habitsTotal
+    }
   };
 }
 /* ---------- أفعال المساعد: بيقترح كارت، والمستخدم هو اللي بيأكد ---------- */
@@ -1888,7 +1911,7 @@ function viewChat(scope){
   const CHIPS = ['إيه اللي ورايا النهارده؟','إيه أهدافي؟','إيه المهام اللي فاضلة؟','ابدأ منين؟'];
   h += '<div class="chips">'+CHIPS.map(function(q){ return '<button class="chip" data-act="ask" data-id="'+esc(q)+'" data-scope="'+(isAsst?'asst':'page')+'">'+esc(q)+'</button>'; }).join('')+'</div>';
   h += '<div class="chatrow"><input id="'+(isAsst?'asstText':'chatText')+'" placeholder="اكتب هنا" autocomplete="off"><button class="add" data-act="chat-send" data-id="'+(isAsst?'asst':'page')+'">ابعت</button></div>';
-  h += '<p class="sfoot">شايف يومك وأسبوعك وعاداتك وأهدافك وأرقامك. لو طلبت حاجة، بيوريك كارت بالتفاصيل ومش بيكتب غير لما تأكد. ولو الطلب أكبر منه، بيجهّزلك طلب جاهز تبعته لإنستنكت.</p>';
+  h += '<p class="sfoot">أسئلتك عن يومك وأهدافك وعاداتك ومهامك ومواعيدك وأرقامك بتتجاوب هنا في التطبيق من غير نت ومن غير ما تطلع من جهازك. الكلام المفتوح بيروح للموديل بأعدادك بس — من غير أي اسم. ولو طلبت حاجة، بيوريك كارت بالتفاصيل ومش بيكتب غير لما تأكد. ولو الطلب أكبر منه، بيجهّزلك طلب جاهز تبعته لإنستنكت.</p>';
   h += '</div>';
   return h;
 }
@@ -1912,7 +1935,14 @@ function chatSend(scope){
   if(S.chat.length > 60) S.chat = S.chat.slice(-60);
   CHAT_BUSY = true;
   save(); render();
-  /* بنبعت السؤال الحالي بس. المحادثة القديمة بتفضل على الجهاز ومش بتطلع منه. */
+  /* الأسئلة اللي هي بحث في صفوفه بتتجاوب هنا على طول: مفيش نداء، ومفيش حاجة بتطلع. */
+  const localHit = localAnswer(text);
+  if(localHit){
+    S.chat.push({role:'assistant', content:localHit.reply, ts:Date.now(), aid:uid()});
+    CHAT_BUSY = false; save(); render();
+    return;
+  }
+  /* الباقي: بنبعت رسالته هو وأعداد بس. مفيش أسماء ولا تفاصيل ولا تاريخ محادثة. */
   fetch('/api/chat', {
     method:'POST',
     headers:{'Content-Type':'application/json'},
