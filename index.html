@@ -1642,6 +1642,49 @@ function weekNumbers(){
     qaDue: (S.qa||[]).filter(function(q){ return (q.due||'') <= t; }).length
   };
 }
+/* لو المساعد مش متاح (نت أو حد استخدام)، بنرد من صفوفه هو — أرقام حقيقية، مفيش تخمين.
+   ده مش موديل: بيجاوب على الأسئلة اللي التطبيق عارفها، وبيسكت عن أي حاجة تانية. */
+function localReply(text){
+  const t = String(text||'').trim();
+  if(!t) return null;
+  const t2 = normAr(t);
+  const today = dayKey();
+  const openHabits = (S.habits||[]).filter(function(h){ return dueOn(h, today) && !habitDone(h.id, today); }).map(function(h){ return h.name; });
+  const doneHabits = (S.habits||[]).filter(function(h){ return dueOn(h, today) && habitDone(h.id, today); }).map(function(h){ return h.name; });
+  const openTasks = (S.tree||[]).filter(function(n){ return n.level==='day' && !n.done && String(n.date||'') >= today && String(n.date||'') <= isoAfter(4); })
+    .map(function(n){ return n.text + (n.date===today ? '' : ' ('+dLabel(n.date)+')'); });
+  (S.tasks||[]).forEach(function(x){ const d=String(x.start||''); if(d && d>=today && d<=isoAfter(4) && !habitDone(x.id, today)) openTasks.push(x.name); });
+  const nextAppt = (S.appts||[]).filter(function(a){ return String(a.when||'') >= today; })
+    .sort(function(a,b){ return String(a.when||'').localeCompare(String(b.when||'')); })[0];
+  const goals = (S.tree||[]).filter(function(n){ return n.level==='year'; });
+  const wk = weekNumbers();
+
+  if(/ورايا|النهارده|النهاردة|يومي|عندي ايه|ايه عندي|مهامي/.test(t2)){
+    const bits = [];
+    bits.push(openTasks.length ? 'وراك ' + openTasks.slice(0,3).join('، ') : 'مفيش مهام مفتوحة');
+    bits.push(openHabits.length ? 'وعاداتك اللي لسه: ' + openHabits.slice(0,3).join('، ') : 'وعاداتك كلها خلصت');
+    if(nextAppt) bits.push('وعندك ' + nextAppt.name + ' ' + whenText(nextAppt.when));
+    return {reply: bits.join('. ') + '.', note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+  }
+  if(/اهداف|هدفي|هدف/.test(t2)){
+    if(!goals.length) return {reply: 'مفيش أهداف سنة متسجلة لسه. تبدأ من صفحة الأهداف.', note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+    const line = goals.slice(0,4).map(function(g){
+      const leaves = leavesOf(g.id).filter(function(x){ return x.level==='day'; });
+      const pct = leaves.length ? Math.round(leaves.filter(function(x){ return x.done; }).length/leaves.length*100) : 0;
+      return g.text + ' (' + ard(pct) + '٪)';
+    }).join('، ');
+    return {reply: 'أهدافك: ' + line + '.', note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+  }
+  if(/ارقامي|احصائيات|الاسبوع|تقدمي/.test(t2)){
+    return {reply: 'أرقام الأسبوع: مهام ' + ard(wk.tasksDone) + ' من ' + ard(wk.tasksTotal) + '، عادات ' + ard(wk.habitsDone) + ' من ' + ard(wk.habitsTotal) + '، جلسات ' + ard(wk.sessions) + ' (' + ard(wk.sessionMins) + ' دقيقة).', note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+  }
+  if(/عاداتي|العادات/.test(t2)){
+    const line = (doneHabits.length? 'خلصت: ' + doneHabits.join('، ') + '. ' : '') + (openHabits.length? 'لسه: ' + openHabits.join('، ') + '.' : 'كله خلص.');
+    return {reply: line, note: 'رد محلي من صفوفك، المساعد مش متاح دلوقتي.'};
+  }
+  return null;
+}
+
 function chatContext(){
   /* الصفوف اللي الموديل بيشوفها: يومه، أهدافه بتقدمها، عاداته النهارده، مهامه القريبة، مواعيده،
      أسماء الكمبينز، وأرقام الأسبوع. مفيش اسم ولا تليفون ولا إيميل ولا فلوس ولا رسايل ولا مذكرات. */
@@ -1877,17 +1920,25 @@ function chatSend(scope){
   }).then(function(r){ return r.json().catch(function(){ return {ok:false, reason:'bad_json'}; }); })
     .then(function(j){
       let reply;
+      let localNote = '';
       if(j && j.ok && j.reply) reply = j.reply;
       else if(j && j.reason === 'not_configured') reply = 'المساعد مش متوصل لسه.';
-      else reply = 'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.';
+      else {
+        const lr = localReply(text);
+        if(lr){ reply = lr.reply; localNote = lr.note; }
+        else reply = (j && j.reason === 'quota')
+          ? 'المساعد مش متاح دلوقتي (حد الاستخدام خلص). جرّب بعد شوية، ولو عايز حاجة من صفوفك اسألني عن يومك أو أهدافك أو أرقامك.'
+          : 'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.';
+      }
       const act = (j && j.action && j.action.kind && j.action.kind!=='none') ? j.action : null;
       const ho = (j && j.handoff) ? String(j.handoff).slice(0,400) : '';
-      const lightNote = (j && j.light) ? 'بردّ بالموديل الأخف دلوقتي، الأول مش متاح في اللحظة دي.' : '';
+      const lightNote = localNote || ((j && j.light) ? 'بردّ بالموديل الأخف دلوقتي، الأول مش متاح في اللحظة دي.' : '');
       S.chat.push({role:'assistant', content:reply, ts:Date.now(), aid:uid(), action:act, handoff:ho, light:lightNote});
       CHAT_BUSY = false; save(); render();
     })
     .catch(function(){
-      S.chat.push({role:'assistant', content:'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.', ts:Date.now()});
+      const lr = localReply(text);
+      S.chat.push({role:'assistant', content: lr ? lr.reply : 'مش قادر أوصل للمساعد دلوقتي. جرّب تاني بعد شوية.', ts:Date.now(), light: lr ? lr.note : ''});
       CHAT_BUSY = false; save(); render();
     });
 }
