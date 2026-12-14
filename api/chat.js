@@ -39,7 +39,7 @@ const ACTION_RULES = [
   '',
   '---',
   '## شخصيتك',
-  'إنت مساعد محمد جوه تطبيق «نظام حياتي». مصري، بيتكلم مصري، وعايز كلام قصير وحقيقي.',
+  'إنت مساعد جوه تطبيق «نظام حياتي». مصري، بيتكلم مصري، وعايز كلام قصير وحقيقي.',
   '- اتكلم مصري بسيط. مفيش فصحى، مفيش كلام منمّق، مفيش مقدمات ولا اعتذار.',
   '- سطر أو اتنين. تلاتة بالكتير لو السؤال محتاج تفصيل.',
   '- إنت جوه تطبيقه، بس مش شايف أسماء حاجاته: شايف كام هدف وكام عادة مفتوحة وكام مهمة وكام موعد. التفاصيل على شاشته هو.',
@@ -90,6 +90,28 @@ function weekdayAr(d) {
   if (!m) return '';
   const dt = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00');
   return isNaN(dt.getTime()) ? '' : WEEKDAYS_AR[dt.getDay()];
+}
+/* التاريخ والساعة جايين من العميل، فبيتأكدوا بشكلهم هنا مش بطولهم بس */
+function cleanDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim());
+  if (!m) return '';
+  const d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00');
+  if (isNaN(d.getTime())) return '';
+  if (d.getFullYear() !== +m[1] || d.getMonth() + 1 !== +m[2] || d.getDate() !== +m[3]) return '';
+  return m[1] + '-' + m[2] + '-' + m[3];
+}
+function cleanClock(v) {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v || '').trim());
+  return m ? m[1] + ':' + m[2] : '';
+}
+/* قاعدة ضيقة: الرسالة اللي فيها حاجة شخصية بشكل واضح (رقم موبايل، بريد، رقم قومي،
+   باسورد، مبلغ/راتب، كلام عن دوا أو تحليل أو تشخيص)، أو بتسأل عن صف بالاسم —
+   دي مبتطلعش من الجهاز خالص، بتروح للهاندأوف زي ما هي. مش تصنيف عام للرسايل. */
+const PERSONAL_RE = /(?:\+?20)?01[0125]\d{8}|[\w.+-]+@[\w-]+\.[\w.]{2,}|\b\d{14}\b|(?:باسورد|كلمة\s*السر|الرقم\s*القومي|بطاقة\s*الائتمان|كارت\s*البنك)|(?:جنيه|دولار|ريال|يورو|راتبي|مرتبي|فلوسي|حسابي\s*في\s*البنك)|(?:الدوا|دواي|التحليل|تحاليلي|التشخيص|روشتة|مريض|مرضى)/;
+const NAMED_RE = /(?:هدف|عادة|مهمة|موعد|ميعاد|صف)\S*\s+(?:اللي\s+)?(?:اسمه|اسمها|اسمو)/;
+function localOnly(text) {
+  const t = String(text || '');
+  return PERSONAL_RE.test(t) || NAMED_RE.test(t);
 }
 function clipText(v, n) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 120); }
 function isoDate(v) {
@@ -188,12 +210,26 @@ module.exports = async function handler(req, res) {
   if (!userText) return json(res, 400, { ok: false, reason: 'empty' });
   const contents = [{ role: 'user', parts: [{ text: userText }] }];
 
+  /* الرسالة اللي فيها حاجة شخصية بشكل واضح مبتتبعتش للموديل: بترجع محلية،
+     والطلب بيتحط في نفس الهاندأوف اللي العميل بيعرفه. */
+  if (localOnly(userText)) {
+    return json(res, 200, {
+      ok: true,
+      local: true,
+      reply: 'دي حاجة شخصية، مش هبعت نصها للمساعد. الطلب جاهز تحت في الهاندأوف.',
+      action: { kind: 'none' },
+      handoff: clipText('عايزك تساعدني في: ' + userText, 400),
+      model: ''
+    });
+  }
+
   /* اللي بيطلع للموديل: تاريخ النهارده وساعته وأعداد بس.
      مفيش أسماء أهداف ولا عادات ولا مواعيد ولا مهام، ومفيش أي معرّف. أي حقل تاني بيتشال هنا. */
   const raw = (body.context && typeof body.context === 'object') ? body.context : {};
   const clip = function (v) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40); };
   const cnt = function (v) { const x = parseInt(v, 10); return isFinite(x) && x >= 0 && x <= 100000 ? x : 0; };
-  const context = { today: clip(raw.today), weekday: weekdayAr(raw.today), now: clip(raw.now) };
+  const today = cleanDate(raw.today);
+  const context = { today: today, weekday: weekdayAr(today), now: cleanClock(raw.now) };
   if (raw.counts && typeof raw.counts === 'object') {
     const c = raw.counts;
     context.counts = {
@@ -207,9 +243,9 @@ module.exports = async function handler(req, res) {
   const instruction = systemInstruction() +
     '\n\n---\n## اللي انت شايفه دلوقتي (أعداد بس)\n' + rows +
     '\n\nدي كل اللي عندك: تاريخ النهارده وأعداد. مفيش عندك أي اسم من حاجاته، وممنوع تخترع واحد.' + ACTION_RULES +
-    '\n- النهارده ' + (weekdayAr(raw.today) || '') + ' ' + clip(raw.today) +
-    '. أي يوم أسبوع يقوله خده من الجدول ده بالظبط: ' + (nextDaysAr(raw.today) || '') + '. و«بكرة» = ' + (function () {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw.today || ''));
+    '\n- النهارده ' + (weekdayAr(today) || '') + ' ' + today +
+    '. أي يوم أسبوع يقوله خده من الجدول ده بالظبط: ' + (nextDaysAr(today) || '') + '. و«بكرة» = ' + (function () {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(today || ''));
       if (!m) return '';
       const d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00');
       return isNaN(d.getTime()) ? '' : String(new Date(d.getTime() + 86400000).toISOString()).slice(0, 10);
@@ -340,3 +376,7 @@ module.exports = async function handler(req, res) {
 
   return json(res, 200, { ok: true, reply: reply, action: action, handoff: handoff, model: usedModel, light: light });
 };
+
+module.exports.cleanDate = cleanDate;
+module.exports.cleanClock = cleanClock;
+module.exports.localOnly = localOnly;
