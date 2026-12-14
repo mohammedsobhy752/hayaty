@@ -319,6 +319,35 @@ SEARCH = r"""
 })();
 """
 
+RECUR = r"""
+(function(){
+  S.money = []; S.recurring = [];
+  ok('الداتا القديمة بتاخد مصفوفة فاضية', Array.isArray(migrate({}).recurring), '');
+  const twoAgo = (function(){ const d = new Date(); d.setMonth(d.getMonth() - 2); return iso(d); })();
+  S.recurring = [{id:'r1', name:'النت', amount:300, type:'expense', day:5, from:twoAgo, last:'', active:true}];
+  const posted = recurPost();
+  ok('المتكرر بيترحّل', posted === true, posted);
+  const mine = S.money.filter(function(x){ return x.recur === 'r1'; });
+  ok('وبيتكرر عن كل شهر من بدايته', mine.length === 3, mine.length);
+  ok('والمبلغ صح', mine[0].amount === 300, mine[0].amount);
+  ok('والتاريخ في نفس اليوم', String(mine[0].date).slice(8) === '05', mine[0].date);
+  const again = recurPost();
+  ok('ولو اتنفذ تاني مبيضاعفش', again === false && S.money.filter(function(x){ return x.recur === 'r1'; }).length === 3, S.money.length);
+  S.recurring[0].active = false;
+  S.money = [];
+  ok('الموقوف مش بيترحّل', recurPost() === false && S.money.length === 0, S.money.length);
+  S.recurring[0].active = true;
+  S.money = [];
+  recurPost();
+  const t = moneyTotals();
+  ok('وبيدخل في حساب المصروف', t.exp >= 900, t.exp);
+  TAB='money'; PAGE=null; render();
+  ok('والشاشة فيها كارت المتكرر', document.getElementById('view').textContent.indexOf('المتكرر') > -1, '');
+  ok('وفيه القاعدة', document.getElementById('view').textContent.indexOf('النت') > -1, '');
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -333,4 +362,5 @@ SUITES = [
     ('backup', BACKUP),
     ('review', REVIEW),
     ('search', SEARCH),
+    ('recur', RECUR),
 ]
