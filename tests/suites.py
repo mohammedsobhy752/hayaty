@@ -268,6 +268,32 @@ BACKUP = r"""
 })();
 """
 
+REVIEW = r"""
+(function(){
+  S.tasks = [{id:'t1', name:'تسليم', start: isoAfter(-1), repeat:{type:'once'}}];
+  S.habits = [{id:'h1', name:'الجيم', start: isoAfter(-6), repeat:{type:'daily'}}];
+  S.qa = [{id:'q1', q:'س', a:'ج', due: isoAfter(-1)}];
+  S.money = [{id:'m1', type:'expense', amount:100, date: isoAfter(-2), category:'أكل'}];
+  var n = weekNums();
+  ok('أرقام الأسبوع بتحسب المهام', n.totT === 1 && n.doneT === 0, n.totT + '/' + n.doneT);
+  ok('وبتحسب العادات', n.totH >= 6, n.totH);
+  ok('وبتحسب المصروف', n.spent === 100, n.spent);
+  ok('وبتحسب الأسئلة المستحقة', n.qDue === 1, n.qDue);
+  var sk = weekReviewSkeleton();
+  ok('المراجعة فيها تلات أسئلة', (sk.match(/[١٢٣]\)/g) || []).length === 3, sk.slice(0, 60));
+  ok('وفيها أرقامه في أول سطر', sk.indexOf('مهمة') > -1 && sk.indexOf('عادة') > -1, sk.slice(0, 40));
+  TAB = 'reports'; PAGE = null; render();
+  var ta = document.getElementById('rev-weekly');
+  ok('الخانة بتفتح مليانة بالأسئلة', !!ta && ta.value.indexOf('إيه اللي اتحرك') > -1, ta ? ta.value.slice(0, 30) : 'none');
+  ok('وفوقها شريط الأرقام', document.getElementById('view').textContent.indexOf('مصروف') > -1, '');
+  S.reviews = [{id:'r1', period:'weekly', date: iso(), notes:'ملاحظة قديمة'}];
+  render();
+  var ta2 = document.getElementById('rev-weekly');
+  ok('ومبتكتبش فوق اللي هو كتبه', !!ta2 && ta2.value === 'ملاحظة قديمة', ta2 ? ta2.value : 'none');
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -280,4 +306,5 @@ SUITES = [
     ('pushui', PUSHUI),
     ('camplinks', CAMPLINKS),
     ('backup', BACKUP),
+    ('review', REVIEW),
 ]
