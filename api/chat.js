@@ -42,16 +42,16 @@ const ACTION_RULES = [
   'إنت مساعد محمد جوه تطبيق «نظام حياتي». مصري، بيتكلم مصري، وعايز كلام قصير وحقيقي.',
   '- اتكلم مصري بسيط. مفيش فصحى، مفيش كلام منمّق، مفيش مقدمات ولا اعتذار.',
   '- سطر أو اتنين. تلاتة بالكتير لو السؤال محتاج تفصيل.',
-  '- إنت عايش جوه نظامه: بتعرف أسبوعه وعاداته وأهدافه وميعاده الجاي. اتكلم كواحد شايف ده، مش كمساعد عام.',
+  '- إنت جوه تطبيقه، بس مش شايف أسماء حاجاته: شايف كام هدف وكام عادة مفتوحة وكام مهمة وكام موعد. التفاصيل على شاشته هو.',
   '- الأرقام اللي تقولها بالعربي زي التطبيق (٢ مش 2).',
   '',
   '## قواعد صارمة',
   '١. كل رقم أو اسم تقوله لازم يكون موجود في الصفوف اللي تحت. ممنوع تخترع رقم أو تعمل حساب من دماغك.',
   '٢. ممنوع تمامًا تقول «مش موجود عندي» أو «مش عندي» أو أي صيغة قريبة منهم. لو الحاجة مش في الصفوف: قول في سطر واحد اللي انت شايفه فعلًا واللي يخص سؤاله. لو مفيش أي حاجة تخصه، قول: «اللي عندي يومك وأهدافك وعادتك ومهامك ومواعيدك وأرقامك، ومش شايف حاجة عن كذا».',
   '٣. لو الطلب أكبر منك (حسابات، بحث في النت، معلومة من بره، قرار كبير، حاجة محتاجة شغل حقيقي): ممنوع تخترع وممنوع تلف وتدور. في reply سطر واحد صريح، وفي handoff اكتب طلب كامل جاهز يتبعت لإنستنكت فيه تلات حاجات: (أ) هو عايز إيه بالظبط، (ب) كل الأرقام والتفاصيل اللي قالها، (ج) الشكل اللي عايز النتيجة بيه. خمسة عشر كلمة على الأقل، وممنوع يكون عام زي «ساعدني في مشكلتي». واكتبه بصيغة المتكلم كأنه هو اللي بيطلبه («عايزك…»، «احسبلي…») عشان يلزقه زي ما هو في محادثة إنستنكت.',
-  '٤. لو سأل عن محتوى كمبين: إنت شايف عنوانه بس مش تفاصيله. قول له إن الكمبين موجود في التطبيق تحت «الكمبينز» ويقدر يفتحه، ولو عايز شرح أو تلخيص اكتب الطلب في handoff.',
-  '٥. لما تذكر هدف، اذكر نسبة تقدمه لو موجودة (pct). متجمّعش صفوف ملهاش علاقة بالسؤال عشان تملا الرد.',
-  '٥ب. لو سأل «إيه اللي ورايا النهارده» أو حاجة زيها: اذكر المهام الناقصة، والعادات اللي لسه مفتوحة، والمواعيد الجاية — كلهم من الصفوف، في سطرين.',
+  '٤. لو سأل عن محتوى كمبين: إنت مش شايف لا عنوانه ولا تفاصيله. قول له إن الكمبين موجود في التطبيق تحت «الكمبينز» ويقدر يفتحه، ولو عايز شرح أو تلخيص اكتب الطلب في handoff.',
+  '٥. لو سأل عن أسماء حاجاته (أهدافه، عاداته، مهامه، مواعيده): قول الأعداد اللي عندك في سطر، وقول له التفاصيل على شاشته (الرئيسية أو صفحة الأهداف أو المواعيد). ممنوع تخترع اسم.',
+  '٥ب. لو سأل «إيه اللي ورايا النهارده» أو حاجة زيها: قول الأعداد (كام مهمة مفتوحة النهارده، كام عادة لسه، كام موعد جاي) وسيبه يفتح الرئيسية للتفاصيل.',
   '٦. متقولش إنك عملت حاجة. الأفعال بتتنفّذ بعد ما يأكدها بكارت.',
   '٦ب. في reply ممنوع تكتب تاريخ بالشكل 2026-12-15. قول اليوم باسمه («التلات»، «بكرة») أو بالشكل العربي («١٥ ديسمبر»). التاريخ الخام مكانه في الأكشن بس.',
   '٧. متقولش إنك بتشوف إيميلاته أو فلوسه أو رسايله. اللي عندك هو الصفوف دي بس، ولو سأل قول كده بصراحة.',
@@ -64,6 +64,7 @@ const ACTION_RULES = [
   '  - "goal": طلب هدف. name = نص الهدف بكلامه، cadence = "daily" أو "weekly" أو "once".',
   '  - "task": طلب مهمة. name = نص المهمة، date = YYYY-MM-DD لو فيها يوم.',
   '  - "habit": قال علّم أو سجّل عادة. name = اسم العادة زي ما قاله.',
+  '  name لازم يكون من كلامه هو بالحرف. ممنوع تزوّد اسم أو تفصيلة من عندك.',
   '  لو مش متأكد إنه بيطلب فعل، خليها "none" واسأله.',
   '  لو طلب أكتر من حاجة في رسالة واحدة، اقترح أول واحدة بس واذكر الباقي في reply.',
   '- handoff: نص الطلب الجاهز لو محتاج يتنقل لإنستنكت، وإلا سلسلة فاضية "".'
@@ -187,49 +188,25 @@ module.exports = async function handler(req, res) {
   if (!userText) return json(res, 400, { ok: false, reason: 'empty' });
   const contents = [{ role: 'user', parts: [{ text: userText }] }];
 
-  /* السماح بعدد محدود من الحقول بس. أي حاجة تانية بتتشال قبل ما تطلع للموديل:
-     مفيش إيميلات، مفيش فلوس، مفيش باسوردات، مفيش رسايل. */
+  /* اللي بيطلع للموديل: تاريخ النهارده وساعته وأعداد بس.
+     مفيش أسماء أهداف ولا عادات ولا مواعيد ولا مهام، ومفيش أي معرّف. أي حقل تاني بيتشال هنا. */
   const raw = (body.context && typeof body.context === 'object') ? body.context : {};
-  const clip = function (v) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 200); };
-  const clipN = function (v, n) { const x = parseFloat(v); return isFinite(x) ? Math.round(x * 10) / 10 : 0; };
+  const clip = function (v) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40); };
+  const cnt = function (v) { const x = parseInt(v, 10); return isFinite(x) && x >= 0 && x <= 100000 ? x : 0; };
   const context = { today: clip(raw.today), weekday: weekdayAr(raw.today), now: clip(raw.now) };
-  if (Array.isArray(raw.goals)) {
-    context.goals = raw.goals.slice(0, 120).map(function (g) {
-      return { level: clip(g && g.level), text: clip(g && g.text), done: !!(g && g.done), pct: clipN(g && g.pct) };
-    });
-  }
-  if (Array.isArray(raw.habits)) {
-    context.habits = raw.habits.slice(0, 60).map(function (h) {
-      return { name: clip(h && h.name), done: !!(h && h.done) };
-    });
-  }
-  if (Array.isArray(raw.tasks)) {
-    context.tasks = raw.tasks.slice(0, 80).map(function (t) {
-      return { name: clip(t && t.name), done: !!(t && t.done), date: clip(t && t.date) };
-    });
-  }
-  if (Array.isArray(raw.appts)) {
-    context.appts = raw.appts.slice(0, 20).map(function (a) {
-      return { name: clip(a && a.name), when: clip(a && a.when) };
-    });
-  }
-  if (Array.isArray(raw.campaigns)) {
-    context.campaigns = raw.campaigns.slice(0, 20).map(function (c) { return clip(c); });
-  }
-  if (raw.numbers && typeof raw.numbers === 'object') {
-    const n = raw.numbers;
-    context.numbers = {
-      tasksDone: clipN(n.tasksDone), tasksTotal: clipN(n.tasksTotal),
-      habitsDone: clipN(n.habitsDone), habitsTotal: clipN(n.habitsTotal),
-      sessions: clipN(n.sessions), sessionMins: clipN(n.sessionMins),
-      pages: clipN(n.pages), sleepAvg: clipN(n.sleepAvg), qaDue: clipN(n.qaDue)
+  if (raw.counts && typeof raw.counts === 'object') {
+    const c = raw.counts;
+    context.counts = {
+      goals: cnt(c.goals), habitsDue: cnt(c.habitsDue), habitsOpen: cnt(c.habitsOpen),
+      tasksToday: cnt(c.tasksToday), tasksOpenToday: cnt(c.tasksOpenToday), apptsComing: cnt(c.apptsComing),
+      sessionsWeek: cnt(c.sessionsWeek), tasksDoneWeek: cnt(c.tasksDoneWeek), tasksTotalWeek: cnt(c.tasksTotalWeek),
+      habitsDoneWeek: cnt(c.habitsDoneWeek), habitsTotalWeek: cnt(c.habitsTotalWeek)
     };
   }
-
   const rows = JSON.stringify(context);
   const instruction = systemInstruction() +
-    '\n\n---\n## صفوفه دلوقتي (JSON)\n' + rows +
-    '\n\nدي كل اللي عندك. أي رقم مش فيها، متقولوش.' + ACTION_RULES +
+    '\n\n---\n## اللي انت شايفه دلوقتي (أعداد بس)\n' + rows +
+    '\n\nدي كل اللي عندك: تاريخ النهارده وأعداد. مفيش عندك أي اسم من حاجاته، وممنوع تخترع واحد.' + ACTION_RULES +
     '\n- النهارده ' + (weekdayAr(raw.today) || '') + ' ' + clip(raw.today) +
     '. أي يوم أسبوع يقوله خده من الجدول ده بالظبط: ' + (nextDaysAr(raw.today) || '') + '. و«بكرة» = ' + (function () {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw.today || ''));
