@@ -173,6 +173,25 @@ PAGES = r"""
 })();
 """
 
+LOOKUPS = r"""
+(function(){
+  function ans(q){ var a=null; try{ a=localAnswer(q); }catch(e){ return 'THREW '+e.message; } return a ? a.reply : ''; }
+  var h = ans('فاضل كام عادة؟');
+  ok('سؤال عن العادات بيرد عن العادات', h.indexOf('عادة')>-1 || h.indexOf('عادات')>-1, h);
+  ok('ومش بيرد عن المهام', h.indexOf('مهام')===-1, h);
+  ok('وبيقول الكام', /[٠-٩]|واحدة/.test(h), h);
+  var m = ans('فاضل كام مهمة؟');
+  ok('سؤال عن المهام بيرد عن المهام', m.indexOf('مهام')>-1, m);
+  ok('المواعيد بترد بالمواعيد', ans('إيه مواعيدي؟').indexOf('دكتور أسنان')>-1, ans('إيه مواعيدي؟'));
+  ok('الأهداف بترد بالأهداف', ans('إيه أهدافي؟').indexOf('هندسة')>-1, ans('إيه أهدافي؟'));
+  ok('بكرة بترد عن بكرة', ans('إيه مهام بكرة؟').indexOf('بكره')>-1, ans('إيه مهام بكرة؟'));
+  ok('الأرقام بترد بأرقام', ans('أرقامي إيه؟').indexOf('الأسبوع')>-1, ans('أرقامي إيه؟'));
+  ok('طلب فعل بيروح للمساعد', localAnswer('احجزلي دكتور أسنان بكرة الساعة ٤')===null, 'كان المفروض null');
+  ok('سؤال عن معنى بيروح للمساعد', localAnswer('إزاي أظبط نومي؟')===null, 'كان المفروض null');
+  done();
+})();
+"""
+
 PUSHUI = r"""
 (function(){
   ok('المانيفست مربوط', !!document.querySelector('link[rel=manifest]'), null);
@@ -203,5 +222,6 @@ SUITES = [
     ('bell', BELL),
     ('prayer', PRAYER),
     ('pages', PAGES),
+    ('lookups', LOOKUPS),
     ('pushui', PUSHUI),
 ]
