@@ -199,7 +199,11 @@ PUSHUI = r"""
 (function(){
   ok('المانيفست مربوط', !!document.querySelector('link[rel=manifest]'), null);
   ok('وفي أيقونة آيفون', !!document.querySelector('link[rel=apple-touch-icon]'), null);
-  ok('قسم إشعارات الموبايل مخفي لحد ما فايربيز يتظبط', pushSectionHtml()==='', pushSectionHtml());
+  ok('قسم إشعارات الموبايل ظاهر لأن فايربيز متظبط', pushSectionHtml().indexOf('data-act="push-on"')>-1, pushSectionHtml().slice(0,90));
+  var keepCfg={}; Object.keys(FCM_CFG).forEach(function(k){ keepCfg[k]=FCM_CFG[k]; });
+  FCM_CFG.senderId=''; FCM_CFG.appId=''; FCM_CFG.vapidKey='';
+  ok('من غير إعدادات القسم بيختفي خالص', pushSectionHtml()==='', pushSectionHtml());
+  Object.keys(keepCfg).forEach(function(k){ FCM_CFG[k]=keepCfg[k]; });
   FCM_CFG.senderId='1'; FCM_CFG.appId='1:1:web:1'; FCM_CFG.vapidKey='Bx';
   var h=pushSectionHtml();
   ok('لما يتظبط بيعرض زرار التشغيل', h.indexOf('data-act="push-on"')>-1, h);
