@@ -181,13 +181,13 @@
     if (!m) return { big: t, label: fallbackLabel || '' };
     return { big: m[1], label: m[2] || fallbackLabel || '' };
   }
-  function numbersBand(figs) {
+  function numbersBand(figs, inApp) {
     var picks = (figs || []).slice(0, 3);
     if (!picks.length) return '';
     var out = '<section class="doc-nums"><p class="nums-h">الأرقام اللي تستاهل تفتكرها</p><div class="nums-grid">';
     picks.forEach(function (f) {
       var bn = bigNumber(f.headline, f.title);
-      out += '<a class="doc-num" href="#sec-' + esc(f.section || '') + '">' +
+      out += '<a class="doc-num" ' + tocHref(f.section || '', inApp) + '>' +
         '<b>' + esc(bn.big) + '</b>' +
         (bn.label ? '<span class="num-l">' + esc(bn.label) + '</span>' : '') +
         (f.source ? '<span class="num-s">' + esc(f.source) + '</span>' : '') +
@@ -195,11 +195,17 @@
     });
     return out + '</div></section>';
   }
-  function tocHtml(secs) {
+  /* جوه التطبيق الهاش بيتحكم في التاب والصفحة، فلو الرابط غيّر الهاش التطبيق بيقفل الكمبين.
+     عشان كده جوه التطبيق بنستخدم data-toc والتطبيق هو اللي بيعمل scroll،
+     وفي صفحة المشاركة الواقفة بيفضل رابط عادي #sec-. */
+  function tocHref(id, inApp) {
+    return inApp ? 'href="#" data-toc="sec-' + esc(id) + '"' : 'href="#sec-' + esc(id) + '"';
+  }
+  function tocHtml(secs, inApp) {
     if (!secs.length) return '';
     var out = '<nav class="doc-toc" aria-label="المحتويات"><p class="toc-h">المحتويات</p><ol>';
     secs.forEach(function (s) {
-      out += '<li><a href="#sec-' + esc(s.id) + '"><span class="toc-n">' + arNum(s.order || 0) + '</span><span class="toc-t">' + esc(s.title) + '</span></a></li>';
+      out += '<li><a ' + tocHref(s.id, inApp) + '><span class="toc-n">' + arNum(s.order || 0) + '</span><span class="toc-t">' + esc(s.title) + '</span></a></li>';
     });
     return out + '</ol></nav>';
   }
@@ -224,8 +230,8 @@
     h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
     if (opts.pdf) h += '<p class="doc-dl"><a href="' + esc(opts.pdf) + '" download>نزّل الملف كـ PDF</a></p>';
     h += '</header>';
-    h += numbersBand(figs);
-    h += tocHtml(secs);
+    h += numbersBand(figs, opts.inApp);
+    h += tocHtml(secs, opts.inApp);
     secs.forEach(function (sec) {
       h += '<section class="doc-sec" id="sec-' + esc(sec.id) + '">';
       h += '<div class="sec-head"><span class="sec-n">' + arNum(sec.order || 0) + '</span><h2>' + esc(sec.title) + '</h2></div>';
