@@ -745,7 +745,8 @@ body.gated #rail,body.gated .topbar{display:none}
 .sline{font-size:var(--t-meta); line-height:1.7; color:var(--muted)}
 .hl{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7}
 .note{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7; display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap; justify-content:space-between}
-.kbig{font-size:var(--t-num); letter-spacing:-1px}
+/* على الموبايل الرقم الكبير بيفضل صغير زي الأصل، وإلا الكارت بيطول */
+@media (max-width:900px){ .kbig{font-size:21px} .ktile{padding:10px var(--s3)} .kpis{gap:var(--s2)} }
 </style>
 </head>
 <body>
