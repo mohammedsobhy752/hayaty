@@ -1732,9 +1732,10 @@ function localAnswer(text){
     if(!yearGoals.length) return {reply:'مفيش أهداف سنة متسجلة لسه. تبدأ من صفحة الأهداف.'};
     return {reply:'أهدافك: ' + yearGoals.slice(0,4).map(function(g){ return '«'+g.text+'» ('+ard(pctOf(g))+'٪)'; }).join('، ') + '.'};
   }
-  if(has(/عادات|لسه مفتوح|مفتوحه/)){
+  if(has(/عادات|عاده|لسه مفتوح|مفتوحه/)){
+    const left = openHabitList.length;
     const line = (doneHabitList.length? 'خلصت: ' + doneHabitList.map(function(h){ return '«'+h.name+'»'; }).join('، ') + '. ' : '') +
-      (openHabitList.length? 'لسه: ' + openHabitList.map(function(h){ return '«'+h.name+'»'; }).join('، ') + '.' : 'كله خلص.');
+      (left ? ('فاضل ' + (left===1 ? 'عادة واحدة' : ard(left) + ' عادات') + ': ' + openHabitList.map(function(h){ return '«'+h.name+'»'; }).join('، ') + '.') : 'كله خلص.');
     return {reply: line};
   }
   if(has(/مهام|مهمه|فاضل|ناقص/)){
