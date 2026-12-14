@@ -279,7 +279,33 @@ async function main() {
     const sent = dec(d.fields.pushSent) || {};
     const items = await dueItems(state, now);
     const fresh = items.filter(function (it) { return sent[it.id] !== now.date; });
-    if (!devices.length) { if (fresh.length) console.log(uid.slice(0, 6), 'due but no device'); continue; }
+    console.log(uid.slice(0, 6), 'devices', devices.length, 'due', fresh.length);
+    if (!devices.length) continue;
+
+    /* أول مرة الجهاز يظهر: إشعار تأكيد، عشان يعرف إن الإشعارات شغالة فعلًا */
+    const seen = dec(d.fields.pushSeen) || {};
+    const newDevices = devices.filter(function (tok) { return !seen[tok]; });
+    if (newDevices.length) {
+      const hello = { id: 'hello', type: 'hello', url: '/#/today', text: 'الإشعارات شغالة. أي تنبيه هيوصلك هنا والتطبيق مقفول.' };
+      let welcomed = 0;
+      for (const tok of newDevices) {
+        const r = await sendFcm(tok, access, hello);
+        if (r.ok) welcomed++;
+        else console.log(uid.slice(0, 6), 'hello', r.status, r.err);
+      }
+      if (welcomed) {
+        const seenFields = {};
+        devices.forEach(function (tok) { seenFields[tok] = { stringValue: now.date }; });
+        await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/users/' + uid +
+          '?updateMask.fieldPaths=pushSeen', {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + access, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields: { pushSeen: { mapValue: { fields: seenFields } } } })
+        }).catch(function () {});
+        console.log(uid.slice(0, 6), 'hello sent to', welcomed);
+      }
+    }
+
     if (!fresh.length) continue;
 
     const keep = {};
