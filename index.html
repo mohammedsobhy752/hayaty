@@ -1658,6 +1658,8 @@ function localAnswer(text){
   if(/(^| )(ضيف|ضيفلي|اضف|اضيف|اعمل|اعملي|اعمللي|احجز|احجزي|احجزلي|سجل|سجلي|سجللي|علم|علمي|علملي|حدد|حددلي|اكتب|اكتبلي|خلي|خليلي|الغى|الغي|امسح|شيل)( |$)/.test(t)) return null;
   /* سؤال عن معنى أو سبب مش بحث في صفوفه — ده كلام للمساعد */
   if(/الفرق بين|يعني ايه|يعني اي|معني|ليه |ازاي |ازاى |امتي |امتى |رايك|تنصح/.test(t)) return null;
+  /* «عندي مقابلة بكرة الساعة ٤» ده كلام بيتعمل منه ميعاد، مش سؤال عن صفوفه */
+  if(/الساعه|الساعة|الصبح|العصر|بالليل|المغرب|\d{1,2}:\d{2}/.test(t)) return null;
   const today = dayKey();
   const tree = S.tree||[];
   const next4 = isoAfter(4);
@@ -1675,6 +1677,11 @@ function localAnswer(text){
     return leaves.length ? Math.round(leaves.filter(function(x){ return x.done; }).length/leaves.length*100) : 0;
   };
   const has = function(re){ return re.test(t); };
+  /* لو سمّى يوم، بنجاوب على اليوم ده بالظبط */
+  const dayHint = /بعد بكره/.test(t) ? isoAfter(2) : (/بكره|غدا/.test(t) ? isoAfter(1) : (/النهارده|النهاردة|اليوم/.test(t) ? today : null));
+  const dayWord = dayHint === today ? 'النهارده' : (dayHint === isoAfter(1) ? 'بكره' : (dayHint ? ('يوم ' + dLabel(dayHint)) : ''));
+  const tasksOn = function(d){ return openTasks.filter(function(x){ return x.date === d; }); };
+  const apptsOn = function(d){ return appts.filter(function(a){ return String(a.when||'').slice(0,10) === d; }); };
 
   if(has(/ابد[أا] منين|اعمل ايه|ابد[أا] بايه|اجيبه منين/)){
     const firstTask = openTasks[0];
@@ -1684,11 +1691,20 @@ function localAnswer(text){
     if(appts[0]) return {reply:'مفيش مهام ولا عادات مفتوحة. أقرب حاجة عندك: '+appts[0].name+' '+whenText(appts[0].when)+'.'};
     return {reply:'مفيش حاجة مفتوحة النهارده. تحب تضيف مهمة أو عادة؟'};
   }
-  if(has(/ورايا|النهارده|النهاردة|يومي|عندي ايه|ايه عندي|مهامي/)){
+  if(has(/مواعيد|ميعاد|الجاي|جاي عليا/)){
+    const list = dayHint ? apptsOn(dayHint) : appts;
+    if(!list.length) return {reply: dayHint ? ('مفيش مواعيد '+dayWord+'.') : 'مفيش مواعيد جاية متسجلة.'};
+    return {reply:(dayHint ? 'مواعيد '+dayWord+' : ' : 'الجاي عندك: ') + list.slice(0,3).map(function(a){ return a.name + ' ' + whenText(a.when); }).join('، ') + '.'};
+  }
+  if(has(/ورايا|النهارده|النهاردة|يومي|عندي ايه|ايه عندي|اللي عندي|مهامي|بكره|غدا/)){
+    const list = dayHint ? tasksOn(dayHint) : openTasks;
+    const dayAppts = dayHint ? apptsOn(dayHint) : appts;
     const bits = [];
-    bits.push(openTasks.length ? 'وراك ' + openTasks.slice(0,3).map(function(x){ return '«'+x.name+'»'+(x.date===today?'':' '+dLabel(x.date)); }).join('، ') : 'مفيش مهام مفتوحة');
-    bits.push(openHabitList.length ? 'وعاداتك اللي لسه: ' + openHabitList.slice(0,3).map(function(h){ return '«'+h.name+'»'; }).join('، ') : 'وعاداتك كلها خلصت');
-    if(appts[0]) bits.push('وعندك ' + appts[0].name + ' ' + whenText(appts[0].when));
+    bits.push(list.length ? (dayHint ? dayWord + ' وراك ' : 'وراك ') + list.slice(0,3).map(function(x){ return '«'+x.name+'»'+(x.date===dayHint||x.date===today?'':' '+dLabel(x.date)); }).join('، ') : (dayHint ? 'مفيش مهام '+dayWord : 'مفيش مهام مفتوحة'));
+    if(!dayHint){
+      bits.push(openHabitList.length ? 'وعاداتك اللي لسه: ' + openHabitList.slice(0,3).map(function(h){ return '«'+h.name+'»'; }).join('، ') : 'وعاداتك كلها خلصت');
+    }
+    if(dayAppts[0]) bits.push((dayHint?'وعندك ':'وعندك ') + dayAppts[0].name + ' ' + whenText(dayAppts[0].when));
     return {reply: bits.join('. ') + '.'};
   }
   if(has(/اهداف|هدفي|هدف|تقدمي/)){
@@ -1701,12 +1717,9 @@ function localAnswer(text){
     return {reply: line};
   }
   if(has(/مهام|مهمه|فاضل|ناقص/)){
-    if(!openTasks.length) return {reply:'مفيش مهام مفتوحة لحد آخر الأسبوع.'};
-    return {reply:'المهام المفتوحة: ' + openTasks.slice(0,5).map(function(x){ return '«'+x.name+'»'+(x.date===today?' النهارده':' '+dLabel(x.date)); }).join('، ') + '.'};
-  }
-  if(has(/مواعيد|ميعاد|الجاي|جاي عليا/)){
-    if(!appts.length) return {reply:'مفيش مواعيد جاية متسجلة.'};
-    return {reply:'الجاي عندك: ' + appts.slice(0,3).map(function(a){ return a.name + ' ' + whenText(a.when); }).join('، ') + '.'};
+    const list = dayHint ? tasksOn(dayHint) : openTasks;
+    if(!list.length) return {reply: dayHint ? ('مفيش مهام '+dayWord+'.') : 'مفيش مهام مفتوحة لحد آخر الأسبوع.'};
+    return {reply:(dayHint ? 'مهام '+dayWord+' : ' : 'المهام المفتوحة: ') + list.slice(0,5).map(function(x){ return '«'+x.name+'»'+(x.date===today||x.date===dayHint?'':' '+dLabel(x.date)); }).join('، ') + '.'};
   }
   if(has(/ارقام|احصائيات|الاسبوع|نسبه|عدادي/)){
     const wk = weekNumbers();
