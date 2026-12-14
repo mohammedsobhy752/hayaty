@@ -7,8 +7,8 @@ const SW_CFG = {
   apiKey: 'AIzaSyAT-iHAOejMKYoEa40i0tADGP_q2OjQVio',
   authDomain: 'hayaty-app-7ff70.firebaseapp.com',
   projectId: 'hayaty-app-7ff70',
-  messagingSenderId: '',
-  appId: ''
+  messagingSenderId: '214456312334',
+  appId: '1:214456312334:web:da2018dd4d6c331fe0925f'
 };
 
 if (SW_CFG.messagingSenderId && SW_CFG.appId) {
