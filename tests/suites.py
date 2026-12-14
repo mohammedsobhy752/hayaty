@@ -1,0 +1,205 @@
+# -*- coding: utf-8 -*-
+"""الاختبارات نفسها. كل عنصر: (اسم، جافاسكريبت بتشتغل جوه نسخة التطبيق)."""
+
+PRIVACY = r"""
+(function(){
+  var realFetch = window.fetch;
+  window.fetch = function(url, opts){
+    if(String(url).indexOf('/api/chat')===-1){ return realFetch.apply(window, arguments); }
+    try{ window.__out.sent.push({url:String(url), body:String((opts&&opts.body)||'')}); window.flush(); }catch(e){}
+    return Promise.resolve({ json: function(){ return Promise.resolve({ok:true, reply:'تمام يا محمد.', action:{kind:'none'}, handoff:'', model:'stub'}); } });
+  };
+  var NAMES = ['أخلص سنة تانية هندسة','أخلص ٤ مواد','تسليم التقرير','الجيم','قرآن جزء','دكتور أسنان'];
+  function ask(text){
+    return new Promise(function(res){
+      TAB='chat'; PAGE=null; render();
+      var box = document.querySelector('#view #chatText');
+      if(box) box.value = text;
+      chatSend('page');
+      setTimeout(res, 500);
+    });
+  }
+  function lastReply(){ var m=(S.chat||[]).filter(function(x){return x.role==='assistant';}); return m.length?m[m.length-1].content:''; }
+  function sentCount(){ return window.__out.sent.length; }
+  ask('إيه أهدافي؟')
+   .then(function(){
+     ok('سؤال عن أهدافه مبيوصلش للموديل', sentCount()===0, sentCount());
+     ok('وبيرد عليه بالعربي وبعدد', /[٠-٩]/.test(lastReply()), lastReply());
+     return ask('إيه اللي ورايا النهارده؟');
+   })
+   .then(function(){
+     ok('سؤال عن يومه مبيوصلش للموديل', sentCount()===0, sentCount());
+     return ask('إزاي أظبط نومي؟');
+   })
+   .then(function(){
+     ok('سؤال عن معنى أو طريقة بيروح للموديل', sentCount()===1, sentCount());
+     var body = JSON.parse(window.__out.sent[0].body);
+     ok('الموديل بياخد النهارده والساعة والأعداد بس',
+        JSON.stringify(Object.keys(body.context).sort())==='["counts","now","today"]', Object.keys(body.context));
+     var flat = JSON.stringify(body.context);
+     var leaked = NAMES.filter(function(n){ return flat.indexOf(n)>-1; });
+     ok('مفيش ولا اسم صف بيوصل للموديل', leaked.length===0, leaked);
+     ok('مفيش تاريخ محادثة، رسالته هو بس', body.messages.length===1 && body.messages[0].role==='user', body.messages);
+     ok('الأعداد من غير أي معرّف', !/[a-f0-9]{8,}/.test(flat), flat.slice(0,90));
+     done();
+   })
+   .catch(function(e){ window.__out.err.push(String(e)); done(); });
+})();
+"""
+
+NUMBERS = r"""
+(function(){
+  ok('num بيقرا الأرقام العربي-هندي', num('١٢٣')===123, num('١٢٣'));
+  ok('num بيقرا الفاصلة العشرية العربية', num('١٢٫٥')===12.5, num('١٢٫٥'));
+  ok('num بيقرا فاصلة الآلاف العربية', num('١٬٢٣٤')===1234, num('١٬٢٣٤'));
+  ok('num بيقرا اللاتيني عادي', num('42')===42, num('42'));
+  ok('num بيرجع صفر للكلام', num('كلام')===0, num('كلام'));
+  ok('fmt بيكتب الآلاف بالفاصلة العربية', fmt(1234)==='١٬٢٣٤', fmt(1234));
+  ok('fmt بيكتب عربي-هندي', fmt(12000)==='١٢٬٠٠٠', fmt(12000));
+  ok('ard بيحوّل', ard(2026)==='٢٠٢٦', ard(2026));
+  ['today','goals','areas','money','study','topics','self','space','reports','campaigns','session','food','train','people','decisions','time','guide','more'].forEach(function(tab){
+    var latin=[], threw='';
+    try{
+      TAB=tab; PAGE=null; render();
+      var txt=document.getElementById('view').textContent||'';
+      latin=(txt.match(/[0-9]+/g)||[]).slice(0,3);
+    }catch(e){ threw=String(e&&e.message); }
+    ok('صفحة «'+tab+'» بتفتح من غير أرقام لاتيني', !threw && latin.length===0, threw||latin);
+  });
+  done();
+})();
+"""
+
+EMPTY = r"""
+(function(){
+  S.tree=[]; S.habits=[]; S.tasks=[]; S.appts=[]; S.log={}; S.qa=[]; S.reviews=[];
+  S.reading={book:'',target:20,pages:{}}; S.day.open=null; save();
+  TAB='today'; PAGE=null; render();
+  var txt=document.getElementById('view').textContent||'';
+  ok('يوم فاضي بيقول مفيش مهام', txt.indexOf('مفيش مهام')>-1, txt.slice(0,160));
+  ok('يوم فاضي بيقول مفيش عادات', txt.indexOf('مفيش عادات')>-1, txt.slice(0,160));
+  ok('حلقة الأسبوع بتقول — مش صفر', txt.indexOf('—')>-1, txt.slice(0,240));
+  ok('مفيش أصفار مزيفة', txt.indexOf('٠ من ٠')===-1, '٠ من ٠');
+  done();
+})();
+"""
+
+OVERDUE = r"""
+(function(){
+  var ys = iso(new Date(Date.now()-3*86400000));
+  S.tree=[]; S.habits=[]; S.log={}; S.day.open=null; S.qa=[]; S.reviews=[]; S.appts=[];
+  S.tasks=[{id:'t9',name:'تسليم التقرير',area:'study',start:ys,repeat:{type:'once'}}];
+  save();
+  TAB='today'; PAGE=null; render();
+  var txt=document.getElementById('view').textContent||'';
+  ok('حاجة عدّى معادها بتظهر النهارده تحت «فات معادها»', txt.indexOf('فات معادها')>-1, txt.slice(0,200));
+  ok('وبتظهر باسمها', txt.indexOf('تسليم التقرير')>-1, '');
+  ok('والعدّاد بيقولها للمساعد محليًا', (function(){
+      var a=localAnswer('إيه اللي ورايا النهارده؟');
+      return !!(a && a.reply && a.reply.indexOf('فات')>-1);
+    })(), (localAnswer('إيه اللي ورايا النهارده؟')||{}).reply);
+  done();
+})();
+"""
+
+BELL = r"""
+(function(){
+  function whenStr(d){ return iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+  S.tree=[]; S.habits=[]; S.tasks=[]; S.log={}; S.qa=[]; S.reviews=[]; S.day.open=null;
+  S.reading={book:'',target:20,pages:{}};
+  S.bell={off:{},types:{}};
+  S.appts=[{id:'a1',name:'دكتور أسنان',when:whenStr(new Date(Date.now()+20*60000)),remind:30}];
+  var pn=new Date(Date.now()+30*60000);
+  var s=pad(pn.getHours())+':'+pad(pn.getMinutes());
+  S.prayer={city:'شبين الكوم',country:'Egypt',date:iso(),times:{fajr:s,dhuhr:'23:58',asr:'23:59',maghrib:'23:59',isha:'23:59'}};
+  var items=bellItems();
+  var types=items.map(function(i){ return i.type; });
+  ok('الموعد بيجي الأول', types[0]==='appt', types);
+  ok('الصلاة بعده', types[1]==='prayer', types);
+  ok('مش أكتر من اتنين في نفس الوقت', items.length<=2, items.length);
+  ok('نص التنبيه من غير أرقام لاتيني', items.length>0 && !/[0-9]/.test(items[0].text), items.length?items[0].text:'');
+  S.bell.types={appt:false};
+  ok('قفل نوع المواعيد بيشيلها', !bellItems().some(function(i){return i.type==='appt';}), bellItems().map(function(i){return i.type;}));
+  S.bell.types={}; S.bell.off={'appt-a1':iso()};
+  ok('إخفاء تنبيه لليوم بيخفيه', !bellItems().some(function(i){return i.id==='appt-a1';}), bellItems().map(function(i){return i.id;}));
+  S.bell.off={};
+  ok('الجرس بيرجع تاني بعد ما الإخفاء بيخلص', bellItems().some(function(i){return i.id==='appt-a1';}), bellItems().map(function(i){return i.id;}));
+  done();
+})();
+"""
+
+PRAYER = r"""
+(function(){
+  var nowM=new Date().getHours()*60+new Date().getMinutes();
+  var target=Math.min(nowM+90, 23*60+59);
+  var s=pad(Math.floor(target/60))+':'+pad(target%60);
+  S.prayer={city:'x',country:'Egypt',date:iso(),times:{fajr:s,dhuhr:s,asr:s,maghrib:s,isha:s}};
+  var nx=prayerNext(S.prayer);
+  ok('prayerNext بيلاقي الصلاة الجاية', !!nx && nx.diff>0, nx);
+  ok('وبيقول فاضل كام دقيقة', !!nx && nx.diff===(target-nowM), nx&&nx.diff);
+  S.prayer.date='2020-01-01';
+  ok('مواقيت يوم قديم مبتشتغلش', prayerNext(S.prayer)===null, prayerNext(S.prayer));
+  S.prayer.date=iso(); S.prayer.times=null;
+  ok('من غير مواقيت مفيش تنبيه', prayerNext(S.prayer)===null, prayerNext(S.prayer));
+  done();
+})();
+"""
+
+PAGES = r"""
+(function(){
+  S.tree=[{id:'y1',level:'year',area:'study',text:'أخلص سنة تانية هندسة',date:'',parent:null,done:false}];
+  S.habits=[{id:'h1',name:'الجيم',area:'body',repeat:{type:'daily'},start:'2026-11-01'}];
+  S.tasks=[{id:'t1',name:'تسليم التقرير',area:'study',start:iso(),repeat:{type:'once'}}];
+  save();
+  TAB='goals'; PAGE=null; render();
+  var el=document.querySelector('[data-act="open-node"]');
+  ok('كارت الهدف بيتفتح', !!el, null);
+  if(el) el.click();
+  var html=document.getElementById('view').innerHTML;
+  ok('وبيفتح صفحته هو', !!PAGE, PAGE);
+  ok('وفيها زرار رجوع', html.indexOf('data-act="page-back"')>-1, html.slice(0,140));
+  ok('واللينك بقى على الصفحة', String(location.hash).indexOf('#/')===0, location.hash);
+  PAGE=null; TAB='areas'; render();
+  var h=document.querySelector('[data-act="open-habit"]');
+  ok('كارت العادة بيتفتح', !!h, null);
+  if(h) h.click();
+  ok('وصفحة العادة فيها رجوع', document.getElementById('view').innerHTML.indexOf('data-act="page-back"')>-1, '');
+  PAGE=null; TAB='today'; render();
+  var t=document.querySelector('[data-act="open-task"]');
+  ok('المهمة بتفتح صفحتها', !!t, null);
+  done();
+})();
+"""
+
+PUSHUI = r"""
+(function(){
+  ok('المانيفست مربوط', !!document.querySelector('link[rel=manifest]'), null);
+  ok('وفي أيقونة آيفون', !!document.querySelector('link[rel=apple-touch-icon]'), null);
+  ok('قسم إشعارات الموبايل مخفي لحد ما فايربيز يتظبط', pushSectionHtml()==='', pushSectionHtml());
+  FCM_CFG.senderId='1'; FCM_CFG.appId='1:1:web:1'; FCM_CFG.vapidKey='Bx';
+  var h=pushSectionHtml();
+  ok('لما يتظبط بيعرض زرار التشغيل', h.indexOf('data-act="push-on"')>-1, h);
+  ok('وبكلام مصري', h.indexOf('إشعارات الموبايل')>-1, h);
+  BELL_OPEN=true; TAB='today'; render();
+  ok('جرس التطبيق فيه القسم', document.getElementById('view').innerHTML.indexOf('إشعارات الموبايل')>-1, '');
+  BELL_OPEN=false;
+  fetch('/sw.js').then(function(r){
+    ok('ملف السيرفس وركر متقدّم', r.ok, r.status);
+    return fetch('/manifest.webmanifest');
+  }).then(function(r){
+    ok('ملف المانيفست متقدّم', r.ok, r.status);
+    done();
+  }).catch(function(e){ window.__out.err.push(String(e)); done(); });
+})();
+"""
+
+SUITES = [
+    ('privacy', PRIVACY),
+    ('numbers', NUMBERS),
+    ('empty', EMPTY),
+    ('overdue', OVERDUE),
+    ('bell', BELL),
+    ('prayer', PRAYER),
+    ('pages', PAGES),
+    ('pushui', PUSHUI),
+]
