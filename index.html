@@ -689,7 +689,9 @@ body.gated #rail,body.gated .topbar{display:none}
 .frow{display:flex; flex-wrap:nowrap; gap:8px; align-items:flex-end; margin-bottom:9px}
 .fld{display:flex; flex-direction:column; gap:4px; flex:1 1 0; min-width:0}
 .fld label{font-size:11.5px; color:var(--muted); font-weight:500}
-.fld input{width:100%; min-width:0}
+.fld input, .fld select, .fld textarea{width:100%; min-width:0; background:var(--card2); border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:9px 11px; font-family:inherit; font-size:14px; min-height:42px}
+.fld input::placeholder, .fld textarea::placeholder{color:#6f6a63}
+.fld input[type=number]{text-align:center}
 .fbtn{white-space:nowrap}
 .frow.wrap{flex-wrap:wrap}
 .frow.wrap .fld{flex:1 1 42%}
@@ -2406,7 +2408,7 @@ function viewStudy(){
   h += '<div class="card">'+section('موادك','المستهدف والمنجز وشريط التقدم.')+
     '<div class="frow"><div class="fld"><label>المادة</label><input id="stSubject" placeholder="المادة أو الموضوع"></div></div>'+
     '<div class="frow"><div class="fld"><label>الوحدة</label><select id="stUnit"><option>صفحات</option><option>فصول</option><option>مواضيع</option><option>دروس</option></select></div>'+
-    '<div class="fld"><label>المستهدف</label><input id="stTarget" type="number" min="1" placeholder="0"></div></div>'+
+    '<div class="fld"><label>المستهدف</label><input id="stTarget" type="number" min="1" placeholder="٠"></div></div>'+
     '<div class="frow"><button class="add fbtn" style="flex:1 1 100%" data-act="add-study">إضافة</button></div>'+
     '<div class="list">';
   if(!S.study.length) h += '<p class="empty">مفيش مواد لسه.</p>';
@@ -2814,7 +2816,7 @@ function pageBody(kind, it){
   }
   if(kind==='tx'){
     let h = '<div class="frow"><div class="fld"><label>النوع</label><select id="mType"><option value="start">مبلغ بداية</option><option value="income">دخل</option><option value="expense">مصروف</option></select></div>'+
-      '<div class="fld"><label>المبلغ</label><input id="mAmount" type="number" min="0" step="any" placeholder="0"></div></div>'+
+      '<div class="fld"><label>المبلغ</label><input id="mAmount" type="number" min="0" step="any" placeholder="٠"></div></div>'+
       '<div class="frow"><div class="fld"><label>البند</label><input id="mCat" placeholder="مثال: أكل"></div>'+
       '<div class="fld"><label>التاريخ</label><input id="mDate" type="date" value="'+iso()+'"></div></div>'+
       '<div class="frow"><button class="add fbtn" style="flex:1 1 100%" data-act="add-money">إضافة</button></div><div class="list">';
@@ -2829,7 +2831,7 @@ function pageBody(kind, it){
   }
   if(kind==='bud'){
     let h = '<div class="frow"><div class="fld" style="flex:2 1 0"><label>البند</label><input id="bName" placeholder="مثال: مواصلات"></div>'+
-      '<div class="fld"><label>الحد الشهري</label><input id="bLimit" type="number" min="0" step="any" placeholder="0"></div>'+
+      '<div class="fld"><label>الحد الشهري</label><input id="bLimit" type="number" min="0" step="any" placeholder="٠"></div>'+
       '<button class="add fbtn" data-act="add-budget">إضافة</button></div><div class="rows">';
     if(!(S.budget||[]).length) h += '<p class="empty">مفيش بنود ميزانية.</p>';
     (S.budget||[]).forEach(function(b){
@@ -3312,7 +3314,7 @@ function viewTime(){
   let h = '<h1 class="h1">الوقت</h1><p class="sub">وقتك رايح فين، من اللي بتسجله.</p>';
   h += '<div class="card">'+section('سجّل وقت')+
     '<div class="frow"><div class="fld"><label>الحاجة</label><select id="tmArea">'+areaOptions()+'</select></div>'+
-    '<div class="fld"><label>دقايق</label><input id="tmMins" type="number" min="1" placeholder="30"></div>'+
+    '<div class="fld"><label>دقايق</label><input id="tmMins" type="number" min="1" placeholder="٣٠"></div>'+
     '<button class="add fbtn" data-act="time-add">ضيف</button></div>'+
     '<p class="sline">'+(total ? ('آخر ٧ أيام: '+ard(total)+' دقيقة مسجلة.') : 'مفيش وقت مسجل في آخر ٧ أيام.')+'</p></div>';
   h += '<div class="card">'+section('التوزيع')+'<div class="rows">';
