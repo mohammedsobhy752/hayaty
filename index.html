@@ -792,6 +792,68 @@ let S = (function(){
     return blank();
   }
 })();
+
+/* نسخة احتياطية تلقائية: أول فتحة في اليوم بتحفظ صورة من اللي متحفظ.
+   مفاتيح لوحدها، مفيش أي تغيير في شكل S نفسه. آخر ٧ أيام + أول كل شهر. */
+const SNAP_PREFIX = 'hayaty.snap.';
+const SNAP_LAST = 'hayaty.snapmark';
+function snapPrune(){
+  try{
+    const keys = Object.keys(localStorage).filter(k => k.indexOf(SNAP_PREFIX) === 0).sort();
+    const isMonthly = function(k){ return /\.\d{4}-\d{2}-01$/.test(k); };
+    const monthly = keys.filter(isMonthly).slice(-3);
+    const daily = keys.filter(function(k){ return !isMonthly(k); }).slice(-7);
+    keys.forEach(function(k){ if(daily.indexOf(k) < 0 && monthly.indexOf(k) < 0) localStorage.removeItem(k); });
+  }catch(e){}
+}
+function snapTake(){
+  try{
+    if(LOAD_TROUBLE) return;
+    const today = iso();
+    if(localStorage.getItem(SNAP_LAST) === today) return;
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    localStorage.setItem(SNAP_PREFIX + today, raw);
+    localStorage.setItem(SNAP_LAST, today);
+    snapPrune();
+  }catch(e){}
+}
+function snapsList(){
+  try{
+    return Object.keys(localStorage).filter(function(k){ return k.indexOf(SNAP_PREFIX) === 0 && k !== SNAP_LAST; })
+      .map(function(k){ return {key:k, date:k.slice(SNAP_PREFIX.length), size:(localStorage.getItem(k)||'').length}; })
+      .sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+  }catch(e){ return []; }
+}
+function snapDays(){
+  try{
+    const last = localStorage.getItem(SNAP_LAST);
+    if(!last) return null;
+    const d = new Date(last + 'T00:00:00'), t = new Date(iso() + 'T00:00:00');
+    const n = Math.round((t - d) / 86400000);
+    return isFinite(n) ? n : null;
+  }catch(e){ return null; }
+}
+function snapLine(){
+  const n = snapDays();
+  if(n === null) return 'مفيش نسخة احتياطية لسه.';
+  if(n <= 0) return 'نسخة احتياطية النهارده.';
+  if(n === 1) return 'آخر نسخة احتياطية إمبارح.';
+  return 'آخر نسخة احتياطية من ' + ard(n) + ' أيام.';
+}
+function snapRestore(key){
+  let raw = null;
+  try{ raw = localStorage.getItem(key); }catch(e){ raw = null; }
+  if(!raw){ alert('النسخة دي مش موجودة.'); return; }
+  let d = null;
+  try{ d = JSON.parse(raw); }catch(e){ alert('النسخة دي مش صالحة.'); return; }
+  if(!confirm('هترجع نسخة يوم ' + dLabel(key.slice(SNAP_PREFIX.length)) + '. اللي عندك دلوقتي هيتحفظ في نسخة قبل الرجوع. نكمل؟')) return;
+  try{ localStorage.setItem('hayaty.backup.' + Date.now(), JSON.stringify(S)); }catch(e){}
+  S = migrate(Object.assign(blank(), d));
+  save(); render();
+  alert('رجعت نسخة ' + dLabel(key.slice(SNAP_PREFIX.length)) + '.');
+}
+snapTake();
 function migrate(d){
   if(!d.day) d.day = {open:null, log:[], endTime:'23:00'};
   if(!d.day.log) d.day.log = [];
@@ -3092,7 +3154,18 @@ function viewGuide(){
   h += '</div></div>';
   h += '<div class="card">'+section('النسخة الاحتياطية')+
     '<div class="row"><button class="add" data-act="export">تصدير نسخة</button><label class="filebtn">استيراد نسخة<input type="file" id="importFile" accept="application/json" data-act="import"></label></div>'+
-    '<p class="savehint">الاستيراد بيستبدل البيانات الحالية باللي في الملف.</p></div>';
+    '<p class="savehint">'+esc(snapLine())+' التطبيق بيحفظ نسخة لوحده أول ما تفتحه كل يوم، وآخر ٧ أيام بتفضل هنا.</p>';
+  const snaps = snapsList();
+  if(snaps.length){
+    h += '<div class="list">';
+    snaps.forEach(function(sn){
+      h += '<div class="item"><span class="tname">'+esc(dLabel(sn.date))+'</span>'+
+        '<span class="tag">'+ard(Math.max(1, Math.round(sn.size/1024)))+' كيلو</span>'+
+        '<button class="del" data-act="snap-restore" data-id="'+esc(sn.key)+'">رجّع</button></div>';
+    });
+    h += '</div>';
+  }
+  h += '<p class="savehint">الاستيراد بيستبدل البيانات الحالية باللي في الملف.</p></div>';
   return h;
 }
 
@@ -3229,6 +3302,7 @@ function cardNumbers(){
     '<span>متوسط النوم: <b>'+(avgSleep!==null?ard(avgSleep.toFixed(1))+' ساعة':'—')+'</b></span>'+
     '<span>أسئلة مستحقة: <b>'+ard(qDue)+'</b></span>'+
     '</div></div>';
+  h += '<p class="sline">'+esc(snapLine())+'</p>';
   return h;
 }
 
@@ -4012,6 +4086,7 @@ document.addEventListener('click', function(e){
     S.budget.push({id:uid(), name:nm, limit:lim}); save(); render(); return;
   }
   if(act==='del-budget'){ S.budget = S.budget.filter(x=>x.id!==id); save(); render(); return; }
+  if(act==='snap-restore'){ snapRestore(id); return; }
   if(act==='export'){
     const blob = new Blob([JSON.stringify(S,null,2)], {type:'application/json'});
     const a = document.createElement('a');
