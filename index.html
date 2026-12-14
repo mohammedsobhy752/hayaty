@@ -1121,6 +1121,59 @@ function spentInMonth(cat){
   const mk = monthKey();
   return S.money.filter(m=>m.type==='expense' && (m.date||'').slice(0,7)===mk && (m.category||'')===cat).reduce((t,m)=>t+num(m.amount),0);
 }
+/* أرقام آخر ٧ أيام اللي بتتحط في أول المراجعة، كلها من صفوفه هو */
+function weekNums(){
+  const days = last7();
+  const t = iso();
+  let doneT = 0, totT = 0;
+  S.tasks.forEach(function(x){
+    const d = String(x.start||'');
+    if(d && d >= days[0] && d <= t){ totT++; if(habitDone(x.id, t)) doneT++; }
+  });
+  let doneH = 0, totH = 0;
+  S.habits.forEach(function(x){
+    days.forEach(function(d){ if(dueOn(x, d)){ totH++; if(habitDone(x.id, d)) doneH++; } });
+  });
+  const sess = (S.sessions||[]).filter(function(x){ return (x.date||'') >= days[0]; });
+  const sessMins = sess.reduce(function(a,x){ return a + num(x.mins); }, 0);
+  const pages = readingSum(7);
+  const avgSleep = sleepAvg(7);
+  const qDue = (S.qa||[]).filter(function(q){ return (q.due||'') <= t; }).length;
+  const spent = (S.money||[]).filter(function(m){ return m.type === 'expense' && (m.date||'') >= days[0] && (m.date||'') <= t; })
+    .reduce(function(a,m){ return a + num(m.amount); }, 0);
+  return {doneT:doneT, totT:totT, doneH:doneH, totH:totH, sessions:sess.length, sessMins:sessMins,
+          pages:pages, avgSleep:avgSleep, qDue:qDue, spent:spent, from:days[0], to:t};
+}
+function weekNumsHtml(){
+  const n = weekNums();
+  const bits = [
+    'مهام: <b>' + ard(n.doneT) + ' من ' + ard(n.totT) + '</b>',
+    'عادات: <b>' + ard(n.doneH) + ' من ' + ard(n.totH) + '</b>',
+    'جلسات: <b>' + ard(n.sessions) + '</b>' + (n.sessMins ? ' (' + ard(n.sessMins) + ' دقيقة)' : ''),
+    'قراية: <b>' + ard(n.pages) + ' صفحة</b>',
+    'نوم: <b>' + (n.avgSleep === null ? '—' : ard(n.avgSleep.toFixed(1)) + ' ساعة') + '</b>',
+    'أسئلة مستحقة: <b>' + ard(n.qDue) + '</b>',
+    'مصروف: <b>' + fmt(n.spent) + '</b>'
+  ];
+  return '<div class="nrow">' + bits.map(function(b){ return '<span>' + b + '</span>'; }).join('') + '</div>';
+}
+/* المراجعة بتفتح مليانة: أرقامه في أول سطر، وتحتهم تلات أسئلة */
+function weekReviewSkeleton(){
+  const n = weekNums();
+  return [
+    'الأسبوع ' + dLabel(n.from) + ' → ' + dLabel(n.to) + ': ' +
+      ard(n.doneT) + ' من ' + ard(n.totT) + ' مهمة، ' +
+      ard(n.doneH) + ' من ' + ard(n.totH) + ' عادة، ' +
+      ard(n.sessions) + ' جلسة، ' + ard(n.pages) + ' صفحة، ' +
+      (n.avgSleep === null ? 'نوم مش مسجل' : 'نوم ' + ard(n.avgSleep.toFixed(1)) + ' ساعة'),
+    '',
+    '١) إيه اللي اتحرك فعلاً؟',
+    '',
+    '٢) إيه اللي واقف ومحتاج قرار؟',
+    '',
+    '٣) حاجة واحدة تعملها الأسبوع الجاي؟'
+  ].join('\n');
+}
 function reviewOf(period){
   const r = S.reviews.filter(x=>x.period===period).slice(-1)[0];
   return r ? r.notes : '';
@@ -2485,8 +2538,10 @@ function viewReports(){
   }
   h += '</div></div>';
 
-  h += '<div class="card">'+section('مراجعة')+
-    '<textarea id="rev-weekly" rows="3" placeholder="ملاحظات على الأسبوع">'+esc(reviewOf('weekly'))+'</textarea>'+
+  const wSaved = reviewOf('weekly');
+  h += '<div class="card">'+section('مراجعة الأسبوع','أرقام آخر ٧ أيام، وتحتهم تلات أسئلة.')+
+    weekNumsHtml()+
+    '<textarea id="rev-weekly" rows="8" placeholder="ملاحظات على الأسبوع">'+esc(wSaved || weekReviewSkeleton())+'</textarea>'+
     '<textarea id="rev-monthly" rows="3" placeholder="ملاحظات على الشهر">'+esc(reviewOf('monthly'))+'</textarea></div>';
   h += '</div></div>';
   h += scoreCard();
