@@ -348,6 +348,31 @@ RECUR = r"""
 })();
 """
 
+SLEEPLINK = r"""
+(function(){
+  S.habits = [{id:'h1', name:'الجيم', start: isoAfter(-20), repeat:{type:'daily'}}];
+  S.log = {};
+  S.sleep = {bed:'23:00', wake:'07:00', log:{}};
+  S.log['h1'] = {};
+  function night(n, bed, wake, tickNext){
+    S.sleep.log[isoAfter(-n)] = {bed:bed, wake:wake};
+    if(tickNext) S.log['h1'][isoAfter(-n + 1)] = true;
+  }
+  /* ٤ ليالي قصيرة واليوم اللي بعدها من غير تعليم، و٤ كفاية واليوم اللي بعدها متعلّم */
+  [2,4,6,8].forEach(function(n){ night(n, '01:00', '06:00', false); });
+  [10,12,14,16].forEach(function(n){ night(n, '23:00', '07:00', true); });
+  var r = sleepNextDay();
+  ok('الحساب بيرجع رقمين', !!r && typeof r.short === 'number' && typeof r.ok === 'number', r ? r.short + '/' + r.ok : 'null');
+  ok('الليلة القصيرة أقل من الكفاية', r.short < r.ok, r.short + '/' + r.ok);
+  ok('والسطر بيقول الأرقام', /[٠-٩]/.test(sleepNextLine()) && sleepNextLine().indexOf('٪') > -1, sleepNextLine().slice(0, 40));
+  S.sleep.log = {};
+  ok('ومع بيانات قليلة بيطلب ٤ ليالي', sleepNextDay() === null && sleepNextLine().indexOf('٤') > -1, sleepNextLine().slice(0, 30));
+  TAB='today'; PAGE=null; render();
+  ok('والسطر ظاهر في كارت النوم', document.getElementById('view').textContent.indexOf('الليلة القصيرة') > -1 || document.getElementById('view').textContent.indexOf('ليالي') > -1, '');
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -363,4 +388,5 @@ SUITES = [
     ('review', REVIEW),
     ('search', SEARCH),
     ('recur', RECUR),
+    ('sleeplink', SLEEPLINK),
 ]
