@@ -226,7 +226,7 @@ async function dueItems(state, now) {
   const readItems = [];
   const rd = state.reading || {};
   if (rd.book && !(rd.pages || {})[t] && now.hour >= 19 && typeOn('read')) {
-    const it = { id: 'read', type: 'read', url: '/#/today', text: 'لسه مسجلتش قراية النهارده، وكتابك «' + rd.book + '».' };
+    const it = { id: 'read', type: 'read', url: '/#/today', text: 'لسه مسجلتش قراية النهارده.' };
     if (off[it.id] !== now.date) readItems.push(it);
   }
 
