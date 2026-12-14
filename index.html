@@ -2405,7 +2405,7 @@ function viewReports(){
 
 function viewStudy(){
   let h = '<h1 class="h1">المذاكرة</h1><p class="sub">المستهدف والمنجز لكل مادة، والامتحانات، وأسئلة بترجعلك في وقتها.</p>';
-  h += '<div class="card">'+section('موادك','المستهدف والمنجز وشريط التقدم.')+
+  h += '<div class="card">'+section('موادك')+
     '<div class="frow"><div class="fld"><label>المادة</label><input id="stSubject" placeholder="المادة أو الموضوع"></div></div>'+
     '<div class="frow"><div class="fld"><label>الوحدة</label><select id="stUnit"><option>صفحات</option><option>فصول</option><option>مواضيع</option><option>دروس</option></select></div>'+
     '<div class="fld"><label>المستهدف</label><input id="stTarget" type="number" min="1" placeholder="٠"></div></div>'+
@@ -2420,7 +2420,7 @@ function viewStudy(){
   });
   h += '</div></div>';
   const upcoming = S.exams.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  h += '<div class="card">'+section('الامتحانات','مواعيد الامتحانات بترتيب أقربها.')+
+  h += '<div class="card">'+section('الامتحانات','الأقرب الأول.')+
     '<div class="row"><input id="exName" placeholder="اسم الامتحان"><input id="exDate" type="date"><button class="add" data-act="add-exam">إضافة</button></div><div class="list">';
   if(!upcoming.length) h += '<p class="empty">مفيش امتحانات مسجلة.</p>';
   upcoming.forEach(e=>{
@@ -2635,12 +2635,12 @@ function viewSelf(){
 
 
 function viewTopics(){
-  let h = '<h1 class="h1">المواضيع</h1><p class="sub">حاجات عايز تتقنها، ولكل واحدة طريقة ثابتة تتبعها كل مرة.</p>';
-  h += '<div class="card">'+section('موضوع جديد','اكتب الاسم، وبعدها حدد ليه مهم وطريقتك فيه.')+
+  let h = '<h1 class="h1">المواضيع</h1><p class="sub">حاجات عايز تتقنها، ولكل واحدة طريقة تتبعها كل مرة.</p>';
+  h += '<div class="card">'+section('موضوع جديد','اكتب الاسم، وبعدها ليه مهم وطريقتك فيه.')+
     '<div class="frow"><div class="fld"><label>الموضوع</label><input id="tpName" placeholder="مثال: الإنجليزية"></div>'+
     '<button class="add fbtn" data-act="add-topic">إضافة</button></div></div>';
   if(!S.topics.length) h += '<div class="card"><p class="empty">مفيش مواضيع. ضيف أول واحد فوق.</p></div>';
-  h += '<div class="card">'+section('مواضيعك','كل موضوع بيفتح صفحته: ليه مهم، وطريقتك، والتقدم.')+'<div class="list">';
+  h += '<div class="card">'+section('مواضيعك')+'<div class="list">';
   if(!S.topics.length) h += '<p class="empty">مفيش مواضيع لسه.</p>';
   S.topics.forEach(t=>{
     h += '<div class="lcard"><button class="lopen" data-act="open-topic" data-id="'+t.id+'"><b>'+esc(t.name||'بدون اسم')+'</b>'+
@@ -3145,7 +3145,7 @@ function cardQA(){
   const all = (S.qa||[]).slice();
   const due = all.filter(function(q){ return (q.due||'') <= t; });
   const later = all.filter(function(q){ return (q.due||'') > t; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); });
-  let h = '<div class="card">'+section('أسئلة ومراجعة','سؤال وجواب، والتطبيق بيرجّعلك السؤال قبل ما تنساه.')+
+  let h = '<div class="card">'+section('أسئلة ومراجعة','سؤال وجواب، وبيرجعلك قبل ما تنساه.')+
     '<div class="frow"><div class="fld"><label>المادة</label><input id="qaSub" placeholder="مثال: أحياء"></div></div>'+
     '<div class="frow"><div class="fld"><label>السؤال</label><input id="qaQ" placeholder="السؤال"></div></div>'+
     '<div class="frow"><div class="fld"><label>الإجابة في سطر</label><input id="qaA" placeholder="الإجابة"></div>'+
