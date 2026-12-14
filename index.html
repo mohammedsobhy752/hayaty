@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="حياتي">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>نظام حياتي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1497,6 +1503,7 @@ function bellPanelHtml(){
     h += '<button class="brow" data-act="bell-type" data-id="'+r.k+'"><span>'+r.n+'</span><b class="'+(on?'on':'')+'">'+(on?'شغال':'مقفول')+'</b></button>';
   });
   h += '<p class="sfoot">أكتر من تنبيهين في نفس الوقت مش هيوصلك: التطبيق بيبعت أهم اتنين بس.</p></div>';
+  h += pushSectionHtml();
   h += '<div class="bset"><div class="bseth">مدينتك لمواقيت الصلاة</div>'+
        '<div class="row"><input id="prayerCity" value="'+esc((S.prayer&&S.prayer.city)||'شبين الكوم')+'" placeholder="مثال: شبين الكوم" autocomplete="off"><button class="mini" data-act="prayer-city">حدّد</button></div>'+
        '<p class="sfoot">'+(S.prayer&&S.prayer.times ? ('مواقيت النهارده: الفجر '+esc(S.prayer.times.fajr)+' · الظهر '+esc(S.prayer.times.dhuhr)+' · العصر '+esc(S.prayer.times.asr)+' · المغرب '+esc(S.prayer.times.maghrib)+' · العشاء '+esc(S.prayer.times.isha)) : 'المواقيت بتتجاب من نت مجاني مرة في اليوم.')+'</p></div>';
@@ -4056,6 +4063,7 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 /* المزامنة: حساب واحد على Firebase، والبيانات على السيرفر وعلى الجهاز */
 const FB_CFG = {
@@ -4210,7 +4218,7 @@ function fbSignUp(){
       window.AUTH_MODE = 'signin';
       window.AUTH_GATE = 'pending';
       render();
-      fbLoad().then(function(){ window.AUTH_GATE = 'ready'; render(); });
+      fbLoad().then(function(){ window.AUTH_GATE = 'ready'; render(); try{ pushSilent(); }catch(_){} });
     });
   }).catch(function(err){ authErr(authMsg(err)); });
 }
@@ -4333,8 +4341,104 @@ document.addEventListener('click', function(e){
     }
     return;
   }
+  if(act === 'push-on'){ e.preventDefault(); pushEnable(); return; }
+  if(act === 'push-off'){ e.preventDefault(); pushOff(); return; }
+  if(act === 'install-app'){
+    e.preventDefault();
+    if(INSTALL_EVT && INSTALL_EVT.prompt){ INSTALL_EVT.prompt(); INSTALL_EVT = null; render(); }
+    return;
+  }
   if(act === 'sign-out'){ fbSignOut(); return; }
 });
+
+/* ---------- إشعارات الموبايل (FCM): بتوصل والتطبيق مقفول ---------- */
+const FCM_CFG = { senderId: '', appId: '', vapidKey: '' };
+let PUSH_BUSY = false, PUSH_ERR = '', INSTALL_EVT = null;
+
+function fcmReady(){ return !!(FCM_CFG.senderId && FCM_CFG.appId && FCM_CFG.vapidKey); }
+function pushSupported(){ return ('serviceWorker' in navigator) && ('Notification' in window) && ('PushManager' in window); }
+function pushStandalone(){ try{ return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }catch(e){ return false; } }
+function pushIsIOS(){ return /iPad|iPhone|iPod/.test(String(navigator.userAgent||'')) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function pushSaved(){ try{ return JSON.parse(localStorage.getItem('hayaty.push') || 'null'); }catch(e){ return null; } }
+function pushSetSaved(v){ try{ if(v) localStorage.setItem('hayaty.push', JSON.stringify(v)); else localStorage.removeItem('hayaty.push'); }catch(e){} }
+function pushReg(){
+  if(!('serviceWorker' in navigator)) return Promise.reject(new Error('المتصفح مش بيدعم الإشعارات'));
+  return navigator.serviceWorker.register('/sw.js', {scope:'/'}).then(function(){ return navigator.serviceWorker.ready; });
+}
+function pushSave(tok){
+  pushSetSaved({tok: tok, at: Date.now()});
+  if(!FBUSER) return Promise.resolve();
+  const dev = {};
+  dev[tok] = {ts: Date.now(), ua: String(navigator.userAgent||'').slice(0,140)};
+  return docRef(FBUSER.uid).set({devices: dev}, {merge:true});
+}
+function pushEnable(){
+  if(PUSH_BUSY) return;
+  if(!fcmReady()){ PUSH_ERR = 'الإشعارات لسه مش متظبطة على السيرفر.'; render(); return; }
+  if(!fbReady() || !FBUSER){ PUSH_ERR = 'سجّل دخول الأول.'; render(); return; }
+  if(!pushSupported()){ PUSH_ERR = 'المتصفح ده مش بيدعم الإشعارات.'; render(); return; }
+  PUSH_BUSY = true; PUSH_ERR = ''; render();
+  Promise.resolve()
+    .then(function(){ return Notification.requestPermission(); })
+    .then(function(perm){
+      if(perm !== 'granted') throw new Error('من غير موافقتك على الإشعارات مش هينفع');
+      return pushReg();
+    })
+    .then(function(reg){
+      if(!window.firebase || !firebase.messaging) throw new Error('مكتبة الإشعارات مش محمّلة');
+      return firebase.messaging().getToken({vapidKey: FCM_CFG.vapidKey, serviceWorkerRegistration: reg});
+    })
+    .then(function(tok){
+      if(!tok) throw new Error('مفيش توكن من فايربيز');
+      return pushSave(tok);
+    })
+    .then(function(){ PUSH_BUSY = false; PUSH_ERR = ''; render(); })
+    .catch(function(err){ PUSH_BUSY = false; PUSH_ERR = (err && err.message) ? err.message : 'مقدرتش أشغّلها'; render(); });
+}
+function pushSilent(){
+  if(!fcmReady() || !pushSupported() || !FBUSER) return;
+  if(Notification.permission !== 'granted') return;
+  pushReg().then(function(reg){
+    return firebase.messaging().getToken({vapidKey: FCM_CFG.vapidKey, serviceWorkerRegistration: reg});
+  }).then(function(tok){
+    if(!tok) return;
+    const saved = pushSaved();
+    if(saved && saved.tok === tok) return;
+    return pushSave(tok);
+  }).catch(function(){});
+}
+function pushOff(){
+  const saved = pushSaved();
+  const tok = saved && saved.tok;
+  PUSH_BUSY = true; render();
+  const finish = function(){ PUSH_BUSY = false; render(); };
+  if(!tok || !FBUSER){ pushSetSaved(null); return finish(); }
+  const dev = {};
+  dev[tok] = {off: true, ts: Date.now()};
+  docRef(FBUSER.uid).set({devices: dev}, {merge:true})
+    .then(function(){ pushSetSaved(null); finish(); })
+    .catch(function(){ PUSH_ERR = 'مقدرتش أقفلها، جرّب تاني.'; finish(); });
+}
+function pushSectionHtml(){
+  if(!fcmReady()) return '';
+  const saved = pushSaved();
+  const perm = (typeof Notification !== 'undefined') ? Notification.permission : 'default';
+  const on = !!(saved && saved.tok) && perm === 'granted';
+  let h = '<div class="bset"><div class="bseth">إشعارات الموبايل</div>';
+  if(on){
+    h += '<p class="sfoot">شغالة على الجهاز ده، وبتوصلك حتى لو التطبيق مقفول.</p>'+
+         '<button class="mini" data-act="push-off">اقفلها على الجهاز ده</button>';
+  } else {
+    h += '<p class="sfoot">'+(pushStandalone() ? 'شغّلها عشان التنبيه يوصلك والتطبيق مقفول.' : 'ثبّت التطبيق على الشاشة الأول، وبعدها شغّل الإشعارات من هنا.')+'</p>'+
+         '<button class="add" data-act="push-on"'+(PUSH_BUSY ? ' disabled' : '')+'>'+(PUSH_BUSY ? 'بنشغّلها…' : 'شغّل الإشعارات')+'</button>';
+    if(pushIsIOS() && !pushStandalone()) h += '<p class="sfoot">على الآيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتح التطبيق من الأيقونة.</p>';
+  }
+  if(INSTALL_EVT && !pushStandalone()) h += '<button class="mini" data-act="install-app">ثبّت التطبيق على الشاشة</button>';
+  if(PUSH_ERR) h += '<p class="sfoot" style="color:var(--danger)">'+esc(PUSH_ERR)+'</p>';
+  return h + '</div>';
+}
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); INSTALL_EVT = e; try{ if(document.getElementById('view')) render(); }catch(_){} });
+window.addEventListener('appinstalled', function(){ INSTALL_EVT = null; try{ render(); }catch(_){} });
 
 window.FB = {push: fbPush, boot: fbBoot, signOut: fbSignOut, user: function(){ return FBUSER; }};
 window.addEventListener('hashchange', function(){ applyHash(); render(); });
