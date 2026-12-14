@@ -1710,6 +1710,11 @@ function localAnswer(text){
     const dayAppts = dayHint ? apptsOn(dayHint) : appts;
     const bits = [];
     bits.push(list.length ? (dayHint ? dayWord + ' وراك ' : 'وراك ') + list.slice(0,3).map(function(x){ return '«'+x.name+'»'+(x.date===dayHint||x.date===today?'':' '+dLabel(x.date)); }).join('، ') : (dayHint ? 'مفيش مهام '+dayWord : 'مفيش مهام مفتوحة'));
+    if(!dayHint || dayHint === today){
+      const over = (S.tasks||[]).filter(function(t){ const d=String(t.start||''); return d && d<today && (!t.repeat || t.repeat.type==='once') && !habitDone(t.id, today); }).length +
+        (S.tree||[]).filter(function(n){ return n.level==='day' && n.date && n.date < today && !n.done; }).length;
+      if(over) bits.push('وفات معادك ' + ard(over) + (over===1?' حاجة':' حاجات') + '، موجودة في «فات معادها» على الرئيسية');
+    }
     if(!dayHint){
       bits.push(openHabitList.length ? 'وعاداتك اللي لسه: ' + openHabitList.slice(0,3).map(function(h){ return '«'+h.name+'»'; }).join('، ') : 'وعاداتك كلها خلصت');
     }
@@ -2058,6 +2063,26 @@ function viewToday(){
   }
 
   h += cardNumbers();
+
+  /* حاجات عدّى معادها ومحدش قفلها: مش بتختفي، بتتعرض هنا */
+  const overdueTasks = S.tasks.filter(function(t){
+    const d = String(t.start||'');
+    return d && d < today && (!t.repeat || t.repeat.type === 'once') && !habitDone(t.id, today);
+  });
+  const overdueNodes = S.tree.filter(function(n){ return n.level==='day' && n.date && n.date < today && !n.done; });
+  if(overdueTasks.length || overdueNodes.length){
+    h += '<div class="card">'+section('فات معادها','حاجات عدّت ومحدش قفلها. افتحها وقرر: خلصتها ولا تحطها في يوم تاني.')+'<div class="list">';
+    overdueTasks.slice(0,5).forEach(function(t){
+      h += '<div class="item"><button class="chk2" data-act="tick-task" data-id="'+t.id+'">'+''+'</button>'+
+        '<span class="tname" data-act="open-task" data-id="'+t.id+'">'+esc(t.name)+'<span class="from">'+esc(dLabel(t.start))+'</span></span></div>';
+    });
+    overdueNodes.slice(0,5).forEach(function(n){
+      h += '<div class="item"><button class="chk2" data-act="done-node" data-id="'+n.id+'">'+''+'</button>'+
+        '<span class="tname" data-act="open-node" data-id="'+n.id+'">'+esc(n.text)+'<span class="from">'+esc(dLabel(n.date))+'</span></span></div>';
+    });
+    h += '</div></div>';
+  }
+
   h += '<div class="grid g2">';
 
   /* العمود الأول: التقاط + مهام + عادات */
