@@ -3160,7 +3160,6 @@ function viewGuide(){
     h += '<div class="list">';
     snaps.forEach(function(sn){
       h += '<div class="item"><span class="tname">'+esc(dLabel(sn.date))+'</span>'+
-        '<span class="tag">'+ard(Math.max(1, Math.round(sn.size/1024)))+' كيلو</span>'+
         '<button class="del" data-act="snap-restore" data-id="'+esc(sn.key)+'">رجّع</button></div>';
     });
     h += '</div>';
