@@ -160,28 +160,81 @@
     return h + '</div>';
   }
 
+  /* ---------- الصفحة كصفحة مجلة، مش كارت ورا كارت ---------- */
+  function figSrc(slug, file) {
+    var base = String(file || '').split('/').pop();
+    return 'campaigns/' + slug + '/figures/' + base;
+  }
+  function figureBlock(slug, fig) {
+    var w = fig.width || 1440, hh = fig.height || 900;
+    var out = '<figure class="doc-fig">';
+    out += '<img src="' + esc(figSrc(slug, fig.file)) + '" alt="' + esc(fig.title || '') + '" width="' + w + '" height="' + hh + '" loading="lazy" decoding="async">';
+    out += '<figcaption>';
+    if (fig.title) out += '<span class="fig-t">' + esc(fig.title) + '</span>';
+    if (fig.caption) out += '<span class="fig-c">' + esc(fig.caption) + '</span>';
+    if (fig.source) out += '<span class="fig-s">' + esc(fig.source) + '</span>';
+    return out + '</figcaption></figure>';
+  }
+  function bigNumber(headline, fallbackLabel) {
+    var t = String(headline || '').trim();
+    var m = /^([\u0660-\u06690-9][\u0660-\u06690-9\u066B\u066C.,]*\s*(?:٪|%|دقيقة|دقايق|ساعة|ساعات|كيلو|كيلوجرام|مرة|ألف)?)\s*(.*)$/.exec(t);
+    if (!m) return { big: t, label: fallbackLabel || '' };
+    return { big: m[1], label: m[2] || fallbackLabel || '' };
+  }
+  function numbersBand(figs) {
+    var picks = (figs || []).slice(0, 3);
+    if (!picks.length) return '';
+    var out = '<section class="doc-nums"><p class="nums-h">الأرقام اللي تستاهل تفتكرها</p><div class="nums-grid">';
+    picks.forEach(function (f) {
+      var bn = bigNumber(f.headline, f.title);
+      out += '<a class="doc-num" href="#sec-' + esc(f.section || '') + '">' +
+        '<b>' + esc(bn.big) + '</b>' +
+        (bn.label ? '<span class="num-l">' + esc(bn.label) + '</span>' : '') +
+        (f.source ? '<span class="num-s">' + esc(f.source) + '</span>' : '') +
+        '</a>';
+    });
+    return out + '</div></section>';
+  }
+  function tocHtml(secs) {
+    if (!secs.length) return '';
+    var out = '<nav class="doc-toc" aria-label="المحتويات"><p class="toc-h">المحتويات</p><ol>';
+    secs.forEach(function (s) {
+      out += '<li><a href="#sec-' + esc(s.id) + '"><span class="toc-n">' + arNum(s.order || 0) + '</span><span class="toc-t">' + esc(s.title) + '</span></a></li>';
+    });
+    return out + '</ol></nav>';
+  }
+
   function page(camp, opts) {
     opts = opts || {};
-    var h = '';
-    h += '<div class="cp-head">';
-    if (camp.kicker) h += '<p class="cp-kicker">' + esc(camp.kicker) + '</p>';
-    h += '<h3 class="cp-title">' + esc(camp.title) + '</h3>';
-    var sub = pick(camp.subtitle, camp.lede, '');
-    if (sub) h += '<p class="cp-sub">' + esc(sub) + '</p>';
+    var slug = opts.slug || camp.slug || '';
+    var figs = opts.figures || camp.figures || [];
+    var secs = (camp.sections || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    var h = '<article class="doc">';
+    h += '<header class="doc-head">';
+    if (camp.kicker) h += '<p class="doc-kicker">' + esc(camp.kicker) + '</p>';
+    h += '<h1 class="doc-title">' + esc(camp.title) + '</h1>';
+    var lead = pick(camp.subtitle, camp.lede, '');
+    if (lead) h += '<p class="doc-lead">' + esc(lead) + '</p>';
     var bits = [];
     if (camp.reading_minutes) bits.push(arNum(camp.reading_minutes) + ' دقايق قراية');
+    bits.push(arNum(secs.length) + ' أقسام');
+    if ((camp.sources || []).length) bits.push(arNum(camp.sources.length) + ' مصدر');
     if (camp.meta) bits.push(esc(camp.meta));
-    if (bits.length) h += '<p class="cp-meta">' + bits.join(' · ') + '</p>';
-    h += '</div>';
-    (camp.sections || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).forEach(function (sec) {
-      h += '<section class="cp-sec" id="sec-' + esc(sec.id) + '">';
-      h += '<div class="cp-sechead"><span class="cp-secnum">' + arNum(sec.order || 0) + '</span><h3>' + esc(sec.title) + '</h3></div>';
+    h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
+    if (opts.pdf) h += '<p class="doc-dl"><a href="' + esc(opts.pdf) + '" download>نزّل الملف كـ PDF</a></p>';
+    h += '</header>';
+    h += numbersBand(figs);
+    h += tocHtml(secs);
+    secs.forEach(function (sec) {
+      h += '<section class="doc-sec" id="sec-' + esc(sec.id) + '">';
+      h += '<div class="sec-head"><span class="sec-n">' + arNum(sec.order || 0) + '</span><h2>' + esc(sec.title) + '</h2></div>';
       (sec.blocks || []).forEach(function (b) { h += block(camp, b); });
       if (sec.id === 'measure') h += reviewBlock(camp);
+      figs.filter(function (f) { return f.section === sec.id; }).forEach(function (f) { h += figureBlock(slug, f); });
       h += '</section>';
     });
-    if (camp.safety_note) h += '<div class="cp-safety"><b>قبل ما تبدأ</b><span>' + esc(camp.safety_note) + '</span></div>';
-    return h;
+    if (camp.safety_note) h += '<p class="doc-note"><b>قبل ما تبدأ</b> ' + esc(camp.safety_note) + '</p>';
+    return h + '</article>';
   }
 
   function card(camp) {
