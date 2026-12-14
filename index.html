@@ -2431,15 +2431,15 @@ function viewStudy(){
 
 function viewMoney(){
   const t = moneyTotals();
-  let h = '<h1 class="h1">الفلوس</h1><p class="sub">مبلغ البداية + الدخل − المصروف = الرصيد، وكله من صفوفك انت.</p>';
-  h += '<div class="card">'+section('الرصيد','الرقم اللي فاضل دلوقتي.')+
+  let h = '<h1 class="h1">الفلوس</h1><p class="sub">مبلغ البداية + الدخل − المصروف = الرصيد.</p>';
+  h += '<div class="card">'+section('الرصيد')+
     '<div class="kpis"><div class="kpi big"><span>الرصيد الحالي</span><b>'+fmt(t.balance)+'</b></div></div>'+
     '<div class="kpis"><div class="kpi"><span>مبلغ البداية</span><b>'+fmt(t.start)+'</b></div><div class="kpi"><span>الدخل</span><b>'+fmt(t.inc)+'</b></div><div class="kpi"><span>المصروف</span><b>'+fmt(t.exp)+'</b></div></div></div>';
   const moves = (S.money||[]).length;
-  h += '<div class="card">'+section('الحركات','كل حركة بتاريخها، والرصيد بيتحسب منها.')+
+  h += '<div class="card">'+section('الحركات','كل حركة بتاريخها.')+
     '<div class="lcard"><button class="lopen" data-act="open-tx"><b>الحركات</b><span class="ltag">'+(moves?ard(moves)+' حركة':'مفيش حركات')+'</span></button></div></div>';
   const bN = (S.budget||[]).length;
-  h += '<div class="card">'+section('ميزانية الشهر','حد لكل بند، والمصروف بيتحسب من حركات الشهر.')+
+  h += '<div class="card">'+section('ميزانية الشهر','حد لكل بند.')+
     '<div class="lcard"><button class="lopen" data-act="open-bud"><b>بنود الميزانية</b><span class="ltag">'+(bN?ard(bN)+' بند':'مفيش بنود')+'</span></button></div></div>';
   return h;
 }
@@ -2751,8 +2751,8 @@ function pageSub(kind, it){
   if(kind==='day') return 'وجبات اليوم ده. اكتبها مرة واحدة وارجع لها.';
   if(kind==='tday') return 'تمارين اليوم ده من جدولك.';
   if(kind==='shop') return 'اللي خلص بيتشطب، والعداد بيقل لوحده.';
-  if(kind==='tx') return 'كل حركة بتاريخها، والرصيد بيتحسب منها.';
-  if(kind==='bud') return 'حد لكل بند، والمصروف بيتحسب من حركات الشهر.';
+  if(kind==='tx') return 'كل حركة بتاريخها.';
+  if(kind==='bud') return 'حد لكل بند.';
   if(kind==='person') return 'مين مستني إيه، ومعاده امتى.';
   if(kind==='dec') return 'الخيارات جنب بعض، وقيّم كل واحد من ٥.';
   if(kind==='tlog') return 'كل تسجيل وقت، ومعاه حذف.';
@@ -3309,8 +3309,8 @@ function viewTime(){
   const byArea = {};
   logs.forEach(function(x){ byArea[x.area] = (byArea[x.area] || 0) + num(x.mins); });
   const total = logs.reduce(function(a,x){ return a + num(x.mins); }, 0);
-  let h = '<h1 class="h1">الوقت</h1><p class="sub">وقتك رايح فين فعلاً، من اللي بتسجله انت.</p>';
-  h += '<div class="card">'+section('سجّل وقت','الحاجة وعدد الدقايق.')+
+  let h = '<h1 class="h1">الوقت</h1><p class="sub">وقتك رايح فين، من اللي بتسجله.</p>';
+  h += '<div class="card">'+section('سجّل وقت')+
     '<div class="frow"><div class="fld"><label>الحاجة</label><select id="tmArea">'+areaOptions()+'</select></div>'+
     '<div class="fld"><label>دقايق</label><input id="tmMins" type="number" min="1" placeholder="30"></div>'+
     '<button class="add fbtn" data-act="time-add">ضيف</button></div>'+
@@ -3326,7 +3326,7 @@ function viewTime(){
   h += '</div></div>';
   const last = (S.timelog||[]).slice(-8).reverse();
   if(last.length){
-    h += '<div class="card">'+section('آخر التسجيلات','كل التسجيلات في صفحة واحدة.')+
+    h += '<div class="card">'+section('آخر التسجيلات')+
       '<div class="lcard"><button class="lopen" data-act="open-tlog"><b>آخر التسجيلات</b><span class="ltag">'+ard((S.timelog||[]).length)+' تسجيل</span></button></div>';
     h += '<div class="list">';
     last.forEach(function(x){
