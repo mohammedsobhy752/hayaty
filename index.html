@@ -1734,6 +1734,7 @@ function localAnswer(text){
   }
   if(has(/عادات|عاده|لسه مفتوح|مفتوحه/)){
     const left = openHabitList.length;
+    if(!left && !doneHabitList.length) return {reply:'مفيش عادات مستحقة النهارده.'};
     const line = (doneHabitList.length? 'خلصت: ' + doneHabitList.map(function(h){ return '«'+h.name+'»'; }).join('، ') + '. ' : '') +
       (left ? ('فاضل ' + (left===1 ? 'عادة واحدة' : ard(left) + ' عادات') + ': ' + openHabitList.map(function(h){ return '«'+h.name+'»'; }).join('، ') + '.') : 'كله خلص.');
     return {reply: line};
