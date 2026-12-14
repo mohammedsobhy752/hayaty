@@ -294,6 +294,31 @@ REVIEW = r"""
 })();
 """
 
+SEARCH = r"""
+(function(){
+  S.people = [{id:'p1', name:'أحمد الشيمي', notes:''}];
+  S.decisions = [{id:'d1', text:'أسيب التدريب ولا لأ', date: iso()}];
+  S.journal = [{date: isoAfter(-1), did:'خلصت الفصل الأول', avoided:'', hard:''}];
+  S.space = {thoughts:[{id:'s1', text:'فكرة عن مشروع صغير', date: iso()}], ideas:[]};
+  S.study = [{id:'st1', name:'إحصاء', unit:'', target:0, done:0}];
+  S.inbox = [{id:'i1', text:'كلم الدكتور عن المشروع', date: iso()}];
+  function find(q){ return palItems().filter(function(x){ return x.t.indexOf(q) > -1; }); }
+  ok('البحث بيلاقي ناس', find('أحمد').length > 0, '');
+  ok('البحث بيلاقي قرار', find('التدريب').length > 0, '');
+  ok('البحث بيلاقي يومية', find('الفصل الأول').length > 0, '');
+  ok('البحث بيلاقي المساحة', find('مشروع صغير').length > 0, '');
+  ok('البحث بيلاقي مادة', find('إحصاء').length > 0, '');
+  ok('البحث بيلاقي الصندوق', find('كلم الدكتور').length > 0, '');
+  var p = find('أحمد')[0];
+  p.run();
+  ok('وضغط النتيجة بيفتح صفحة الشخص', PAGE && PAGE.kind === 'person' && PAGE.id === 'p1', PAGE ? PAGE.kind : 'none');
+  ok('والتاب بتاعه صح', TAB === 'people', TAB);
+  var d = find('التدريب')[0]; d.run();
+  ok('والقرار بيفتح صفحته', PAGE && PAGE.kind === 'dec', PAGE ? PAGE.kind : 'none');
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -307,4 +332,5 @@ SUITES = [
     ('camplinks', CAMPLINKS),
     ('backup', BACKUP),
     ('review', REVIEW),
+    ('search', SEARCH),
 ]
