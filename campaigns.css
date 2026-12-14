@@ -43,10 +43,10 @@
 
 /* نقطة بدليل */
 .cp-claim{margin:0 0 40px;padding:0}
-.cp-claimhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:10px;margin:0 0 14px}
-.cp-num{font-size:var(--t-micro);color:var(--accent);font-weight:700;letter-spacing:.06em}
-.cp-claimhead h4{margin:0;font-size:var(--t-h3);line-height:1.45;font-weight:600;flex:0 1 auto;max-width:var(--measure)}
-.cp-strength{font-size:var(--t-micro);color:var(--muted);border:1px solid var(--rule);border-radius:20px;padding:2px 9px;max-width:100%}
+.cp-claimhead{display:block;margin:0 0 12px}
+.cp-num{display:inline;margin-inline-end:9px;font-size:var(--t-micro);color:var(--accent);font-weight:700;letter-spacing:.06em}
+.cp-claimhead h4{display:inline;margin:0;font-size:var(--t-h3);line-height:1.5;font-weight:600}
+.cp-strength{display:inline-block;margin-top:10px;font-size:var(--t-micro);color:var(--muted);border:1px solid var(--rule);border-radius:20px;padding:2px 9px;max-width:100%}
 .cp-strength.strong{color:#cfe3cf;border-color:#2f4432}
 .cp-strength.moderate{color:#e6d9b8;border-color:#4a3f24}
 .cp-strength.mixed{color:var(--muted);border-color:var(--rule)}
