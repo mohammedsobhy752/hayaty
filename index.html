@@ -2667,7 +2667,14 @@ function loadCamp(slug, force){
   CAMP_LOADING[slug] = true;
   fetch('campaigns/' + encodeURIComponent(slug) + '.json', {cache:'no-store'})
     .then(function(r){ if(r.status === 404) return {error:'missing'}; if(!r.ok) throw new Error('http '+r.status); return r.json(); })
-    .then(function(c){ CAMP_DATA[slug] = c; delete CAMP_LOADING[slug]; render(); })
+    .then(function(c){
+      CAMP_DATA[slug] = c; delete CAMP_LOADING[slug]; render();
+      /* الأرقام والرسومات بتوصل مع الكمبين؛ لو مش موجودة الصفحة بتفضل زي ما هي */
+      fetch('campaigns/' + encodeURIComponent(slug) + '/figures.json', {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(f){ if(f && f.figures && CAMP_DATA[slug]){ CAMP_DATA[slug].__figures = f.figures; render(); } })
+        .catch(function(){});
+    })
     .catch(function(){ delete CAMP_LOADING[slug]; CAMP_DATA[slug] = {error:'net'}; render(); });
 }
 function campShareUrl(slug){ return location.origin + '/campaign.html?c=' + encodeURIComponent(slug); }
@@ -2902,7 +2909,7 @@ function pageBody(kind, it){
     let h = '<div class="cp-share"><button class="add" data-act="camp-share" data-id="'+esc(slug)+'">انسخ لينك المشاركة</button>'+
       (CAMP_COPIED ? '<span class="cp-toast">اتنسخ، ابعته لأي حد</span>' : '')+
       '<span class="cp-shareurl" data-raw>'+esc(campShareUrl(slug))+'</span></div>';
-    h += (window.CAMPAIGN ? CAMPAIGN.page(data) : '');
+    h += (window.CAMPAIGN ? CAMPAIGN.page(data, {slug: slug, figures: (data.__figures || []), pdf: 'campaigns/' + slug + '/campaign-' + slug + '.pdf'}) : '');
     return h;
   }
   if(kind==='gd'){
@@ -2918,7 +2925,7 @@ function viewItemPage(it){
   const kind = PAGE.kind;
   let h = '<button class="mini back" data-act="page-back">‹ رجوع</button>';
   h += '<p class="crumb">فوقه: '+esc(pageName(kind))+'</p>';
-  if(kind === 'camp') return h + '<div class="card">' + pageBody(kind,it) + '</div>';
+  if(kind === 'camp') return h + '<div class="campwrap">' + pageBody(kind,it) + '</div>';
   h += '<div class="card">'+section(pageTitle(kind,it), pageSub(kind,it))+pageBody(kind,it)+'</div>';
   return h;
 }
