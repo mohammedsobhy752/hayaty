@@ -124,12 +124,14 @@ def main(argv):
         if f or errs or not r.get('done'):
             failed_suites.append(name)
 
-    node = subprocess.run(['node', str(HERE / 'node' / 'push_rules.js')], capture_output=True, text=True)
-    print(('ok  ' if node.returncode == 0 else 'FAIL') + ' push-rules   ' + (node.stdout.strip().splitlines() or [''])[-1])
-    if node.returncode != 0:
-        print(node.stdout)
-        print(node.stderr[-800:])
-        failed_suites.append('push-rules')
+    for node_suite in ('push_rules', 'chat_rules'):
+        label = node_suite.replace('_', '-')
+        node = subprocess.run(['node', str(HERE / 'node' / (node_suite + '.js'))], capture_output=True, text=True)
+        print(('ok  ' if node.returncode == 0 else 'FAIL') + ' %-12s' % label + ' ' + (node.stdout.strip().splitlines() or [''])[-1])
+        if node.returncode != 0:
+            print(node.stdout)
+            print(node.stderr[-800:])
+            failed_suites.append(label)
 
     srv.shutdown()
     print('\n%d passed, %d failed' % (total_pass, total_fail))
