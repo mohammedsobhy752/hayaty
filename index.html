@@ -602,6 +602,8 @@ body.gated #rail,body.gated .topbar{display:none}
 .pitem.on,.pitem:hover{background:var(--accent-soft)}
 .pitem .k{margin-inline-start:auto;font-size:11px;color:var(--muted)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:45;align-items:flex-end}
+.datawarn{margin:0 0 14px; padding:11px 13px; border:1px solid #6a3d2a; background:#2a1a13; color:#f0d9c8; border-radius:12px; font-size:13px; line-height:1.7}
+.datawarn b{color:#fff; font-weight:600}
 .sheet.open{display:flex}
 .sheetbox{width:100%;background:#111116;border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:10px 12px 18px;max-height:70vh;overflow-y:auto}
 @media (max-width:900px){
@@ -609,11 +611,13 @@ body.gated #rail,body.gated .topbar{display:none}
   #rail{display:none}
   .topbar{padding:10px 12px;gap:8px}
   .topbar .search kbd{display:none}
-  main#view{padding:14px 12px 84px}
-  .mbar{display:flex;position:fixed;inset-inline:0;bottom:0;background:#0e0e12;border-top:1px solid var(--line);padding:6px 8px;gap:4px;z-index:30}
+  main#view{padding:14px 12px calc(84px + env(safe-area-inset-bottom))}
+  .mbar{display:flex;position:fixed;inset-inline:0;bottom:0;background:#0e0e12;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px;z-index:30}
   .mbar .mb{flex:1;text-align:center;font-size:11px;color:var(--muted);padding:6px 0;border-radius:9px;background:none;border:0;font-family:inherit}
   .mbar .mb.on{color:var(--accent);background:var(--accent-soft)}
   .asst{width:100%;max-width:100%}
+  /* iOS بيعمل zoom للصفحة لو خانة الإدخال أصغر من 16px */
+  input, select, textarea{font-size:16px !important}
 }
 
 /* ===== بلوكات الرئيسية ===== */
@@ -767,9 +771,23 @@ const KEY = 'hayaty.v1';
 function blank(){
   return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{},prayer:{city:'شبين الكوم',country:'Egypt',date:'',times:null}};
 }
+/* لو اللي في التخزين مش JSON سليم، منمسحوش وممنسيبش التطبيق يبدأ فاضي ويفوّت عليه:
+   بنحتفظ بنسخة خام تحت مفتاح تاني، والتطبيق يقول له إن فيه نسخة محفوظة. */
+let LOAD_TROUBLE = '';
 let S = (function(){
-  try { const r = localStorage.getItem(KEY); if(!r) return blank(); return migrate(Object.assign(blank(), JSON.parse(r))); }
-  catch(e){ return blank(); }
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e){ return blank(); }
+  if(!raw) return blank();
+  try {
+    return migrate(Object.assign(blank(), JSON.parse(raw)));
+  } catch(e){
+    try {
+      const bk = 'hayaty.backup.' + Date.now();
+      localStorage.setItem(bk, raw);
+      LOAD_TROUBLE = bk;
+    } catch(e2){ LOAD_TROUBLE = 'raw'; }
+    return blank();
+  }
 })();
 function migrate(d){
   if(!d.day) d.day = {open:null, log:[], endTime:'23:00'};
@@ -845,7 +863,16 @@ function migrate(d){
   if(!d.tasks) d.tasks = [];
   return d;
 }
-function saveLocalOnly(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let SAVE_FAILED = false;
+function saveLocalOnly(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(S));
+    if(SAVE_FAILED){ SAVE_FAILED = false; try{ render(); }catch(e){} }
+  }catch(e){
+    /* المساحة مليانة أو التخزين مقفول: بنقولها مرة ونفضل نحاول */
+    if(!SAVE_FAILED){ SAVE_FAILED = true; try{ render(); }catch(e2){} }
+  }
+}
 function save(){ saveLocalOnly(); if(window.FB && window.FB.push) window.FB.push(S); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function pad(x){ return x<10 ? '0'+x : ''+x; }
@@ -3515,6 +3542,13 @@ function setHash(){
   const want = '#/' + (typeof TAB==='string'?TAB:'today') + (PAGE ? ('/' + PAGE.kind + '-' + encodeURIComponent(PAGE.id)) : '');
   if(String(location.hash||'') !== want){ try{ history.replaceState(null,'',want); }catch(e){} }
 }
+function dataWarnHtml(){
+  if(!LOAD_TROUBLE && !SAVE_FAILED) return '';
+  const bits = [];
+  if(LOAD_TROUBLE) bits.push('اللي كان متحفظ مش اتقرأ، ومحتفظ بنسخة منه باسم <b>'+esc(LOAD_TROUBLE)+'</b>. متكتبش فوقه قبل ما تشوفها.');
+  if(SAVE_FAILED) bits.push('مش قادر أحفظ جديد: مساحة المتصفح مليانة أو التخزين مقفول. أي حاجة بتعملها دلوقتي مش محفوظة.');
+  return '<div class="datawarn">'+bits.join('<br>')+'</div>';
+}
 function render(){
   if(window.AUTH_GATE && window.AUTH_GATE !== 'ready'){
     const rl=document.getElementById('rail'); if(rl) rl.innerHTML='';
@@ -3538,7 +3572,7 @@ function render(){
   if(PENDING_NODE) pre += nodeReviewHtml();
   if(BELL_OPEN) pre += bellPanelHtml();
   if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
-  document.getElementById('view').innerHTML = body;
+  document.getElementById('view').innerHTML = dataWarnHtml() + body;
   if(ASST_OPEN) paintAsst();
   try{ setHash(); }catch(e){}
   startCountdown();
