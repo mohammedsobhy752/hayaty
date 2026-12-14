@@ -773,7 +773,7 @@ const MORE = [
 const KEY = 'hayaty.v1';
 
 function blank(){
-  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{},prayer:{city:'شبين الكوم',country:'Egypt',date:'',times:null}};
+  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{},recurring:[],prayer:{city:'شبين الكوم',country:'Egypt',date:'',times:null}};
 }
 /* لو اللي في التخزين مش JSON سليم، منمسحوش وممنسيبش التطبيق يبدأ فاضي ويفوّت عليه:
    بنحتفظ بنسخة خام تحت مفتاح تاني، والتطبيق يقول له إن فيه نسخة محفوظة. */
@@ -855,6 +855,7 @@ function snapRestore(key){
   alert('رجعت نسخة ' + dLabel(key.slice(SNAP_PREFIX.length)) + '.');
 }
 snapTake();
+try{ recurPost(); }catch(e){}
 function migrate(d){
   if(!d.day) d.day = {open:null, log:[], endTime:'23:00'};
   if(!d.day.log) d.day.log = [];
@@ -883,6 +884,7 @@ function migrate(d){
   if(!d.decisions) d.decisions = [];
   if(!d.timelog) d.timelog = [];
   if(!d.monthly) d.monthly = {};
+  if(!Array.isArray(d.recurring)) d.recurring = [];
   if(!d.qa) d.qa = [];
   if(!d.sleep) d.sleep = {bed:'23:00', wake:'07:00', log:{}};
   if(!d.sleep.log) d.sleep.log = {};
@@ -1112,6 +1114,42 @@ function areaPeriod(id, from, to){
     if(dd>0 && dd*2>=due.length) committed++;
   });
   return {habits:hs.length, slots, done, pct: slots ? Math.round(done/slots*100) : 0, committed, days:days.length};
+}
+/* المتكرر: لكل قاعدة، بنبص على كل شهر من بدايتها لحد الشهر الحالي،
+   ولو مفيش حركة ليها في الشهر ده بنضيفها. آمن يتنفذ كل مرة، مش بيكرر. */
+function recurPost(){
+  const rules = (S.recurring || []).filter(function(r){ return r && r.active !== false; });
+  if(!rules.length) return false;
+  const now = new Date();
+  const curYM = now.getFullYear() * 12 + now.getMonth();
+  let changed = false;
+  S.money = S.money || [];
+  rules.forEach(function(r){
+    const amount = num(r.amount);
+    if(!amount) return;
+    const start = String(r.from || iso()).slice(0, 7);
+    const sm = /^(\d{4})-(\d{2})$/.exec(start);
+    if(!sm) return;
+    let ym = Number(sm[1]) * 12 + (Number(sm[2]) - 1);
+    let guard = 0;
+    while(ym <= curYM && guard++ < 24){
+      const y = Math.floor(ym / 12), m = (ym % 12) + 1;
+      const key = y + '-' + (m < 10 ? '0' : '') + m;
+      const already = S.money.some(function(x){ return x.recur === r.id && String(x.date || '').slice(0, 7) === key; });
+      if(!already){
+        const day = Math.min(Math.max(1, num(r.day) || 1), 28);
+        S.money.push({
+          id: uid(), type: r.type === 'income' ? 'income' : 'expense', amount: amount,
+          date: key + '-' + (day < 10 ? '0' : '') + day, category: r.category || '', note: r.name || '', recur: r.id
+        });
+        changed = true;
+      }
+      if(key > String(r.last || '')) r.last = key;
+      ym++;
+    }
+  });
+  if(changed) saveLocalOnly();
+  return changed;
 }
 function moneyTotals(){
   let start=0, inc=0, exp=0;
@@ -2588,6 +2626,18 @@ function viewMoney(){
   const moves = (S.money||[]).length;
   h += '<div class="card">'+section('الحركات','كل حركة بتاريخها.')+
     '<div class="lcard"><button class="lopen" data-act="open-tx"><b>الحركات</b><span class="ltag">'+(moves?ard(moves)+' حركة':'مفيش حركات')+'</span></button></div></div>';
+  const recs = (S.recurring||[]);
+  h += '<div class="card">'+section('المتكرر','إيجار ونت واشتراكات: بتتحسب لوحدها كل شهر.')+
+    '<div class="frow"><div class="fld"><label>الحاجة</label><input id="rName" placeholder="النت"></div>'+
+    '<div class="fld"><label>المبلغ</label><input id="rAmt" type="number" min="1" placeholder="٣٠٠"></div>'+
+    '<div class="fld"><label>يوم الشهر</label><input id="rDay" type="number" min="1" max="28" placeholder="١"></div></div>'+
+    '<button class="add fbtn" data-act="add-recur">ضيف</button>'+
+    (recs.length ? '<div class="list">'+recs.map(function(r){
+        return '<div class="item"><span class="tname">'+esc(r.name||'')+' · '+fmt(num(r.amount))+'</span>'+
+          '<span class="tag">يوم '+ard(num(r.day)||1)+'</span>'+
+          '<button class="del" data-act="del-recur" data-id="'+esc(r.id)+'">حذف</button></div>';
+      }).join('')+'</div>' : '<p class="empty">مفيش حاجة متكررة.</p>')+'</div>';
+
   const bN = (S.budget||[]).length;
   h += '<div class="card">'+section('ميزانية الشهر','حد لكل بند.')+
     '<div class="lcard"><button class="lopen" data-act="open-bud"><b>بنود الميزانية</b><span class="ltag">'+(bN?ard(bN)+' بند':'مفيش بنود')+'</span></button></div></div>';
@@ -4174,6 +4224,16 @@ document.addEventListener('click', function(e){
     save(); render(); return;
   }
   if(act==='del-money'){ S.money = S.money.filter(x=>x.id!==id); save(); render(); return; }
+  if(act==='add-recur'){
+    const nm = (document.getElementById('rName').value||'').trim();
+    const am = num(document.getElementById('rAmt').value);
+    const dy = Math.min(Math.max(1, num(document.getElementById('rDay').value) || 1), 28);
+    if(!nm || !am) return;
+    S.recurring = S.recurring || [];
+    S.recurring.push({id:uid(), name:nm, amount:am, type:'expense', day:dy, from:iso(), last:'', active:true});
+    recurPost(); save(); render(); return;
+  }
+  if(act==='del-recur'){ S.recurring = (S.recurring||[]).filter(x=>x.id!==id); save(); render(); return; }
   if(act==='add-budget'){
     const nm = (document.getElementById('bName').value||'').trim();
     const lim = num(document.getElementById('bLimit').value);
