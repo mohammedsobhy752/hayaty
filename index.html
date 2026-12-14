@@ -2260,6 +2260,7 @@ function viewToday(){
   }
 
   h += cardNumbers();
+  h += monthCompareHtml();
 
   /* حاجات عدّى معادها ومحدش قفلها: مش بتختفي، بتتعرض هنا */
   const overdueTasks = S.tasks.filter(function(t){
@@ -3403,6 +3404,59 @@ function cardQA(){
   });
   h += '</div>';
   return h;
+}
+/* شهر مقابل شهر: نفس التلات أرقام في الشهر ده والشهر اللي فات */
+function monthSpan(ym){
+  const out = [];
+  const [y, m] = ym.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  for(let d = 1; d <= last; d++){
+    out.push(ym + '-' + (d < 10 ? '0' : '') + d);
+  }
+  return out;
+}
+function monthFigures(ym){
+  const days = monthSpan(ym);
+  let dueH = 0, doneH = 0, totT = 0, doneT = 0, spent = 0;
+  days.forEach(function(d){
+    (S.habits || []).forEach(function(x){ if(dueOn(x, d)){ dueH++; if(habitDone(x.id, d)) doneH++; } });
+  });
+  (S.tasks || []).forEach(function(x){
+    const d = String(x.start || '');
+    if(d.slice(0, 7) === ym){ totT++; if(habitDone(x.id, d)) doneT++; }
+  });
+  (S.money || []).forEach(function(m){
+    if(m.type === 'expense' && String(m.date || '').slice(0, 7) === ym) spent += num(m.amount);
+  });
+  return {
+    habitPct: dueH ? Math.round(doneH / dueH * 100) : null,
+    tasks: totT ? doneT : null,
+    spent: spent
+  };
+}
+function monthCompare(){
+  const t = iso();
+  const thisYm = t.slice(0, 7);
+  const d = new Date(Number(thisYm.slice(0, 4)), Number(thisYm.slice(5, 7)) - 1, 1);
+  d.setMonth(d.getMonth() - 1);
+  const lastYm = iso(d).slice(0, 7);
+  const a = monthFigures(thisYm), b = monthFigures(lastYm);
+  if(a.habitPct === null && b.habitPct === null && a.tasks === null && b.tasks === null && !a.spent && !b.spent) return null;
+  return {a: a, b: b};
+}
+function monthCompareHtml(){
+  const c = monthCompare();
+  if(!c) return '';
+  const cell = function(label, now, before, suffix){
+    const fmtv = function(v){ return v === null ? '—' : ard(v) + (suffix || ''); };
+    return '<span>' + label + ': <b>' + fmtv(now) + '</b> مقابل ' + fmtv(before) + '</span>';
+  };
+  return '<div class="card">' + section('الشهر ده مقابل اللي فات') +
+    '<div class="nrow">' +
+      cell('عادات', c.a.habitPct, c.b.habitPct, '٪') +
+      cell('مهام خلصتها', c.a.tasks, c.b.tasks, '') +
+      cell('مصروف', c.a.spent, c.b.spent, ' جنيه') +
+    '</div></div>';
 }
 function cardNumbers(){
   const t = iso();
