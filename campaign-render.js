@@ -213,8 +213,9 @@
     h += '<header class="doc-head">';
     if (camp.kicker) h += '<p class="doc-kicker">' + esc(camp.kicker) + '</p>';
     h += '<h1 class="doc-title">' + esc(camp.title) + '</h1>';
-    var lead = pick(camp.subtitle, camp.lede, '');
+    var lead = pick(camp.subtitle, '', '');
     if (lead) h += '<p class="doc-lead">' + esc(lead) + '</p>';
+    if (camp.lede && camp.lede !== lead) h += '<p class="doc-lede">' + esc(camp.lede) + '</p>';
     var bits = [];
     if (camp.reading_minutes) bits.push(arNum(camp.reading_minutes) + ' دقايق قراية');
     bits.push(arNum(secs.length) + ' أقسام');
