@@ -1,0 +1,23 @@
+{
+  "day": {"open": null, "log": [], "endTime": "23:00"},
+  "tree": [
+    {"id": "y1", "level": "year", "area": "study", "text": "أخلص سنة تانية هندسة", "date": "", "parent": null, "done": false},
+    {"id": "q1", "level": "quarter", "area": "study", "text": "أخلص ٤ مواد", "date": "", "parent": "y1", "done": false},
+    {"id": "d1", "level": "day", "area": "study", "text": "تسليم التقرير", "date": "2026-12-10", "parent": "q1", "done": false}
+  ],
+  "habits": [
+    {"id": "h1", "name": "الجيم", "area": "body", "repeat": {"type": "daily"}, "start": "2026-11-01"},
+    {"id": "h2", "name": "قرآن جزء", "area": "soul", "repeat": {"type": "daily"}, "start": "2026-11-01"}
+  ],
+  "tasks": [
+    {"id": "t1", "name": "تسليم التقرير", "area": "study", "start": "2026-12-10", "repeat": {"type": "once"}}
+  ],
+  "appts": [
+    {"id": "a1", "name": "دكتور أسنان", "when": "2026-12-14T12:00", "remind": 30}
+  ],
+  "log": {},
+  "bell": {"off": {}, "types": {}},
+  "prayer": {"city": "شبين الكوم", "country": "Egypt", "date": "", "times": null},
+  "reading": {"book": "", "target": 20, "pages": {}},
+  "reviews": []
+}
