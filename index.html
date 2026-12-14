@@ -618,6 +618,9 @@ body.gated #rail,body.gated .topbar{display:none}
   .asst{width:100%;max-width:100%}
   /* iOS بيعمل zoom للصفحة لو خانة الإدخال أصغر من 16px */
   input, select, textarea{font-size:16px !important}
+  /* مربع تعليم العادة ٢٢px: مساحة اللمس بتكبر لـ٤٤px من غير ما الشكل يتغيّر */
+  .chk2{position:relative}
+  .chk2::after{content:'';position:absolute;inset:-11px;border-radius:12px}
 }
 
 /* ===== بلوكات الرئيسية ===== */
@@ -3545,7 +3548,7 @@ function setHash(){
 function dataWarnHtml(){
   if(!LOAD_TROUBLE && !SAVE_FAILED) return '';
   const bits = [];
-  if(LOAD_TROUBLE) bits.push('اللي كان متحفظ مش اتقرأ، ومحتفظ بنسخة منه باسم <b>'+esc(LOAD_TROUBLE)+'</b>. متكتبش فوقه قبل ما تشوفها.');
+  if(LOAD_TROUBLE) bits.push('اللي كان متحفظ مش اتقرأ، ومحتفظ بنسخة منه في المتصفح باسم <b data-raw dir="ltr" style="display:inline-block">'+esc(LOAD_TROUBLE)+'</b>. متكتبش فوقه قبل ما تشوفها.');
   if(SAVE_FAILED) bits.push('مش قادر أحفظ جديد: مساحة المتصفح مليانة أو التخزين مقفول. أي حاجة بتعملها دلوقتي مش محفوظة.');
   return '<div class="datawarn">'+bits.join('<br>')+'</div>';
 }
@@ -4099,12 +4102,23 @@ document.addEventListener('change', function(e){
   if(el.id==='importFile' && el.files && el.files[0]){
     const rd = new FileReader();
     rd.onload = function(){
-      try {
-        const d = JSON.parse(rd.result);
-        S = migrate(Object.assign(blank(), d));
-        save(); render();
-        alert('تم استيراد النسخة.');
-      } catch(err){ alert('الملف مش صالح.'); }
+      let d = null;
+      try { d = JSON.parse(rd.result); } catch(err){ alert('الملف مش صالح.'); return; }
+      /* أي JSON كان بيتقبل ويستبدل كل حاجة: ملف غلط أو {} كان بيمسح الداتا كلها.
+         دلوقتي لازم يبان إنه نسخة من التطبيق، وبنحتفظ بنسخة من اللي عندك الأول. */
+      const KNOWN = ['tree','habits','tasks','day','log','appts','study','exams','money','budget','journal','reviews','inbox','timelog','sessions','qa','topics'];
+      const looks = d && typeof d === 'object' && !Array.isArray(d) &&
+        KNOWN.some(function(k){ return d[k] !== undefined && d[k] !== null; });
+      if(!looks){ alert('الملف ده مش نسخة من التطبيق. مفيش حاجة اتغيرت.'); return; }
+      const cnt = function(k){ return Array.isArray(d[k]) ? d[k].length : 0; };
+      const msg = 'النسخة فيها ' + ard(cnt('tree')+cnt('habits')+cnt('tasks')+cnt('appts')) + ' حاجة في الشغل، و' +
+        ard(cnt('money')+cnt('budget')) + ' في الفلوس، و' + ard(cnt('study')+cnt('exams')+cnt('qa')) + ' في المذاكرة.\n' +
+        'هتستبدل اللي عندك دلوقتي. نسخة من اللي عندك هتتحفظ في المتصفح. نكمل؟';
+      if(!confirm(msg)) return;
+      try { localStorage.setItem('hayaty.backup.' + Date.now(), JSON.stringify(S)); } catch(e){}
+      S = migrate(Object.assign(blank(), d));
+      save(); render();
+      alert('تم استيراد النسخة.');
     };
     rd.readAsText(el.files[0]);
   }
