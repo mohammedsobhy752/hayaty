@@ -3326,7 +3326,8 @@ function viewGuide(){
   let h = '';
   h += '<div class="card gsearchcard"><input id="guideSearch" class="gsearch" type="search" placeholder="دوّر على أي حاجة" autocomplete="off">'+
        '<p class="gnoresult" id="gNoResult" hidden>مفيش سطر في الدليل فيه الكلمة دي.</p></div>';
-  h += '<div class="card">'+section('أقسام الدليل','كل قسم بيفتح صفحته.')+'<div class="list">';
+  h += '<div class="card" id="gResults" hidden></div>';
+  h += '<div class="card" id="gList">'+section('أقسام الدليل','كل قسم بيفتح صفحته.')+'<div class="list">';
   G.forEach(g=>{
     h += '<div class="lcard"><button class="lopen" data-act="open-gd" data-id="'+esc(g[0])+'"><b>'+esc(g[0])+'</b><span class="ltag">'+ard(g[1].length)+' سطر</span></button></div>';
   });
@@ -4505,17 +4506,29 @@ document.addEventListener('keydown', function(e){
 document.addEventListener('input', function(e){
   const el = e.target;
   if(el.id === 'guideSearch'){
+    /* البحث بيقرا كل سطور الدليل وبيعرض اللي فيه الكلمة، مش بيستخبى في الصفحة الحالية */
     const q = (el.value||'').trim().toLowerCase();
-    let shown = 0;
-    document.querySelectorAll('.grow[data-g]').forEach(function(row){
-      const hit = !q || row.getAttribute('data-g').indexOf(q) > -1;
-      row.hidden = !hit; if(hit) shown++;
+    const box = document.getElementById('gResults');
+    const list = document.getElementById('gList');
+    const none = document.getElementById('gNoResult');
+    if(!q){
+      if(box){ box.hidden = true; box.innerHTML = ''; }
+      if(list) list.hidden = false;
+      if(none) none.hidden = true;
+      return;
+    }
+    let out = '', n = 0;
+    GUIDE_DATA.forEach(function(g){
+      (g[1]||[]).forEach(function(r){
+        const hay = (g[0] + ' ' + r[0] + ' ' + r[1]).toLowerCase();
+        if(hay.indexOf(q) === -1) return;
+        n++;
+        out += '<div class="grow" data-g="'+esc(hay)+'"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>';
+      });
     });
-    document.querySelectorAll('.gcard').forEach(function(card){
-      const any = Array.prototype.some.call(card.querySelectorAll('.grow[data-g]'), function(r){ return !r.hidden; });
-      card.hidden = !any;
-    });
-    const none = document.getElementById('gNoResult'); if(none) none.hidden = shown > 0;
+    if(box){ box.innerHTML = out; box.hidden = n === 0; }
+    if(list) list.hidden = n > 0;
+    if(none) none.hidden = n > 0;
     return;
   }
   if(el.id && el.id.indexOf('sp-thoughts-')===0){ const e = S.space.thoughts.find(x=>x.id===el.id.slice(12)); if(e){ e.text = el.value; save(); } return; }
