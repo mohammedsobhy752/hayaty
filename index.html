@@ -2843,8 +2843,8 @@ function coachTips(node){
 function viewSelf(){
   const today = iso();
   const j = journalFor(today) || {did:'', avoided:'', hard:''};
-  let h = '<h1 class="h1">شخصيتي</h1><p class="sub">أسئلة عنك، ومراجعة كل ٣ أيام.</p>';
-  h += '<div class="card">'+section('مين أنا','كل سؤال بيفتح صفحته. جاوب في سطر أو سطرين، وبيتحفظ على جهازك بس.')+'<div class="list">';
+  let h = '<h1 class="h1">شخصيتي</h1><p class="sub">أسئلة عنك.</p>';
+  h += '<div class="card">'+section('مين أنا','جاوب في سطر أو سطرين. بيتحفظ على جهازك بس.')+'<div class="list">';
   PROFILE_Q.forEach(function(q){
     const ans = profileGet(q.id);
     h += '<div class="lcard"><button class="lopen" data-act="open-pq" data-id="'+q.id+'"><b>'+esc(q.q.split('؟')[0])+'</b>'+
@@ -2855,7 +2855,7 @@ function viewSelf(){
   if(checkinDue()){
     const from = (function(){ const d=new Date(); d.setDate(d.getDate()-2); return iso(d); })();
     h += '<div class="card" id="reviewCard">'+section('مراجعة آخر ٣ أيام','عدّى ٣ أيام. اتكلم عنهم مرة واحدة، وخلاص.')+
-      '<p class="savehint">من '+from+' لـ '+today+'</p>'+
+      '<p class="savehint">من '+dLabel(from)+' لـ '+dLabel(today)+'</p>'+
       '<div class="qbox"><label>إيه اللي مشي كويس فيهم</label><textarea id="j-did" rows="2" placeholder="...">'+esc(j.did)+'</textarea></div>'+
       '<div class="qbox"><label>إيه اللي اتجنبته</label><textarea id="j-avoided" rows="2" placeholder="...">'+esc(j.avoided)+'</textarea></div>'+
       '<div class="qbox"><label>إيه اللي كان صعب</label><textarea id="j-hard" rows="2" placeholder="...">'+esc(j.hard)+'</textarea></div>'+
@@ -2874,7 +2874,7 @@ function viewSelf(){
       : '<p class="empty">لسه مفيش يوميات.</p>')+'</div>';
 
   const obs = personalityRead();
-  h += '<div class="card">'+section('قراية شخصيتك','كل سطر جاي من أيامك انت، وتحته الأدلة. مفيش استنتاج من غير دليل.')+
+  h += '<div class="card">'+section('قراية شخصيتك','كل سطر جاي من أيامك انت، وتحته الأدلة.')+
     (obs.length ? obs.map(o=>'<div class="obs"><p class="otext">'+esc(o.text)+'</p>'+
       '<div class="oev">'+o.ev.map(e=>'<span class="evi">'+esc(dLabel(e.date))+' · «'+esc(e.phrase)+'»</span>').join('')+'</div>'+
       '<span class="ocount">'+o.count+' يوم</span></div>').join('')
@@ -2885,11 +2885,10 @@ function viewSelf(){
 
 
 function viewTopics(){
-  let h = '<h1 class="h1">المواضيع</h1><p class="sub">حاجات عايز تتقنها، ولكل واحدة طريقة تتبعها كل مرة.</p>';
-  h += '<div class="card">'+section('موضوع جديد','اكتب الاسم، وبعدها ليه مهم وطريقتك فيه.')+
+  let h = '<h1 class="h1">المواضيع</h1><p class="sub">حاجات عايز تتقنها، لكل واحدة طريقتها.</p>';
+  h += '<div class="card">'+section('موضوع جديد','اكتب الاسم بس، والباقي جوه الموضوع.')+
     '<div class="frow"><div class="fld"><label>الموضوع</label><input id="tpName" placeholder="مثال: الإنجليزية"></div>'+
     '<button class="add fbtn" data-act="add-topic">إضافة</button></div></div>';
-  if(!S.topics.length) h += '<div class="card"><p class="empty">مفيش مواضيع. ضيف أول واحد فوق.</p></div>';
   h += '<div class="card">'+section('مواضيعك')+'<div class="list">';
   if(!S.topics.length) h += '<p class="empty">مفيش مواضيع لسه.</p>';
   S.topics.forEach(t=>{
@@ -3238,10 +3237,11 @@ function copyFlash(btn){
 }
 
 function viewSpace(){
-  function listOf(kind, title, line, ph){
+  function listOf(kind, title, line, ph, lb){
     const arr = S.space[kind] || [];
     let h = '<div class="card">'+section(title, line)+
-      '<div class="row"><input id="sp-new-'+kind+'" placeholder="'+ph+'"><button class="add" data-act="add-space" data-kind="'+kind+'">إضافة</button></div>'+
+      '<div class="frow"><div class="fld"><label>'+lb+'</label><input id="sp-new-'+kind+'" placeholder="'+ph+'"></div>'+
+      '<button class="add fbtn" data-act="add-space" data-kind="'+kind+'">إضافة</button></div>'+
       '<div class="list">';
     if(!arr.length) h += '<p class="empty">لسه فاضي.</p>';
     arr.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(e=>{
@@ -3252,8 +3252,8 @@ function viewSpace(){
     return h;
   }
   let h = '<h1 class="h1">المساحة الحرة</h1><p class="sub">خواطر وأفكار، من غير قواعد ولا ترتيب.</p>';
-  h += listOf('thoughts','خواطر','أي حاجة في دماغك، من غير ترتيب ولا قواعد. بتتحفظ لوحدها.','اكتب خاطرة...');
-  h += listOf('ideas','أفكار','أفكار عايز تحتفظ بيها. لما تجهز، حوّلها للصندوق وحددها تحت هدف بعدين.','اكتب فكرة...');
+  h += listOf('thoughts','خواطر','أي حاجة في دماغك، من غير ترتيب ولا قواعد.','اكتب خاطرة...','خاطرة جديدة');
+  h += listOf('ideas','أفكار','أفكار عايز تحتفظ بيها. حوّلها للصندوق لما تجهز.','اكتب فكرة...','فكرة جديدة');
   return h;
 }
 
