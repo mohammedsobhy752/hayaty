@@ -287,6 +287,14 @@ textarea#rev-monthly{margin-top:8px}
 .moreitem{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-family:inherit;cursor:pointer;text-align:start}
 .moreitem b{font-size:15px;color:var(--ink)}
 .moreitem span{font-size:12px;color:var(--muted)}
+.devitem{padding:11px 0;border-bottom:1px solid var(--line)}
+.devitem:last-child{border-bottom:0;padding-bottom:0}
+.devrow{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.devrow .badge{margin-inline-start:0}
+.devrow .when{font-size:11.5px;color:var(--muted);margin-inline-start:auto}
+.devtext{margin:0;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.devbad{color:var(--danger)}
+.devretry{margin-top:7px}
 button.mini.back{margin-bottom:10px}
 .cdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
 .cdrow .cd{margin-top:0;border-top:none;padding-top:0;flex:1 1 auto}
@@ -825,7 +833,7 @@ const MORE = [
 const KEY = 'hayaty.v1';
 
 function blank(){
-  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{},recurring:[],prayer:{city:'شبين الكوم',country:'Egypt',date:'',times:null}};
+  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{},recurring:[],prayer:{city:'شبين الكوم',country:'Egypt',date:'',times:null},dev:[]};
 }
 /* لو اللي في التخزين مش JSON سليم، منمسحوش وممنسيبش التطبيق يبدأ فاضي ويفوّت عليه:
    بنحتفظ بنسخة خام تحت مفتاح تاني، والتطبيق يقول له إن فيه نسخة محفوظة. */
@@ -3732,12 +3740,12 @@ function cardMonthly(){
   return h;
 }
 
-const VIEWS = {campaigns:viewCampaigns, more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide};
+const VIEWS = {campaigns:viewCampaigns, more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide, dev:viewDev};
 let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
 
 /* ===== الشكل الجديد: الشريط الجانبي، لوحة الأوامر، لوحة المساعد ===== */
 const RAIL=[{id:'today',name:'الرئيسية'},{id:'goals',name:'الأهداف'},{id:'areas',name:'العادات'},{id:'study',name:'المذاكرة'},{id:'money',name:'الفلوس'},{id:'topics',name:'المواضيع'},{id:'self',name:'شخصيتي'},{id:'space',name:'المساحة الحرة'},{id:'reports',name:'المراجعة'},{id:'campaigns',name:'الكمبينز'}];
-const RAILTOOLS=[{id:'session',name:'جلسة شغل'},{id:'food',name:'الأكل'},{id:'train',name:'الرياضة'},{id:'people',name:'الالتزامات'},{id:'decisions',name:'القرارات'},{id:'time',name:'الوقت'},{id:'guide',name:'الدليل'},{id:'more',name:'كل الأدوات'}];
+const RAILTOOLS=[{id:'session',name:'جلسة شغل'},{id:'food',name:'الأكل'},{id:'train',name:'الرياضة'},{id:'people',name:'الالتزامات'},{id:'decisions',name:'القرارات'},{id:'time',name:'الوقت'},{id:'guide',name:'الدليل'},{id:'dev',name:'المطور'},{id:'more',name:'كل الأدوات'}];
 let ASST_OPEN=false, PAL_OPEN=false, PAL_ITEMS=[], PAL_IDX=0, SHEET_OPEN=false;
 function renderRail(active){
   const rl=document.getElementById('rail'); if(!rl) return;
@@ -3956,6 +3964,87 @@ function viewMore(){
   return h;
 }
 
+/* ---------- تاب المطور: رسالة بتوصل لإنستنكت على طول ---------- */
+const DEV_TOPIC = 'hayaty-ms-1f9a06ffa08c47cc832c';
+function devList(){ if(!Array.isArray(S.dev)) S.dev = []; return S.dev; }
+function devEff(m){
+  if(m.state==='sent') return 'sent';
+  if(m.state==='failed') return 'failed';
+  if(Date.now() - Date.parse(m.at||'') > 30000) return 'failed';
+  return 'sending';
+}
+function devLabel(m){
+  const e = devEff(m);
+  if(e==='sent') return 'وصل';
+  if(e==='failed') return 'لم يوصل';
+  return 'بيتبعت…';
+}
+function devWhen(m){
+  try{
+    const d = new Date(m.at);
+    const t = d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    const day = d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
+    return day + ' · ' + t;
+  }catch(e){ return ''; }
+}
+function devPost(m){
+  const body = JSON.stringify({id:m.id, at:m.at, text:m.text});
+  return fetch('https://ntfy.sh/' + DEV_TOPIC, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain; charset=utf-8'},
+    body:body
+  }).then(function(r){
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return true;
+  });
+}
+function devSend(id){
+  const list = devList();
+  let m = null;
+  if(id){ m = list.filter(function(x){ return x.id===id; })[0]; }
+  else {
+    const el = document.getElementById('devText');
+    const v = el ? String(el.value||'').trim() : '';
+    if(!v) return;
+    m = {id:uid(), text:v, at:new Date().toISOString(), state:'sending', tries:0};
+    list.unshift(m);
+    if(el) el.value = '';
+  }
+  if(!m) return;
+  m.state = 'sending'; m.at = new Date().toISOString(); m.tries = (m.tries||0) + 1; m.err = '';
+  save(); if(TAB==='dev') render();
+  devPost(m).then(function(){
+    m.state = 'sent'; m.sentAt = new Date().toISOString(); m.err = '';
+    save(); if(TAB==='dev') render();
+  }).catch(function(err){
+    m.state = 'failed'; m.err = String((err && err.message) || err || '').slice(0,90);
+    save(); if(TAB==='dev') render();
+  });
+}
+function viewDev(){
+  const list = devList();
+  let h = '<h1 class="h1">المطور</h1><p class="sub">اكتب اللي عايزه، بيوصلني على طول.</p>';
+  h += '<div class="card"><div class="frow"><div class="fld"><label>رسالتك</label>'+
+       '<textarea id="devText" rows="4" placeholder="اكتب المشكلة أو الحاجة اللي عايزها"></textarea></div></div>'+
+       '<div class="frow"><button class="add fbtn" data-act="dev-send">إرسال</button></div></div>';
+  if(!list.length){
+    h += '<div class="card"><p class="sub" style="margin:0">مفيش رسايل لسه.</p></div>';
+    return h;
+  }
+  h += '<div class="card">';
+  list.forEach(function(m){
+    const e = devEff(m);
+    h += '<div class="devitem">'+
+      '<div class="devrow"><span class="badge'+(e==='failed'?' devbad':'')+'">'+devLabel(m)+'</span>'+
+      '<span class="when">'+esc(devWhen(m))+'</span></div>'+
+      '<p class="devtext">'+esc(m.text)+'</p>'+
+      (e==='failed' ? '<button class="mini devretry" data-act="dev-retry" data-id="'+m.id+'">إعادة المحاولة</button>' : '')+
+    '</div>';
+  });
+  h += '</div>';
+  return h;
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click', function(e){
   const el = e.target.closest('[data-act]');
@@ -3972,6 +4061,8 @@ document.addEventListener('click', function(e){
   if(act==='goal-filter'){ GOAL_FILTER = id; GOAL_SEL = null; render(); return; }
   if(act==='hab-filter'){ HAB_FILTER = id; render(); return; }
   if(act==='tab'){ TAB = id; ADD_UNDER = null; closePal(); closeSheet(); render(); return; }
+  if(act==='dev-send'){ e.preventDefault(); devSend(null); return; }
+  if(act==='dev-retry'){ e.preventDefault(); devSend(id); return; }
   if(act==='capture'){
     const v = (document.getElementById('capText').value||'').trim();
     if(!v) return;
