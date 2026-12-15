@@ -811,11 +811,11 @@ const MAIN_TABS = [
   {id:'reports',name:'المراجعة'}
 ];
 const MORE = [
-  {id:'chat',   name:'المساعد',   line:'بتتكلم معاه، بيختبرك وبيتختبر، من صفوفك بس'},
-  {id:'session',name:'جلسة شغل',  line:'تقول بتعمل إيه، والعداد يمشي، والتطبيق يغذّيك بأسئلة ووقفات'},
+  {id:'chat',   name:'المساعد',   line:'بتتكلم معاه، وبيتذكر من صفوفك'},
+  {id:'session',name:'جلسة شغل',  line:'تقول بتعمل إيه، والعداد يمشي'},
   {id:'goals',  name:'الأهداف',   line:'شجرة: سنة ← ربع ← أسبوع ← مهام يومية'},
   {id:'areas',  name:'العادات',   line:'العادات والمحاور السبعة'},
-  {id:'self',   name:'شخصيتي',    line:'أسئلة عنك، مراجعة آخر ٣ أيام، وقراية بأدلة'},
+  {id:'self',   name:'شخصيتي',    line:'أسئلة عنك، وقراية بأدلة'},
   {id:'topics', name:'مواضيع',    line:'حاجات عايز تتقنها، بطريقة ثابتة لكل واحدة'},
   {id:'space',  name:'مساحة حرة',  line:'خواطر وأفكار، من غير قواعد'},
   {id:'study',  name:'المذاكرة',  line:'مواد ومستهدف ومنجز وامتحانات'},
@@ -2684,7 +2684,7 @@ function viewMoney(){
     '<div class="frow"><div class="fld"><label>الحاجة</label><input id="rName" placeholder="النت"></div></div>'+
     '<div class="frow"><div class="fld"><label>المبلغ</label><input id="rAmt" type="number" min="1" placeholder="٣٠٠"></div>'+
     '<div class="fld"><label>يوم الشهر</label><input id="rDay" type="number" min="1" max="28" placeholder="١"></div></div>'+
-    '<div class="frow"><button class="add fbtn" data-act="add-recur">ضيف</button></div>'+
+    '<div class="frow"><button class="add fbtn" data-act="add-recur">إضافة</button></div>'+
     (recs.length ? '<div class="list">'+recs.map(function(r){
         return '<div class="item"><span class="tname">'+esc(r.name||'')+' · '+fmt(num(r.amount))+'</span>'+
           '<span class="tag">يوم '+ard(num(r.day)||1)+'</span>'+
@@ -3043,7 +3043,7 @@ function pageBody(kind, it){
     plan.forEach(function(ex){
       h += '<div class="trow"><span>'+esc(ex.name)+'</span><button class="del" data-act="train-del" data-id="'+ex.id+'" data-day="'+it.k+'">حذف</button></div>';
     });
-    h += '</div><div class="row"><input id="tr-'+it.k+'" placeholder="تمرين" autocomplete="off"><button class="mini" data-act="train-add" data-id="'+it.k+'">ضيف</button></div>';
+    h += '</div><div class="row"><input id="tr-'+it.k+'" placeholder="تمرين" autocomplete="off"><button class="mini" data-act="train-add" data-id="'+it.k+'">إضافة</button></div>';
     return h;
   }
   if(kind==='day'){
@@ -3055,7 +3055,7 @@ function pageBody(kind, it){
   }
   if(kind==='shop'){
     const shop = S.shop||[];
-    let h = '<div class="row"><input id="shopName" placeholder="حاجة تشتريها" autocomplete="off"><button class="add" data-act="shop-add">ضيف</button></div><div class="list">';
+    let h = '<div class="row"><input id="shopName" placeholder="حاجة تشتريها" autocomplete="off"><button class="add" data-act="shop-add">إضافة</button></div><div class="list">';
     if(!shop.length) h += '<p class="empty">مفيش حاجات في القايمة.</p>';
     shop.forEach(function(x){
       h += '<div class="crow"><button class="chk2'+(x.done?' on':'')+'" data-act="shop-toggle" data-id="'+x.id+'">'+(x.done?'✓':'')+'</button><span class="tname">'+esc(x.name)+'</span><button class="del" data-act="shop-del" data-id="'+x.id+'">حذف</button></div>';
@@ -3613,7 +3613,7 @@ function viewPeople(){
     '<div class="fld" style="flex:2 1 0"><label>مستني إيه</label><input id="ppWhat" placeholder="مثال: أبعته الملف" autocomplete="off"></div></div>'+
     '<div class="frow"><div class="fld"><label>المعاد</label><input id="ppDue" type="date"></div>'+
     '<div class="fld"><label>مين مستني</label><select id="ppDir"><option value="mine">هو مستني مني</option><option value="theirs">أنا مستني منه</option></select></div>'+
-    '<button class="add fbtn" data-act="person-add">ضيف</button></div>'+
+    '<button class="add fbtn" data-act="person-add">إضافة</button></div>'+
     '<p class="sline">'+(list.length ? ('فاضل '+ard(open.length)+' من '+ard(list.length)+'.') : 'مفيش التزامات مسجلة.')+'</p></div>';
   h += '<div class="card">'+section('اللي فاضل','كل التزام بيفتح صفحته.')+'<div class="list">';
   if(!open.length) h += '<p class="empty">مفيش حاجة فاضلة.</p>';
@@ -3639,7 +3639,8 @@ function viewDecisions(){
   const list = S.decisions || [];
   let h = '<h1 class="h1">القرارات</h1><p class="sub">الخيارات جنب بعض، وكل واحد بتقييمه.</p>';
   h += '<div class="card">'+section('قرار جديد','اكتب القرار، وبعدها ضيف الخيارات.')+
-    '<div class="row"><input id="dcTitle" placeholder="مثال: أذاكر فين؟" autocomplete="off"><button class="add" data-act="dec-add">ابدأ</button></div></div>';
+    '<div class="frow"><div class="fld"><label>القرار</label><input id="dcTitle" placeholder="مثال: أذاكر فين؟" autocomplete="off"></div>'+
+    '<button class="add fbtn" data-act="dec-add">ابدأ</button></div></div>';
   if(!list.length) h += '<div class="card"><p class="empty">مفيش قرارات مفتوحة.</p></div>';
   else {
     h += '<div class="card">'+section('قراراتك','كل قرار بيفتح صفحته: الخيارات جنب بعض والتقييم.')+'<div class="list">';
@@ -3665,7 +3666,7 @@ function viewTime(){
   h += '<div class="card">'+section('سجّل وقت')+
     '<div class="frow"><div class="fld"><label>الحاجة</label><select id="tmArea">'+areaOptions()+'</select></div>'+
     '<div class="fld"><label>دقايق</label><input id="tmMins" type="number" min="1" placeholder="٣٠"></div>'+
-    '<button class="add fbtn" data-act="time-add">ضيف</button></div>'+
+    '<button class="add fbtn" data-act="time-add">إضافة</button></div>'+
     '<p class="sline">'+(total ? ('آخر ٧ أيام: '+ard(total)+' دقيقة مسجلة.') : 'مفيش وقت مسجل في آخر ٧ أيام.')+'</p></div>';
   h += '<div class="card">'+section('التوزيع')+'<div class="rows">';
   if(!total) h += '<p class="empty">سجّل وقتك الأول، والتوزيع هيبان.</p>';
@@ -3946,7 +3947,8 @@ function render(){
   window.scrollTo(0,0);
 }
 function viewMore(){
-  let h = '<div class="card">'+section('المزيد','كل حاجة تانية موجودة هنا. مش اتحذف منها حاجة.')+'<div class="morelist">';
+  let h = '<h1 class="h1">المزيد</h1><p class="sub">كل حاجة تانية في التطبيق.</p>';
+  h += '<div class="card"><div class="morelist">';
   MORE.forEach(m=>{
     h += '<button class="moreitem" data-act="tab" data-id="'+m.id+'"><b>'+m.name+'</b><span>'+m.line+'</span></button>';
   });
