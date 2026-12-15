@@ -295,6 +295,8 @@ textarea#rev-monthly{margin-top:8px}
 .devtext{margin:0;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .devbad{color:var(--danger)}
 .devretry{margin-top:7px}
+.devreply{margin-top:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.devreply b{color:var(--accent);font-weight:600}
 button.mini.back{margin-bottom:10px}
 .cdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
 .cdrow .cd{margin-top:0;border-top:none;padding-top:0;flex:1 1 auto}
@@ -3946,6 +3948,7 @@ function render(){
   if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
   document.getElementById('view').innerHTML = dataWarnHtml() + body;
   if(ASST_OPEN) paintAsst();
+  if(TAB === 'dev') setTimeout(function(){ try{ devSync(); }catch(e){} }, 80);
   try{ setHash(); }catch(e){}
   startCountdown();
   if(TAB === 'session' && S.sess) sessClock(); else if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
@@ -3968,6 +3971,7 @@ function viewMore(){
 const DEV_TOPIC = 'hayaty-ms-1f9a06ffa08c47cc832c';
 function devList(){ if(!Array.isArray(S.dev)) S.dev = []; return S.dev; }
 function devEff(m){
+  if(m.state==='done' || m.state==='working' || m.state==='seen') return m.state;
   if(m.state==='sent') return 'sent';
   if(m.state==='failed') return 'failed';
   if(Date.now() - Date.parse(m.at||'') > 30000) return 'failed';
@@ -3975,10 +3979,39 @@ function devEff(m){
 }
 function devLabel(m){
   const e = devEff(m);
+  if(e==='done') return 'خلص';
+  if(e==='working') return 'شغال عليه';
+  if(e==='seen') return 'شفته';
   if(e==='sent') return 'وصل';
   if(e==='failed') return 'لم يوصل';
   return 'بيتبعت…';
 }
+/* بيرد على رسايله اللي جاية من بره (رد إنستنكت): كل رد رسالة على نفس القناة
+   بشكل {kind:'reply', replyTo, state, text}، وبنحطها تحت رسالته. */
+function devSync(){
+  return fetch('https://ntfy.sh/' + DEV_TOPIC + '/json?poll=1')
+    .then(function(r){ return r.ok ? r.text() : ''; })
+    .then(function(txt){
+      let changed = false;
+      String(txt||'').split('\n').forEach(function(line){
+        if(!line.trim()) return;
+        let env; try{ env = JSON.parse(line); }catch(e){ return; }
+        if(!env || env.event !== 'message' || !env.message) return;
+        let p; try{ p = JSON.parse(env.message); }catch(e){ return; }
+        if(!p || p.kind !== 'reply' || !p.replyTo) return;
+        const it = devList().filter(function(x){ return x.id===p.replyTo; })[0];
+        if(!it) return;
+        const st = (p.state==='done'||p.state==='working'||p.state==='seen') ? p.state : 'seen';
+        if(it.reply !== p.text || it.state !== st){ it.reply = String(p.text||''); it.state = st; changed = true; }
+      });
+      if(changed){ save(); if(TAB==='dev') render(); }
+      return changed;
+    })
+    .catch(function(){ return false; });
+}
+window.addEventListener('online', function(){
+  try{ devList().forEach(function(m){ if(devEff(m)==='failed') devSend(m.id); }); }catch(e){}
+});
 function devWhen(m){
   try{
     const d = new Date(m.at);
@@ -4038,6 +4071,7 @@ function viewDev(){
       '<div class="devrow"><span class="badge'+(e==='failed'?' devbad':'')+'">'+devLabel(m)+'</span>'+
       '<span class="when">'+esc(devWhen(m))+'</span></div>'+
       '<p class="devtext">'+esc(m.text)+'</p>'+
+      (m.reply ? '<div class="devreply"><b>إنستنكت:</b> '+esc(m.reply)+'</div>' : '')+
       (e==='failed' ? '<button class="mini devretry" data-act="dev-retry" data-id="'+m.id+'">إعادة المحاولة</button>' : '')+
     '</div>';
   });
