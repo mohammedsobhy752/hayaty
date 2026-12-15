@@ -3948,13 +3948,6 @@ function render(){
   if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
   document.getElementById('view').innerHTML = dataWarnHtml() + body;
   if(ASST_OPEN) paintAsst();
-  if(TAB === 'dev'){
-    setTimeout(function(){ try{ devSync(); }catch(e){} }, 80);
-    if(!window.DEV_TICK) window.DEV_TICK = setInterval(function(){
-      if(TAB !== 'dev'){ clearInterval(window.DEV_TICK); window.DEV_TICK = null; return; }
-      try{ devSync(); }catch(e){}
-    }, 60000);
-  } else if(window.DEV_TICK){ clearInterval(window.DEV_TICK); window.DEV_TICK = null; }
   try{ setHash(); }catch(e){}
   startCountdown();
   if(TAB === 'session' && S.sess) sessClock(); else if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
@@ -3973,12 +3966,17 @@ function viewMore(){
   return h;
 }
 
-/* ---------- تاب المطور: رسالة بتوصل لإنستنكت على طول ---------- */
-const DEV_TOPIC = 'hayaty-ms-1f9a06ffa08c47cc832c';
+/* ---------- تاب المطور: مسودة محلية بس ----------
+   مفيش أي إرسال دلوقتي. القناة العامة اللي كانت شغالة اتقفلت لأنها مش موثّقة:
+   أي حد يعرف اسمها يقدر يقرا ويكتب عليها، فمفيش طريقة نتأكد إن اللي وصل منها
+   هو اللي كتبه. لحد ما يبقى فيه مسار موثّق بجلسة حسابه، الرسايل بتفضل على
+   الجهاز بحالة «مش اتبعتت» ومفيش أي حاجة بتطلع من التليفون. */
+const DEV_SEND_ON = false;
 function devList(){ if(!Array.isArray(S.dev)) S.dev = []; return S.dev; }
 function devEff(m){
   if(m.state==='done' || m.state==='working' || m.state==='seen') return m.state;
   if(m.state==='sent') return 'sent';
+  if(m.state==='held') return 'held';
   if(m.state==='failed') return 'failed';
   if(Date.now() - Date.parse(m.at||'') > 30000) return 'failed';
   return 'sending';
@@ -3989,35 +3987,10 @@ function devLabel(m){
   if(e==='working') return 'شغال عليه';
   if(e==='seen') return 'شفته';
   if(e==='sent') return 'وصل';
+  if(e==='held') return 'مش اتبعتت';
   if(e==='failed') return 'لم يوصل';
   return 'بيتبعت…';
 }
-/* بيرد على رسايله اللي جاية من بره (رد إنستنكت): كل رد رسالة على نفس القناة
-   بشكل {kind:'reply', replyTo, state, text}، وبنحطها تحت رسالته. */
-function devSync(){
-  return fetch('https://ntfy.sh/' + DEV_TOPIC + '/json?poll=1')
-    .then(function(r){ return r.ok ? r.text() : ''; })
-    .then(function(txt){
-      let changed = false;
-      String(txt||'').split('\n').forEach(function(line){
-        if(!line.trim()) return;
-        let env; try{ env = JSON.parse(line); }catch(e){ return; }
-        if(!env || env.event !== 'message' || !env.message) return;
-        let p; try{ p = JSON.parse(env.message); }catch(e){ return; }
-        if(!p || p.kind !== 'reply' || !p.replyTo) return;
-        const it = devList().filter(function(x){ return x.id===p.replyTo; })[0];
-        if(!it) return;
-        const st = (p.state==='done'||p.state==='working'||p.state==='seen') ? p.state : 'seen';
-        if(it.reply !== p.text || it.state !== st){ it.reply = String(p.text||''); it.state = st; changed = true; }
-      });
-      if(changed){ save(); if(TAB==='dev') render(); }
-      return changed;
-    })
-    .catch(function(){ return false; });
-}
-window.addEventListener('online', function(){
-  try{ devList().forEach(function(m){ if(devEff(m)==='failed') devSend(m.id); }); }catch(e){}
-});
 function devWhen(m){
   try{
     const d = new Date(m.at);
@@ -4026,17 +3999,7 @@ function devWhen(m){
     return day + ' · ' + t;
   }catch(e){ return ''; }
 }
-function devPost(m){
-  const body = JSON.stringify({id:m.id, at:m.at, text:m.text});
-  return fetch('https://ntfy.sh/' + DEV_TOPIC, {
-    method:'POST',
-    headers:{'Content-Type':'text/plain; charset=utf-8'},
-    body:body
-  }).then(function(r){
-    if(!r.ok) throw new Error('HTTP ' + r.status);
-    return true;
-  });
-}
+/* مفيش نقل هنا خالص: بنحفظ الرسالة على الجهاز وخلاص. */
 function devSend(id){
   const list = devList();
   let m = null;
@@ -4045,27 +4008,22 @@ function devSend(id){
     const el = document.getElementById('devText');
     const v = el ? String(el.value||'').trim() : '';
     if(!v) return;
-    m = {id:uid(), text:v, at:new Date().toISOString(), state:'sending', tries:0};
+    m = {id:uid(), text:v, at:new Date().toISOString(), state:'held', tries:0};
     list.unshift(m);
     if(el) el.value = '';
   }
   if(!m) return;
-  m.state = 'sending'; m.at = new Date().toISOString(); m.tries = (m.tries||0) + 1; m.err = '';
+  m.at = new Date().toISOString();
+  m.state = DEV_SEND_ON ? 'sending' : 'held';
   save(); if(TAB==='dev') render();
-  devPost(m).then(function(){
-    m.state = 'sent'; m.sentAt = new Date().toISOString(); m.err = '';
-    save(); if(TAB==='dev') render();
-  }).catch(function(err){
-    m.state = 'failed'; m.err = String((err && err.message) || err || '').slice(0,90);
-    save(); if(TAB==='dev') render();
-  });
 }
 function viewDev(){
   const list = devList();
-  let h = '<h1 class="h1">المطور</h1><p class="sub">اكتب اللي عايزه، بيوصلني على طول.</p>';
-  h += '<div class="card"><div class="frow"><div class="fld"><label>رسالتك</label>'+
+  let h = '<h1 class="h1">المطور</h1><p class="sub">اكتب اللي عايزه، ومحفوظ على تليفونك.</p>';
+  h += '<div class="card"><p class="sfoot" style="margin:0 0 10px;color:var(--danger)">الإرسال مقفول: مفيش مسار موثّق لسه. رسايلك بتتحفظ على الجهاز بس ومفيش حاجة بتطلع منه.</p>'+
+       '<div class="frow"><div class="fld"><label>رسالتك</label>'+
        '<textarea id="devText" rows="4" placeholder="اكتب المشكلة أو الحاجة اللي عايزها"></textarea></div></div>'+
-       '<div class="frow"><button class="add fbtn" data-act="dev-send">إرسال</button></div></div>';
+       '<div class="frow"><button class="add fbtn" data-act="dev-send">احفظ</button></div></div>';
   if(!list.length){
     h += '<div class="card"><p class="sub" style="margin:0">مفيش رسايل لسه.</p></div>';
     return h;
@@ -4079,6 +4037,7 @@ function viewDev(){
       '<p class="devtext">'+esc(m.text)+'</p>'+
       (m.reply ? '<div class="devreply"><b>إنستنكت:</b> '+esc(m.reply)+'</div>' : '')+
       (e==='failed' ? '<button class="mini devretry" data-act="dev-retry" data-id="'+m.id+'">إعادة المحاولة</button>' : '')+
+      (e==='held' ? '<button class="mini devretry" disabled title="مفيش إرسال لحد ما يبقى فيه مسار موثّق">إعادة المحاولة</button>' : '')+
     '</div>';
   });
   h += '</div>';
