@@ -3355,8 +3355,9 @@ function sleepHours(bed, wake){
 }
 function sleepAvg(days){
   const log = (S.sleep && S.sleep.log) || {};
-  const keys = Object.keys(log).sort().slice(-days);
-  const hs = keys.map(function(k){ return sleepHours(log[k].bed, log[k].wake); }).filter(function(x){ return x !== null; });
+  const from = isoAfter(-(Math.max(1, num(days)) - 1)), today = iso();
+  const keys = Object.keys(log).sort().filter(function(k){ return k >= from && k <= today; });
+  const hs = keys.map(function(k){ return sleepHours(log[k] && log[k].bed, log[k] && log[k].wake); }).filter(function(x){ return x !== null; });
   if(!hs.length) return null;
   return hs.reduce(function(a,b){ return a+b; }, 0) / hs.length;
 }
@@ -3364,9 +3365,13 @@ function readingSum(days){
   const pages = (S.reading||{}).pages || {};
   const keys = Object.keys(pages).sort();
   if(!keys.length) return 0;
-  const win = keys.slice(-days);
+  const from = isoAfter(-(Math.max(1, num(days)) - 1)), today = iso();
+  const win = keys.filter(function(k){ return k >= from && k <= today; });
+  if(!win.length) return 0;
   const i = keys.indexOf(win[0]);
-  const base = i > 0 ? num(pages[keys[i-1]]) : 0;
+  /* لو مفيش سطر قبل النافذة، الأساس هو أول سطر جوّاها — مش صفر، وإلا كل
+     اللي قراه قبل ما يبدأ يسجّل كان بيتحسب على الأسبوع ده */
+  const base = i > 0 ? num(pages[keys[i-1]]) : (win.length > 1 ? num(pages[win[0]]) : 0);
   const last = num(pages[win[win.length-1]]);
   return Math.max(0, last - base);
 }
