@@ -177,7 +177,7 @@ button.del{
 .tbar2 .bar{width:100%}
 .tline .cnt{flex:0 0 auto}
 .tline .date{opacity:.8}
-.tline .mini{font-size:11.5px;padding:3px 8px}
+.tline .mini{font-size:11.5px;padding:3px 8px;background:none;border:1px solid var(--line);color:var(--muted)}
 .trow .del.x{font-size:16px;line-height:1;padding:0 3px;margin-inline-start:2px}
 input.wide{flex:1 1 100%}
 .addbox{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0;margin-inline-start:25px;background:var(--card2);border:1px dashed var(--line);border-radius:11px;padding:8px}
@@ -2482,7 +2482,11 @@ function viewGoals(){
   h += '<span class="chip'+(GOAL_FILTER==='all'?' on':'')+'" data-act="goal-filter" data-id="all">الكل</span>';
   AREAS.forEach(a=>{ h += '<span class="chip'+(GOAL_FILTER===a.id?' on':'')+'" data-act="goal-filter" data-id="'+a.id+'">'+a.name+'</span>'; });
   h += '</div>';
-  h += '<div class="card"><div class="row"><input id="gText" class="wide" placeholder="هدف السنة"><select id="gArea">'+areaOptions('study')+'</select><input id="gDate" type="date"><button class="add" data-act="add-year">إضافة</button></div></div>';
+  h += '<div class="card">'+
+    '<div class="frow"><div class="fld"><label>هدف السنة</label><input id="gText" placeholder="اكتبه في سطر"></div></div>'+
+    '<div class="frow"><div class="fld"><label>المحور</label><select id="gArea">'+areaOptions('study')+'</select></div>'+
+    '<div class="fld"><label>التاريخ</label><input id="gDate" type="date"></div></div>'+
+    '<div class="frow"><button class="add fbtn" data-act="add-year">إضافة</button></div></div>';
   h += '<div class="split">';
   h += '<div class="card">';
   if(!rootsList.length) h += '<p class="empty">'+(GOAL_FILTER==='all'?'مفيش أهداف لسه. ابدأ بهدف السنة فوق.':'مفيش أهداف في المحور ده.')+'</p>';
@@ -2516,7 +2520,7 @@ function viewAreas(){
     const st = areaPeriod(a.id, iso(weekStart()), iso());
     const g = areaFocusGoal(a.id);
     const goalsHere = S.tree.filter(function(n){ return n.area===a.id && n.level!=='day'; });
-    h += '<div class="card"><div class="cardhead"><span class="dot" style="background:'+a.color+'"></span><h3>'+a.name+'</h3><span class="badge">'+st.pct+'% الأسبوع ده</span></div>'+
+    h += '<div class="card"><div class="cardhead"><span class="dot" style="background:'+a.color+'"></span><h3>'+a.name+'</h3><span class="badge">الأسبوع ده '+st.pct+'٪</span></div>'+
       '<p class="gline">'+(g?esc(g):'لسه مفيش هدف للمحور ده')+'</p>'+
       '<div class="habits">';
     if(!hs.length) h += '<p class="empty">مفيش عادات. ضيف أول عادة.</p>';
@@ -2528,12 +2532,12 @@ function viewAreas(){
         '<span class="hname" data-act="open-habit" data-id="'+hb.id+'">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+(gl?(' · لـ '+esc(gl)):'')+'</span></span>'+
         '<span class="stk">'+(streak(hb.id)?(ard(streak(hb.id))+' يوم'):'—')+(bestStreak(hb.id)>streak(hb.id)?(' · أطول '+ard(bestStreak(hb.id))+' يوم'):'')+'</span><button class="del" data-act="del-habit" data-id="'+hb.id+'">حذف</button></div>';
     });
-    h += '</div><div class="row"><input id="nh-'+a.id+'" placeholder="عادة جديدة">'+
-      '<select id="rp-nh-'+a.id+'" data-act="repeat-sel" data-key="nh-'+a.id+'">'+repeatOptions('daily')+'</select>';
+    h += '</div><div class="frow"><div class="fld"><label>عادة جديدة</label><input id="nh-'+a.id+'" placeholder="اسم العادة"></div></div>'+
+      '<div class="frow"><div class="fld"><label>كل قد إيه</label><select id="rp-nh-'+a.id+'" data-act="repeat-sel" data-key="nh-'+a.id+'">'+repeatOptions('daily')+'</select></div>';
     if(goalsHere.length){
-      h += '<select id="ng-'+a.id+'"><option value="">بدون هدف</option>'+goalsHere.map(function(n){ return '<option value="'+n.id+'">'+esc(n.text)+'</option>'; }).join('')+'</select>';
+      h += '<div class="fld"><label>تحت هدف</label><select id="ng-'+a.id+'"><option value="">بدون هدف</option>'+goalsHere.map(function(n){ return '<option value="'+n.id+'">'+esc(n.text)+'</option>'; }).join('')+'</select></div>';
     }
-    h += '<button class="add" data-act="add-habit" data-area="'+a.id+'">إضافة</button></div>'+dayPicker('nh-'+a.id)+'</div>';
+    h += '</div><div class="frow"><button class="add fbtn" data-act="add-habit" data-area="'+a.id+'">إضافة</button></div>'+dayPicker('nh-'+a.id)+'</div>';
   });
   h += '</div>';
   return h;
@@ -2602,14 +2606,7 @@ function viewReports(){
   h += '<div class="grid g2">';
   h += '<div>';
 
-  h += '<div class="card">'+section('أداء الأسبوع')+
-    '<div class="ringrow">'+svgRing(wk, 'الأسبوع')+
-    '<div class="ringsides">'+
-      '<div class="kpi"><span>مهام الأسبوع</span><b dir="ltr">'+(weekLeaves.filter(n=>n.done).length)+' / '+weekLeaves.length+'</b></div>'+
-      '<div class="kpi"><span>عادات مستحقة</span><b dir="ltr">'+wstats.reduce((t,x)=>t+x.st.done,0)+' / '+wstats.reduce((t,x)=>t+x.st.slots,0)+'</b></div>'+
-    '</div></div></div>';
-
-  h += '<div class="card">'+section('خط الأداء','كل يوم نقطة: نسبة اللي خلصته من اللي كان مستحق. الأيام اللي مفيهاش حاجات مستحقة بتبان فاضية مش صفر.')+
+  h += '<div class="card">'+section('خط الأداء','كل يوم نقطة: نسبة اللي خلصته من المستحق.')+
     '<div class="rangepick"><button class="mini'+(range===30?' on':'')+'" data-act="range" data-id="30">٣٠ يوم</button>'+
     '<button class="mini'+(range===90?' on':'')+'" data-act="range" data-id="90">٩٠ يوم</button></div>'+
     svgCurve(series)+'</div>';
@@ -2631,7 +2628,7 @@ function viewReports(){
   h += '</div></div>';
 
   const wSaved = reviewOf('weekly');
-  h += '<div class="card">'+section('مراجعة الأسبوع','أرقام آخر ٧ أيام، وتحتهم تلات أسئلة.')+
+  h += '<div class="card">'+section('مراجعة الأسبوع','أرقام آخر ٧ أيام.')+
     weekNumsHtml()+
     '<textarea id="rev-weekly" rows="8" placeholder="ملاحظات على الأسبوع">'+esc(wSaved || weekReviewSkeleton())+'</textarea>'+
     '<textarea id="rev-monthly" rows="3" placeholder="ملاحظات على الشهر">'+esc(reviewOf('monthly'))+'</textarea></div>';
