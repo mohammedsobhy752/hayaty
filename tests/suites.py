@@ -470,6 +470,28 @@ WEEKTASKS = r"""
 })();
 """
 
+GUIDESEARCH = r"""
+(function(){
+  /* خانة البحث في الدليل كانت بتفلتر سطور مش موجودة في الصفحة (كلها جوه صفحات
+     الأقسام)، فكل كتابة كانت بتطلع «مفيش سطر في الدليل فيه الكلمة دي». */
+  TAB='guide'; PAGE=null; render();
+  var inp=document.getElementById('guideSearch');
+  var list=document.getElementById('gList');
+  var box=document.getElementById('gResults');
+  var none=document.getElementById('gNoResult');
+  ok('الأقسام ظاهرة قبل ما يكتب', !!(inp && list && !list.hidden), '');
+  inp.value='التطبيق'; inp.dispatchEvent(new Event('input',{bubbles:true}));
+  ok('الكتابة بتعرض نتايج من كل الدليل', !!(box && !box.hidden && box.querySelectorAll('.grow').length > 0), box ? box.querySelectorAll('.grow').length : -1);
+  ok('وبتخفي قايمة الأقسام', !!(list && list.hidden), '');
+  ok('ومفيش رسالة «مفيش نتايج»', !!(none && none.hidden), '');
+  inp.value='ززززززز'; inp.dispatchEvent(new Event('input',{bubbles:true}));
+  ok('كلمة مش موجودة بتطلّع الرسالة', !!(none && !none.hidden && box && box.hidden), '');
+  inp.value=''; inp.dispatchEvent(new Event('input',{bubbles:true}));
+  ok('ومسح الكلمة بيرجّع الأقسام', !!(list && !list.hidden && box && box.hidden && none.hidden), '');
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -490,4 +512,5 @@ SUITES = [
     ('syncstamp', SYNCSTAMP),
     ('windowdays', WINDOWDAYS),
     ('weektasks', WEEKTASKS),
+    ('guidesearch', GUIDESEARCH),
 ]
