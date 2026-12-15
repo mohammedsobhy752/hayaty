@@ -2521,9 +2521,9 @@ function viewAreas(){
     const g = areaFocusGoal(a.id);
     const goalsHere = S.tree.filter(function(n){ return n.area===a.id && n.level!=='day'; });
     h += '<div class="card"><div class="cardhead"><span class="dot" style="background:'+a.color+'"></span><h3>'+a.name+'</h3><span class="badge">الأسبوع ده '+st.pct+'٪</span></div>'+
-      '<p class="gline">'+(g?esc(g):'لسه مفيش هدف للمحور ده')+'</p>'+
+      (g?('<p class="gline">'+esc(g)+'</p>'):'')+
       '<div class="habits">';
-    if(!hs.length) h += '<p class="empty">مفيش عادات. ضيف أول عادة.</p>';
+    if(!hs.length) h += '<p class="empty">مفيش عادات لسه.</p>';
     hs.forEach(function(hb){
       const gl = hb.goal && nodeById(hb.goal) ? nodeById(hb.goal).text : '';
       const on = habitDone(hb.id, today);
