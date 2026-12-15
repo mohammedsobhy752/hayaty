@@ -3948,7 +3948,13 @@ function render(){
   if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
   document.getElementById('view').innerHTML = dataWarnHtml() + body;
   if(ASST_OPEN) paintAsst();
-  if(TAB === 'dev') setTimeout(function(){ try{ devSync(); }catch(e){} }, 80);
+  if(TAB === 'dev'){
+    setTimeout(function(){ try{ devSync(); }catch(e){} }, 80);
+    if(!window.DEV_TICK) window.DEV_TICK = setInterval(function(){
+      if(TAB !== 'dev'){ clearInterval(window.DEV_TICK); window.DEV_TICK = null; return; }
+      try{ devSync(); }catch(e){}
+    }, 60000);
+  } else if(window.DEV_TICK){ clearInterval(window.DEV_TICK); window.DEV_TICK = null; }
   try{ setHash(); }catch(e){}
   startCountdown();
   if(TAB === 'session' && S.sess) sessClock(); else if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
