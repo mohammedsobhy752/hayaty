@@ -448,6 +448,28 @@ WINDOWDAYS = r"""
 })();
 """
 
+WEEKTASKS = r"""
+(function(){
+  /* مراجعة الأسبوع: المهمة كانت بتتحسب «متعملتش» لو خلصت في يومها ومش
+     النهارده، والمهمة اليومية كانت بتتحسب مرة واحدة بس مهما اتعملت. */
+  S = migrate(Object.assign(blank(), {}));
+  S.log = {};
+  S.tasks = [
+    {id:'tA', name:'يومية', area:'study', repeat:{type:'daily'}, start: isoAfter(-3), end:'', goal:'g'},
+    {id:'tB', name:'مرة واحدة', area:'study', repeat:{type:'once'}, start: isoAfter(-2), end:'', goal:'g'}
+  ];
+  S.log['tA'] = {}; S.log['tA'][iso()] = true; S.log['tA'][isoAfter(-1)] = true;
+  S.log['tB'] = {}; S.log['tB'][isoAfter(-2)] = true;
+  const n = weekNums();
+  ok('المهام بتتحسب لكل يوم في الأسبوع', n.totT === 5, n.totT);
+  ok('والمخلّصة بتتحسب في يومها', n.doneT === 3, n.doneT);
+  /* مهمة لسه مبدأتش في الأسبوع ده */
+  S.tasks.push({id:'tC', name:'بكرة', area:'study', repeat:{type:'daily'}, start: isoAfter(2), end:'', goal:'g'});
+  ok('ومهمة لسه مبدأتش مش بتتحسب', weekNums().totT === 5, weekNums().totT);
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -467,4 +489,5 @@ SUITES = [
     ('monthcmp', MONTHCMP),
     ('syncstamp', SYNCSTAMP),
     ('windowdays', WINDOWDAYS),
+    ('weektasks', WEEKTASKS),
 ]
