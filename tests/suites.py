@@ -424,6 +424,30 @@ SYNCSTAMP = r"""
 })();
 """
 
+WINDOWDAYS = r"""
+(function(){
+  /* «آخر ٧ أيام» لازم يتقاس بالأيام مش بعدد السطور. لو سجّل قراية يوم -٤٠
+     والنهارده بس، الكود القديم كان بيحسب كل الصفحات من الأول كأنها الأسبوع ده. */
+  S = migrate(Object.assign(blank(), {}));
+  S.reading = {book:'', target:20, pages:{}};
+  S.reading.pages[isoAfter(-40)] = 100;
+  S.reading.pages[isoAfter(0)] = 130;
+  ok('قراية آخر ٧ أيام = اللي اتقرا فيهم', readingSum(7) === 30, readingSum(7));
+  S.reading.pages = {};
+  S.reading.pages[isoAfter(-2)] = 40;
+  S.reading.pages[isoAfter(0)] = 60;
+  ok('ونفس الحاجة لما تكون السطور جوه الأسبوع', readingSum(7) === 20, readingSum(7));
+  S.reading.pages[isoAfter(-40)] = 10;
+  ok('والخط الأساسي هو آخر سطر قبل الأسبوع', readingSum(7) === 50, readingSum(7));
+  S.sleep = {bed:'23:00', wake:'07:00', log:{}};
+  S.sleep.log[isoAfter(-20)] = {bed:'23:00', wake:'07:00'};
+  S.sleep.log[isoAfter(0)] = {bed:'02:00', wake:'06:00'};
+  const a = sleepAvg(7);
+  ok('متوسط النوم آخر ٧ أيام من أيام الأسبوع بس', a !== null && Math.abs(a - 4) < 0.01, a);
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -442,4 +466,5 @@ SUITES = [
     ('sleeplink', SLEEPLINK),
     ('monthcmp', MONTHCMP),
     ('syncstamp', SYNCSTAMP),
+    ('windowdays', WINDOWDAYS),
 ]
