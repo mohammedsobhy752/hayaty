@@ -401,6 +401,29 @@ MONTHCMP = r"""
 })();
 """
 
+SYNCSTAMP = r"""
+(function(){
+  /* الختم لازم يتحدث مع أي تغيير محلي، مش مع المزامنة بس. من غيره: لو قفل
+     التطبيق قبل ما المزامنة تطلع، النسخة القديمة على السيرفر بتغلب الحذف
+     اللي عمله، والحاجة المحذوفة بترجع تاني. */
+  S = migrate(Object.assign(blank(), {}));
+  S.tasks = [{id:'t1', text:'مهمة', date: iso(), done:false}, {id:'t2', text:'تانية', date: iso(), done:false}];
+  saveLocalOnly();
+  const before = num(S.stamp);
+  S.tasks = S.tasks.filter(function(x){ return x.id!=='t2'; });
+  save();
+  const after = num(S.stamp);
+  ok('الحذف بيعمل ختم جديد', after > before, before + ' -> ' + after);
+  let stored = 0;
+  try{ stored = num(JSON.parse(localStorage.getItem('hayaty.v1')).stamp); }catch(e){ stored = 0; }
+  ok('والختم محفوظ على الجهاز', stored === after, stored + '/' + after);
+  const w = stateWeight(S);
+  ok('والوزن قل مع الحذف', w === 1, w);
+  ok('والختم أحدث من الوزن', after > before && w < 2, after + ' / ' + w);
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -418,4 +441,5 @@ SUITES = [
     ('recur', RECUR),
     ('sleeplink', SLEEPLINK),
     ('monthcmp', MONTHCMP),
+    ('syncstamp', SYNCSTAMP),
 ]
