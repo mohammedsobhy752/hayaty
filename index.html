@@ -1003,7 +1003,7 @@ function saveLocalOnly(){
     if(!SAVE_FAILED){ SAVE_FAILED = true; try{ render(); }catch(e2){} }
   }
 }
-function save(){ saveLocalOnly(); if(window.FB && window.FB.push) window.FB.push(S); }
+function save(){ S.stamp = Date.now(); saveLocalOnly(); if(window.FB && window.FB.push) window.FB.push(S); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function pad(x){ return x<10 ? '0'+x : ''+x; }
 function iso(d){ d = d || new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
