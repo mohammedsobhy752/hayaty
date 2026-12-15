@@ -745,6 +745,10 @@ body.gated #rail,body.gated .topbar{display:none}
 .sline{font-size:var(--t-meta); line-height:1.7; color:var(--muted)}
 .hl{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7}
 .note{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7; display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap; justify-content:space-between}
+/* الرصيد: رقم واحد كبير، تحته التلاتة الصغيرة */
+.bal{display:flex; flex-direction:column; gap:var(--s1); padding:var(--s3) 0 var(--s4); border-bottom:1px solid var(--line); margin-bottom:var(--s4)}
+.bal span{font-size:var(--t-label); color:var(--muted); letter-spacing:.02em}
+.bal b{font-size:var(--t-display); line-height:1.1; letter-spacing:-1px; font-variant-numeric:tabular-nums}
 /* حقول التاريخ والوقت والرقم كانت بتطلع بلون المتصفح الفاتح */
 input[type=date], input[type=time], input[type=datetime-local], input[type=number]{color-scheme:dark}
 /* فورم بسيط بعرض متساوي: خانتين في سطر، والزرار بعرض الكارت */
@@ -2671,17 +2675,17 @@ function viewMoney(){
   const t = moneyTotals();
   let h = '<h1 class="h1">الفلوس</h1><p class="sub">مبلغ البداية + الدخل − المصروف = الرصيد.</p>';
   h += '<div class="card">'+section('الرصيد')+
-    '<div class="kpis"><div class="kpi big"><span>الرصيد الحالي</span><b>'+fmt(t.balance)+'</b></div></div>'+
+    '<div class="bal"><span>الرصيد الحالي</span><b>'+fmt(t.balance)+'</b></div>'+
     '<div class="kpis"><div class="kpi"><span>مبلغ البداية</span><b>'+fmt(t.start)+'</b></div><div class="kpi"><span>الدخل</span><b>'+fmt(t.inc)+'</b></div><div class="kpi"><span>المصروف</span><b>'+fmt(t.exp)+'</b></div></div></div>';
   const moves = (S.money||[]).length;
   h += '<div class="card">'+section('الحركات','كل حركة بتاريخها.')+
     '<div class="lcard"><button class="lopen" data-act="open-tx"><b>الحركات</b><span class="ltag">'+(moves?ard(moves)+' حركة':'مفيش حركات')+'</span></button></div></div>';
   const recs = (S.recurring||[]);
   h += '<div class="card">'+section('المتكرر','إيجار ونت واشتراكات: بتتحسب لوحدها كل شهر.')+
-    '<div class="frow"><div class="fld"><label>الحاجة</label><input id="rName" placeholder="النت"></div>'+
-    '<div class="fld"><label>المبلغ</label><input id="rAmt" type="number" min="1" placeholder="٣٠٠"></div>'+
+    '<div class="frow"><div class="fld"><label>الحاجة</label><input id="rName" placeholder="النت"></div></div>'+
+    '<div class="frow"><div class="fld"><label>المبلغ</label><input id="rAmt" type="number" min="1" placeholder="٣٠٠"></div>'+
     '<div class="fld"><label>يوم الشهر</label><input id="rDay" type="number" min="1" max="28" placeholder="١"></div></div>'+
-    '<button class="add fbtn" data-act="add-recur">ضيف</button>'+
+    '<div class="frow"><button class="add fbtn" data-act="add-recur">ضيف</button></div>'+
     (recs.length ? '<div class="list">'+recs.map(function(r){
         return '<div class="item"><span class="tname">'+esc(r.name||'')+' · '+fmt(num(r.amount))+'</span>'+
           '<span class="tag">يوم '+ard(num(r.day)||1)+'</span>'+
