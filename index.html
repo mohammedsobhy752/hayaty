@@ -1228,8 +1228,15 @@ function weekNums(){
   const t = iso();
   let doneT = 0, totT = 0;
   S.tasks.forEach(function(x){
-    const d = String(x.start||'');
-    if(d && d >= days[0] && d <= t){ totT++; if(habitDone(x.id, t)) doneT++; }
+    const st = String(x.start||'');
+    /* المهمة بتتحسب في كل يوم كانت مستحقة فيه، والخلاص بتاعها في يومه هو —
+       مش النهارده بس. مهمة قديمة من غير تاريخ بداية بتتحسب النهارده بس. */
+    days.forEach(function(d){
+      if(!dueOn(x, d)) return;
+      if(!st && d !== t) return;
+      totT++;
+      if(habitDone(x.id, d)) doneT++;
+    });
   });
   let doneH = 0, totH = 0;
   S.habits.forEach(function(x){
