@@ -745,6 +745,15 @@ body.gated #rail,body.gated .topbar{display:none}
 .sline{font-size:var(--t-meta); line-height:1.7; color:var(--muted)}
 .hl{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7}
 .note{border-radius:var(--r2); padding:var(--s3) var(--s4); font-size:var(--t-meta); line-height:1.7; display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap; justify-content:space-between}
+/* حقول التاريخ والوقت والرقم كانت بتطلع بلون المتصفح الفاتح */
+input[type=date], input[type=time], input[type=datetime-local], input[type=number]{color-scheme:dark}
+/* فورم بسيط بعرض متساوي: خانتين في سطر، والزرار بعرض الكارت */
+.frow .fld{flex:1 1 0; min-width:0}
+.frow .fbtn{flex:1 1 100%; margin-top:var(--s2)}
+/* صف تقدّم المادة: النسبة والزرار على خط واحد تحت الشريط */
+.srow{display:flex; align-items:center; justify-content:space-between; gap:var(--s3); margin-top:var(--s2)}
+.srow .pct{font-size:var(--t-meta); color:var(--muted)}
+.srow .mini{min-height:36px}
 /* على الموبايل الرقم الكبير بيفضل صغير زي الأصل، وإلا الكارت بيطول */
 @media (max-width:900px){ .kbig{font-size:21px} .ktile{padding:10px var(--s3)} .kpis{gap:var(--s2)} }
 /* خانات الأرقام: التسمية بتاخد سطرين ثابتين، فالرقم بيقعد على نفس الخط في التلاتة */
@@ -2641,12 +2650,14 @@ function viewStudy(){
     const pct = num(s.target) ? Math.round(num(s.done)/num(s.target)*100) : 0;
     h += '<div class="lcard"><button class="lopen" data-act="open-study" data-id="'+s.id+'"><b>'+esc(s.subject)+'</b><span class="ltag">'+ard(num(s.done))+' من '+ard(num(s.target))+' '+esc(s.unit)+'</span></button>'+
       bar(pct,'#7c3aed')+
-      '<div class="srow"><button class="mini" data-act="study-plus" data-id="'+s.id+'">+1</button><span class="pct">'+ard(pct)+'%</span></div></div>';
+      '<div class="srow"><span class="pct">'+ard(pct)+'٪ خلصت</span><button class="mini" data-act="study-plus" data-id="'+s.id+'">+١</button></div></div>';
   });
   h += '</div></div>';
   const upcoming = S.exams.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   h += '<div class="card">'+section('الامتحانات','الأقرب الأول.')+
-    '<div class="row"><input id="exName" placeholder="اسم الامتحان"><input id="exDate" type="date"><button class="add" data-act="add-exam">إضافة</button></div><div class="list">';
+    '<div class="frow"><div class="fld"><label>الامتحان</label><input id="exName" placeholder="اسم الامتحان"></div>'+
+    '<div class="fld"><label>التاريخ</label><input id="exDate" type="date"></div></div>'+
+    '<div class="frow"><button class="add fbtn" data-act="add-exam">إضافة</button></div><div class="list">';
   if(!upcoming.length) h += '<p class="empty">مفيش امتحانات مسجلة.</p>';
   upcoming.forEach(e=>{
     const left = Math.ceil((new Date(e.date+'T00:00:00') - new Date(iso()+'T00:00:00'))/86400000);
