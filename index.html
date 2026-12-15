@@ -73,9 +73,9 @@ main{padding:14px 16px 0; max-width:560px; margin:0 auto}
   border-radius:12px; padding:11px 12px; margin-bottom:7px; font-family:inherit; font-size:15px;
   color:var(--ink); text-align:start; cursor:pointer;
 }
-.habit.on{background:var(--accent-soft); border-color:#b9dcd7}
+.habit.on{background:var(--accent-soft); border-color:var(--accent)}
 .habit .chk{
-  width:24px;height:24px;border-radius:8px;border:1.5px solid #c7d1d8;display:flex;
+  width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);display:flex;
   align-items:center; justify-content:center;font-size:14px;color:#fff;flex:0 0 auto;
 }
 .habit.on .chk{background:var(--accent); border-color:var(--accent)}
@@ -95,7 +95,7 @@ button.add{
   font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; flex:0 0 auto;
 }
 button.mini{
-  background:var(--accent-soft); color:var(--accent); border:1px solid #b9dcd7; border-radius:9px;
+  background:var(--accent-soft); color:var(--accent); border:1px solid var(--line); border-radius:9px;
   padding:5px 11px; font-family:inherit; font-size:13px; cursor:pointer;
 }
 .list{display:flex; flex-direction:column; gap:7px; margin-top:10px}
@@ -106,7 +106,7 @@ button.mini{
 .item.done .tname{text-decoration:line-through; color:var(--muted)}
 .item .tname{flex:1 1 auto}
 .chk2{
-  width:22px;height:22px;border-radius:7px;border:1.5px solid #c7d1d8;background:#fff;
+  width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:var(--card2);
   display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;cursor:pointer;flex:0 0 auto;
   padding:0;
 }
@@ -123,10 +123,10 @@ button.del{
 .rrow .rv{flex:0 0 auto; color:var(--muted); font-size:12.5px}
 .bar{flex:1 1 100%; height:8px; background:#eef2f4; border-radius:999px; overflow:hidden}
 .bar span{display:block; height:100%; border-radius:999px}
-.hl{margin-top:10px; font-size:13px; color:#12212b; background:var(--accent-soft); border-radius:11px; padding:9px 11px}
+.hl{margin-top:10px; font-size:13px; color:var(--ink); background:var(--accent-soft); border-radius:11px; padding:9px 11px}
 .kpis{display:flex; gap:9px; flex-wrap:wrap; margin-top:10px}
 .kpi{
-  flex:1 1 0; min-width:86px; background:#fafbfc; border:1px solid var(--line); border-radius:12px; padding:9px 11px;
+  flex:1 1 0; min-width:86px; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:9px 11px;
   display:flex; flex-direction:column; gap:1px;
 }
 .kpi span{font-size:11.5px; color:var(--muted)}
@@ -180,7 +180,7 @@ button.del{
 .tline .mini{font-size:11.5px;padding:3px 8px}
 .trow .del.x{font-size:16px;line-height:1;padding:0 3px;margin-inline-start:2px}
 input.wide{flex:1 1 100%}
-.addbox{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0;margin-inline-start:25px;background:#fafbfc;border:1px dashed #cfd8de;border-radius:11px;padding:8px}
+.addbox{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0;margin-inline-start:25px;background:var(--card2);border:1px dashed var(--line);border-radius:11px;padding:8px}
 .addbox input{flex:1 1 120px}
 .chk2.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .from{display:block;font-size:11px;color:var(--muted);margin-top:2px;font-weight:400}
@@ -789,13 +789,14 @@ input[type=date], input[type=time], input[type=datetime-local], input[type=numbe
 <script>
 /* نظام حياتي — تطبيق ويب شخصي، بيانات محلية على الجهاز */
 const AREAS = [
-  {id:'salah', name:'الصلاة والروحانيات', color:'#d4a017'},
-  {id:'body',  name:'الجسم والصحة',       color:'#e0703c'},
-  {id:'mind',  name:'العقل والثقافة',     color:'#5b8fd6'},
-  {id:'study', name:'المذاكرة والتخصص',   color:'#9b7bd4'},
-  {id:'work',  name:'الشغل والفلوس',      color:'#c9a86a'},
-  {id:'time',  name:'الوقت والتنظيم',     color:'#7f93b8'},
-  {id:'self',  name:'النفس والعلاقات',    color:'#cf8fa6'}
+  /* لون واحد للتمييز: دهبي. المحاور بتتميز بأسمائها، مش بألوان مختلفة. */
+  {id:'salah', name:'الصلاة والروحانيات', color:'#e0a02a'},
+  {id:'body',  name:'الجسم والصحة',       color:'#e0a02a'},
+  {id:'mind',  name:'العقل والثقافة',     color:'#e0a02a'},
+  {id:'study', name:'المذاكرة والتخصص',   color:'#e0a02a'},
+  {id:'work',  name:'الشغل والفلوس',      color:'#e0a02a'},
+  {id:'time',  name:'الوقت والتنظيم',     color:'#e0a02a'},
+  {id:'self',  name:'النفس والعلاقات',    color:'#e0a02a'}
 ];
 const LEVELS = [
   {id:'year',    label:'سنوي',     child:'quarter'},
@@ -2476,7 +2477,7 @@ function viewGoals(){
   const all = roots();
   const rootsList = GOAL_FILTER==='all' ? all : all.filter(n=>n.area===GOAL_FILTER);
   const sel = GOAL_SEL ? nodeById(GOAL_SEL) : (rootsList[0]||null);
-  let h = '<h1 class="h1">الأهداف</h1><p class="sub">سنة ← ربع ← أسبوع ← مهام. كل حاجة مربوطة بأصلها.</p>';
+  let h = '<h1 class="h1">الأهداف</h1><p class="sub">سنة ← ربع ← أسبوع ← مهام.</p>';
   h += '<div class="chips">';
   h += '<span class="chip'+(GOAL_FILTER==='all'?' on':'')+'" data-act="goal-filter" data-id="all">الكل</span>';
   AREAS.forEach(a=>{ h += '<span class="chip'+(GOAL_FILTER===a.id?' on':'')+'" data-act="goal-filter" data-id="'+a.id+'">'+a.name+'</span>'; });
@@ -2642,7 +2643,7 @@ function viewReports(){
 }
 
 function viewStudy(){
-  let h = '<h1 class="h1">المذاكرة</h1><p class="sub">المستهدف والمنجز لكل مادة، والامتحانات، وأسئلة بترجعلك في وقتها.</p>';
+  let h = '<h1 class="h1">المذاكرة</h1><p class="sub">موادك وامتحاناتك.</p>';
   h += '<div class="card">'+section('موادك')+
     '<div class="frow"><div class="fld"><label>المادة</label><input id="stSubject" placeholder="المادة أو الموضوع"></div></div>'+
     '<div class="frow"><div class="fld"><label>الوحدة</label><select id="stUnit"><option>صفحات</option><option>فصول</option><option>مواضيع</option><option>دروس</option></select></div>'+
@@ -2653,7 +2654,7 @@ function viewStudy(){
   S.study.forEach(s=>{
     const pct = num(s.target) ? Math.round(num(s.done)/num(s.target)*100) : 0;
     h += '<div class="lcard"><button class="lopen" data-act="open-study" data-id="'+s.id+'"><b>'+esc(s.subject)+'</b><span class="ltag">'+ard(num(s.done))+' من '+ard(num(s.target))+' '+esc(s.unit)+'</span></button>'+
-      bar(pct,'#7c3aed')+
+      bar(pct)+
       '<div class="srow"><span class="pct">'+ard(pct)+'٪ خلصت</span><button class="mini" data-act="study-plus" data-id="'+s.id+'">+١</button></div></div>';
   });
   h += '</div></div>';
@@ -2845,7 +2846,7 @@ function coachTips(node){
 function viewSelf(){
   const today = iso();
   const j = journalFor(today) || {did:'', avoided:'', hard:''};
-  let h = '<h1 class="h1">شخصيتي</h1><p class="sub">أسئلة عنك، مراجعة كل ٣ أيام، وقراية بأدلة من كلامك.</p>';
+  let h = '<h1 class="h1">شخصيتي</h1><p class="sub">أسئلة عنك، ومراجعة كل ٣ أيام.</p>';
   h += '<div class="card">'+section('مين أنا','كل سؤال بيفتح صفحته. جاوب في سطر أو سطرين، وبيتحفظ على جهازك بس.')+'<div class="list">';
   PROFILE_Q.forEach(function(q){
     const ans = profileGet(q.id);
@@ -2933,7 +2934,7 @@ function loadCamp(slug, force){
 }
 function campShareUrl(slug){ return location.origin + '/campaign.html?c=' + encodeURIComponent(slug); }
 function viewCampaigns(){
-  let h = '<h1 class="h1">الكمبينز</h1><p class="sub">كل كمبين مكتوب بالمصري، وكل نقطة فيه واخدة دليلها ومصدرها.</p>';
+  let h = '<h1 class="h1">الكمبينز</h1><p class="sub">كل كمبين بالمصري، وكل نقطة بدليلها.</p>';
   if(CAMPS === null){ loadCamps(); h += '<div class="card"><p class="empty">بيحمّل…</p></div>'; return h; }
   if(CAMP_ERR){ h += '<div class="card"><p class="empty">مش قادر أحمّل الكمبينز دلوقتي. النت ولا السيرفر.</p>'+
     '<button class="mini" data-act="camp-retry">جرّب تاني</button></div>'; return h; }
@@ -3025,7 +3026,7 @@ function pageBody(kind, it){
       ['صفحات','فصول','مواضيع','دروس'].map(function(u){ return '<option'+(it.unit===u?' selected':'')+'>'+u+'</option>'; }).join('')+'</select></div>'+
       '<div class="fld"><label>المستهدف</label><input id="pg-target" type="number" min="1" value="'+num(it.target)+'"></div></div>'+
       '<div class="frow"><button class="add fbtn" data-act="study-save" data-id="'+it.id+'">احفظ</button></div>';
-    h += '<div class="sitem"><div class="shead"><b>المنجز</b><span>'+ard(num(it.done))+' من '+ard(num(it.target))+' '+esc(it.unit)+'</span></div>'+bar(pct,'#7c3aed')+
+    h += '<div class="sitem"><div class="shead"><b>المنجز</b><span>'+ard(num(it.done))+' من '+ard(num(it.target))+' '+esc(it.unit)+'</span></div>'+bar(pct)+
       '<div class="srow"><button class="mini" data-act="study-plus" data-id="'+it.id+'">+1</button><button class="mini" data-act="study-minus" data-id="'+it.id+'">−1</button><span class="pct">'+ard(pct)+'%</span></div></div>';
     h += '<div class="ractions"><button class="del" data-act="del-study" data-id="'+it.id+'">حذف المادة</button></div>';
     return h;
@@ -3089,7 +3090,7 @@ function pageBody(kind, it){
     (S.budget||[]).forEach(function(b){
       const sp = spentInMonth(b.name);
       const pct = num(b.limit) ? Math.round(sp/num(b.limit)*100) : 0;
-      h += '<div class="rrow"><span class="rn">'+esc(b.name)+'</span><span class="rv">'+fmt(sp)+' / '+fmt(b.limit)+'</span>'+bar(pct, pct>100?'#be123c':'#047857')+'<button class="del" data-act="del-budget" data-id="'+b.id+'">حذف</button></div>';
+      h += '<div class="rrow"><span class="rn">'+esc(b.name)+'</span><span class="rv">'+fmt(sp)+' / '+fmt(b.limit)+'</span>'+bar(pct, pct>100?'var(--danger)':'')+'<button class="del" data-act="del-budget" data-id="'+b.id+'">حذف</button></div>';
     });
     h += '</div>';
     return h;
@@ -3638,7 +3639,7 @@ function viewPeople(){
 
 function viewDecisions(){
   const list = S.decisions || [];
-  let h = '<h1 class="h1">القرارات</h1><p class="sub">حط الخيارات جنب بعض، وقيّم كل واحد، والقرار يبان.</p>';
+  let h = '<h1 class="h1">القرارات</h1><p class="sub">الخيارات جنب بعض، وكل واحد بتقييمه.</p>';
   h += '<div class="card">'+section('قرار جديد','اكتب القرار، وبعدها ضيف الخيارات.')+
     '<div class="row"><input id="dcTitle" placeholder="مثال: أذاكر فين؟" autocomplete="off"><button class="add" data-act="dec-add">ابدأ</button></div></div>';
   if(!list.length) h += '<div class="card"><p class="empty">مفيش قرارات مفتوحة.</p></div>';
