@@ -2255,8 +2255,9 @@ function viewSession(){
   let h = '';
   if(!S.sess){
     h += '<div class="card">'+section('جلسة شغل')+
-      '<p class="sline">بتشتغل على إيه دلوقتي؟</p>'+
-      '<div class="row"><input id="sessTopic" placeholder="مثال: بذاكر أحياء" autocomplete="off"><select id="sessPlan"><option value="25">٢٥ دقيقة</option><option value="50">٥٠ دقيقة</option><option value="0">مفتوحة</option></select><button class="add" data-act="sess-start">ابدأ</button></div>'+
+      '<div class="frow"><div class="fld"><label>بتشتغل على إيه دلوقتي؟</label><input id="sessTopic" placeholder="مثال: بذاكر أحياء" autocomplete="off"></div></div>'+
+      '<div class="frow"><div class="fld"><label>المدة</label><select id="sessPlan"><option value="25">٢٥ دقيقة</option><option value="50">٥٠ دقيقة</option><option value="0">مفتوحة</option></select></div>'+
+      '<button class="add fbtn" data-act="sess-start">ابدأ</button></div>'+
       '<p class="sfoot">الأسئلة والوقفات من بنك جاهز في التطبيق ومن صفوفك — مفيش موديل شغال ولا نت.</p></div>';
     const last = (S.sessions||[]).slice(-3).reverse();
     if(last.length){
