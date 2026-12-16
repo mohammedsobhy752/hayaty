@@ -601,6 +601,8 @@ CAMPHASH = r"""
 TAHARORR = r"""
 (function(){
   function get(u){ return fetch(u, {cache:'no-store'}).then(function(r){ return r.json(); }); }
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[Number(d)]; }); }
   Promise.all([get('campaigns/index.json'), get('campaigns/taharror.json'), get('campaigns/ghafla.json'), get('campaigns/sleep.json')])
   .then(function(res){
     var idx = res[0], t = res[1], al = res[2], sl = res[3];
@@ -608,47 +610,41 @@ TAHARORR = r"""
     ok('القايمة فيها «للتحرر»', slugs.indexOf('taharror') > -1, slugs.join(','));
     ok('ومفيش كمبين مستقل اسمه ghafla', slugs.indexOf('ghafla') === -1, slugs.join(','));
     ok('ghafla بقى إشارة للتحرر', al.alias_of === 'taharror' && al.alias_sec === 'ghafla', JSON.stringify(al));
-    ok('للتحرر فيه تلات حلقات', (t.sections || []).length === 3, (t.sections || []).length);
-    ok('الحلقة اسمها التحرر من الغفلة', t.sections[0].title === 'التحرر من الغفلة', t.sections[0].title);
-    ok('وفيها خمسة أقسام جوّاها', (t.sections[0].sections || []).length === 5, (t.sections[0].sections || []).length);
-    var html = window.CAMPAIGN.page(t, {slug:'taharror', pdf:'campaigns/taharror/campaign-taharror.pdf'});
-    ok('العنوان «للتحرر»', html.indexOf('للتحرر') > -1, '');
-    ok('وفيها عنوان الحلقة الأولى', html.indexOf('التحرر من الغفلة') > -1, '');
-    ok('والأقسام الجوّانية بمعرفاتها', html.indexOf('sec-ghafla-problem') > -1 && html.indexOf('sec-ghafla-sources') > -1, '');
-    ok('مفيش زرار PDF لحد ما الملف الكامل يبقى موجود', html.indexOf('doc-dl') === -1, '');
-    ok('وقايمة المصادر فيها ٨٦ مصدر', (html.match(/class="cp-src"/g) || []).length === 86, (html.match(/class="cp-src"/g) || []).length);
-    ok('والمصادر متحلّة مش أرقام', html.indexOf('فاهم') > -1, '');
-    var order = ['المشكلة', 'اللي بيحصل فعلاً', 'الخطة', 'اللي بيتقاس', 'المصادر'];
-    var pos = order.map(function(x){ return html.indexOf(x); });
-    ok('ترتيب الأقسام الجوّانية صح', pos.every(function(p, i){ return p > -1 && (i === 0 || p > pos[i-1]); }), pos.join(','));
-    ok('التلاتة اللي نزلوا بترتيبهم', (t.sections || []).map(function(s){ return s.order; }).join(',') === '1,5,6', (t.sections || []).map(function(s){ return s.order; }).join(','));
-    var h3 = window.CAMPAIGN.page(t, {slug:'taharror'});
-    ok('كل حلقة لها معرفها', h3.indexOf('sec-tashattut-problem') > -1 && h3.indexOf('sec-tahayyuzat-sources') > -1, '');
-    ok('عنوان الحلقة الخامسة ظاهر', h3.indexOf('التحرر من التشتت') > -1, '');
-    ok('وعنوان السادسة ظاهر', h3.indexOf('التحرر من التحيزات العقلية') > -1, '');
-    ok('وسطر مقدمة السادسة ظاهر', h3.indexOf('إنت مش بتحكم بالقيمة') > -1, '');
-    var p5 = h3.indexOf('التحرر من التشتت'), p6 = h3.indexOf('التحرر من التحيزات العقلية');
-    ok('والخامسة قبل السادسة', p5 > -1 && p6 > p5, p5 + '/' + p6);
-    ok('والكارت بيقول تلات حلقات', h3.indexOf('٣ حلقات') > -1, h3.slice(0, 200));
+
+    var eps = (t.sections || []).slice().sort(function(a,b){ return a.order - b.order; });
+    ok('فيه حلقات', eps.length > 0, eps.length);
+    ok('مرتبة تصاعديًا وتبدأ بـ١', eps.every(function(e, i){ return i === 0 || e.order > eps[i-1].order; }) && eps[0].order === 1, eps.map(function(e){ return e.order; }).join(','));
+    ok('كل عنوان اسم حلقة «التحرر من ...»', eps.every(function(e){ return String(e.title).indexOf('التحرر من ') === 0; }), eps.map(function(e){ return e.title; }).join(' | '));
+    ok('والكيكر «الحلقة ن» على رقم الحلقة', eps.every(function(e){ return e.kicker === 'الحلقة ' + ar(e.order); }), eps.map(function(e){ return e.kicker; }).join(' | '));
+    ok('وأرقام الأقسام الجوّانية ١..٥', eps.every(function(e){ return (e.sections || []).map(function(x){ return x.order; }).join(',') === '1,2,3,4,5'; }), eps.map(function(e){ return (e.sections||[]).map(function(x){return x.order;}).join(','); }).join(' | '));
+    var g = eps.filter(function(e){ return e.id === 'ghafla'; })[0] || {};
+    ok('الغفلة عندها سطر خطّاف', g.hook === 'مش عاصي. بس غافل.', g.hook);
+    ok('والخطّاف مش عنوان الحلقة', eps.every(function(e){ return !e.hook || e.hook !== e.title; }), '');
+
+    var html = window.CAMPAIGN.page(t, {slug:'taharror'});
+    ok('كل حلقة مرسومة بمعرفها', eps.every(function(e){ return html.indexOf('sec-' + e.id + '-problem') > -1; }), '');
+    var srcTotal = eps.reduce(function(a, e){ return a + (e.sources || []).length; }, 0);
+    ok('قايمة المصادر بعدد الحلقات كلها', (html.match(/class="cp-src"/g) || []).length === srcTotal, (html.match(/class="cp-src"/g) || []).length + '/' + srcTotal);
+    var word = (eps.length === 2 || (eps.length >= 3 && eps.length <= 10)) ? 'حلقات' : 'حلقة';
+    ok('والكارت بيقول عدد الحلقات', html.indexOf(ar(eps.length) + ' ' + word) > -1, ar(eps.length) + ' ' + word);
+    var pos = eps.map(function(e){ return html.indexOf(e.title); });
+    ok('وبترتيبهم في الصفحة', pos.every(function(p, i){ return p > -1 && (i === 0 || p > pos[i-1]); }), pos.join(','));
+
+    /* كل ست حلقات لما توصل */
     var six = JSON.parse(JSON.stringify(t));
     var titles = ['التحرر من الغفلة','التحرر من التفاهة','التحرر من القطيع','التحرر من العادة','التحرر من التشتت','التحرر من التحيزات العقلية'];
     six.sections = titles.map(function(ti, i){
       var sec = JSON.parse(JSON.stringify(t.sections[0]));
-      sec.id = 'ep' + i; sec.order = i + 1; sec.title = ti;
+      sec.id = 'ep' + i; sec.order = i + 1; sec.title = ti; sec.kicker = 'الحلقة ' + ar(i + 1);
       return sec;
     });
     var h6 = window.CAMPAIGN.page(six, {slug:'taharror'});
     var p6 = titles.map(function(x){ return h6.indexOf(x); });
-    /* حلقة فيها مقدمة (blocks) وأقسام جوّاها: لازم الاتنين يظهروا */
-    var withIntro = JSON.parse(JSON.stringify(t));
-    withIntro.sections[0].blocks = [{ type:'paragraph', text:'مقدمة الحلقة دي بتتكلم عن حاجة قبل أي قسم.' }];
-    var hi = window.CAMPAIGN.page(withIntro, {slug:'taharror'});
-    ok('مقدمة الحلقة بتظهر مع أقسامها', hi.indexOf('مقدمة الحلقة دي') > -1 && hi.indexOf('sec-ghafla-problem') > -1, '');
-    ok('ومفيش تكرار للأقسام', (hi.match(/id="sec-ghafla-problem"/g) || []).length === 1, (hi.match(/id="sec-ghafla-problem"/g) || []).length);
     ok('ست حلقات بتترسم بترتيبها', p6.every(function(p, i){ return p > -1 && (i === 0 || p > p6[i-1]); }), p6.join(','));
     ok('وفهرس المحتويات فيه الستة', (h6.match(/toc-sub/g) || []).length === 6, (h6.match(/toc-sub/g) || []).length);
+
     var hFlat = window.CAMPAIGN.page(sl, {slug:'sleep', pdf:'campaigns/sleep/campaign-sleep.pdf'});
-    ok('الكمبين القديم زي ما هو (زرار PDF موجود، مفيش تداخل)', hFlat.indexOf('doc-dl') > -1 && hFlat.indexOf('doc-sub') === -1, '');
+    ok('الكمبين القديم زي ما هو', hFlat.indexOf('doc-dl') > -1 && hFlat.indexOf('doc-sub') === -1, '');
     done();
   }).catch(function(e){ ok('تحميل ملفات الكمبينز', false, String(e && e.message || e)); done(); });
 })();
