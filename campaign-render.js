@@ -232,6 +232,14 @@
   /* كمبين المحاور: الوحدة «محور»، ومفيش «نقطة بدليل» لأنه نصوص مش بلوكات دليل */
   function isThemes(camp) { return camp && camp.shape === 'themes'; }
   function campUnit(camp) { return camp.unit || (isThemes(camp) ? 'محور' : ''); }
+  /* «٥ مصادر» مش «٥ مصدر»: المصدر ليه جمع تالت على عدد */
+  function sourceWord(n) {
+    n = Number(n) || 0;
+    if (n === 1) return 'مصدر';
+    if (n === 2) return 'مصدرين';
+    if (n >= 3 && n <= 10) return 'مصادر';
+    return 'مصدر';
+  }
   /* «١١ دقيقة» مش «١١ دقايق»: الجمع بيتظبط على العدد زي الوحدة */
   function minuteWord(n) {
     n = Number(n) || 0;
@@ -360,7 +368,7 @@
     if (n.minutes) bits.push(arNum(n.minutes) + ' ' + minuteWord(n.minutes) + ' قراية');
     var shown = (isThemes(camp) && n.ideas) ? n.ideas : secs.length;
     bits.push(arNum(shown) + ' ' + unitWord(shown, campUnit(camp)));
-    if (n.sources) bits.push(arNum(n.sources) + ' مصدر');
+    if (n.sources) bits.push(arNum(n.sources) + ' ' + sourceWord(n.sources));
     h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
     var pdfHref = (camp.pdf === null) ? '' : (camp.pdf || opts.pdf);
     if (pdfHref) h += '<p class="doc-dl"><a href="' + esc(pdfHref) + '" download>نزّل الملف كـ PDF</a></p>';
@@ -460,8 +468,8 @@
     var sub = pick(camp.hook, camp.subtitle, '');
     var shown = (isThemes(camp) && n.ideas) ? n.ideas : n.sections;
     var metaLine = isThemes(camp)
-      ? arNum(shown) + ' ' + esc(unitWord(shown, campUnit(camp))) + (n.sources ? ' · ' + arNum(n.sources) + ' مصدر' : '')
-      : arNum(shown) + ' ' + esc(unitWord(shown, campUnit(camp))) + ' · ' + arNum(n.claims) + ' نقطة بدليل · ' + arNum(n.sources) + ' مصدر';
+      ? arNum(shown) + ' ' + esc(unitWord(shown, campUnit(camp))) + (n.sources ? ' · ' + arNum(n.sources) + ' ' + sourceWord(n.sources) : '')
+      : arNum(shown) + ' ' + esc(unitWord(shown, campUnit(camp))) + ' · ' + arNum(n.claims) + ' نقطة بدليل · ' + arNum(n.sources) + ' ' + sourceWord(n.sources);
     return '<div class="lcard cp-card" data-act="open-camp" data-id="' + slug + '">' +
       '<button class="lopen" data-act="open-camp" data-id="' + slug + '">' +
       '<b>' + esc(camp.title || camp.kicker) + '</b>' +
@@ -470,5 +478,5 @@
       '<p class="cp-cardmeta">' + metaLine + '</p></div>';
   }
 
-  window.CAMPAIGN = { page: page, card: card, esc: esc, arNum: arNum, counts: counts, minuteWord: minuteWord, unitWord: unitWord };
+  window.CAMPAIGN = { page: page, card: card, esc: esc, arNum: arNum, counts: counts, minuteWord: minuteWord, unitWord: unitWord, sourceWord: sourceWord };
 })();
