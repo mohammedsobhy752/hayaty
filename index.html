@@ -2690,6 +2690,18 @@ function goalPanel(n){
   const cnt2 = nodeCount(n);
   if(cnt2) h += '<div class="prow"><span>العدّاد</span><b>'+countText(cnt2)+'</b></div>';
   if(n.note) h += '<div class="prow"><span>ملاحظة</span><b style="font-weight:400">'+esc(n.note)+'</b></div>';
+  /* الكتاب: الخطة اللي جاية من القراءة بتعرض صفحاته وأيامها، مش رقم مخفي في التخزين */
+  if(n.fromReading || (S.reading && String(S.reading.book||'').trim() && String(S.reading.book).trim() === n.text)){
+    const tgt = num((S.reading||{}).target) || 20;
+    h += '<div class="prow"><span>هدفك اليومي</span><b>'+ard(tgt)+' صفحة</b></div>';
+    h += '<p class="slabel" style="margin:14px 0 6px">سجل الصفحات</p>';
+    const rows = readingLogRows(10);
+    if(!rows.length) h += '<p class="empty">لسه مفيش تسجيل صفحات.</p>';
+    rows.forEach(function(r){
+      h += '<div class="prow"><span>'+esc(dLabel(r.date))+'</span><b>'+ard(r.pages)+' صفحة</b></div>';
+    });
+    if(rows.length) h += '<p class="sfoot">الرقم آخر صفحة وصلت لها في اليوم، والفرق هو اللي قريته.</p>';
+  }
   h += '<div class="frow"><div class="fld"><label>العدد المستهدف</label><input id="tgNum" type="number" min="0" value="'+(num(n.target)||'')+'" placeholder="١٢"></div>'+
     '<div class="fld"><label>الوحدة</label><input id="tgUnit" value="'+esc(n.unit||'')+'" placeholder="فصل"></div></div>'+
     '<div class="frow"><button class="mini" data-act="node-target" data-id="'+n.id+'">حفظ العدّاد</button>'+
@@ -3533,6 +3545,18 @@ function sleepAvg(days){
   const hs = keys.map(function(k){ return sleepHours(log[k] && log[k].bed, log[k] && log[k].wake); }).filter(function(x){ return x !== null; });
   if(!hs.length) return null;
   return hs.reduce(function(a,b){ return a+b; }, 0) / hs.length;
+}
+function readingLogRows(limit){
+  const pages = (S.reading || {}).pages || {};
+  const keys = Object.keys(pages).sort();
+  const out = [];
+  for(let i = keys.length - 1; i >= 0 && out.length < (limit || 10); i--){
+    const k = keys[i];
+    const prev = i > 0 ? num(pages[keys[i-1]]) : 0;
+    const day = Math.max(0, num(pages[k]) - prev);
+    out.push({date:k, pages:day, upto:num(pages[k])});
+  }
+  return out;
 }
 function readingSum(days){
   const pages = (S.reading||{}).pages || {};
