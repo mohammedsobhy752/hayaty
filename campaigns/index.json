@@ -23,5 +23,21 @@
   "subtitle": "ست حلقات من فاهم، في كمبين واحد. الحلقة الأولى: التحرر من الغفلة.",
   "area": "salah",
   "unit": "حلقة"
+ },
+ {
+  "slug": "sabry",
+  "id": "campaign-sabry-01",
+  "title": "أحمد صبري",
+  "kicker": "شخصيته، واللي تقدر تعمله منها",
+  "area": "self",
+  "unit": "فكرة"
+ },
+ {
+  "slug": "gawdat",
+  "id": "campaign-gawdat-01",
+  "title": "محمد جودت",
+  "kicker": "أفكار محمد جودت",
+  "area": "mind",
+  "unit": "فكرة"
  }
 ]
