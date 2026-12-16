@@ -63,7 +63,8 @@ body{
       out.innerHTML = window.CAMPAIGN.page(camp, {
         slug: s,
         figures: b.figs,
-        pdf: 'campaigns/' + s + '/campaign-' + s + '.pdf'
+        /* لو الرابط اسم قديم (ghafla)، ملف الـPDF بتاع الكمبين اللي اتحلّ فعلاً */
+        pdf: 'campaigns/' + (camp.slug || s) + '/campaign-' + (camp.slug || s) + '.pdf'
       }) + '<p class="foot"><a class="cta" href="./index.html">افتح التطبيق</a></p>';
       if(camp.title) document.title = camp.title + ' · نظام حياتي';
       if(aliasAnchor){
