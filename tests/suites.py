@@ -691,6 +691,7 @@ STANDARD = r"""
       ok('لينك المصدر مش أزرق في الطباعة', block.indexOf('#3a3a8a') === -1 && /\.cp-srcurl\s*\{[^}]*#333/.test(block), '');
       ok('والفيجَرز مش بتتطبع', /\.doc-fig[^{]*\{[^}]*display:\s*none/.test(block), '');
       ok('وشريط الأرقام كمان', /\.doc-nums[^{]*\{[^}]*display:\s*none/.test(block), '');
+      ok('ومفتاح العادة مش بيتطبع', /\.cp-ref[^{]*\{[^}]*display:\s*none/.test(block), '');
       ok('والتاريخ/النسخة آخر صفحة مش على الغلاف',
          window.CAMPAIGN.page(pa, {slug:'paths'}).indexOf('doc-foot') > -1, '');
       done();
