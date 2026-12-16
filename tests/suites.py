@@ -281,7 +281,7 @@ REVIEW = r"""
   ok('وبتحسب الأسئلة المستحقة', n.qDue === 1, n.qDue);
   var sk = weekReviewSkeleton();
   ok('المراجعة فيها تلات أسئلة', (sk.match(/[١٢٣]\)/g) || []).length === 3, sk.slice(0, 60));
-  ok('وفيها أرقامه في أول سطر', sk.indexOf('مهمة') > -1 && sk.indexOf('عادة') > -1, sk.slice(0, 40));
+  ok('وفيها أرقامه في أول سطر', /مهمة|مهام/.test(sk) && /عادة|عادات/.test(sk), sk.slice(0, 40));
   TAB = 'reports'; PAGE = null; render();
   var ta = document.getElementById('rev-weekly');
   ok('الخانة بتفتح مليانة بالأسئلة', !!ta && ta.value.indexOf('إيه اللي اتحرك') > -1, ta ? ta.value.slice(0, 30) : 'none');
@@ -829,6 +829,32 @@ THEMES = r"""
 })();
 """
 
+ARCOUNT = r"""
+(function(){
+  /* العربي بيجمع على ٣-١٠ وبيفرد على ١١+؛ قبل كده كان بيقول «٣ يوم» و«٣ دقيقة» */
+  ok('nAr: واحد', nAr(1,'يوم واحد','يومين','أيام','يوم')==='يوم واحد', nAr(1,'يوم واحد','يومين','أيام','يوم'));
+  ok('nAr: اتنين من غير رقم', nAr(2,'يوم واحد','يومين','أيام','يوم')==='يومين', nAr(2,'يوم واحد','يومين','أيام','يوم'));
+  ok('nAr: ٣-١٠ جمع', nAr(3,'يوم واحد','يومين','أيام','يوم')==='٣ أيام' && nAr(10,'يوم واحد','يومين','أيام','يوم')==='١٠ أيام', nAr(10,'يوم واحد','يومين','أيام','يوم'));
+  ok('nAr: ١١+ مفرد', nAr(11,'يوم واحد','يومين','أيام','يوم')==='١١ يوم' && nAr(30,'يوم واحد','يومين','أيام','يوم')==='٣٠ يوم', nAr(11,'يوم واحد','يومين','أيام','يوم'));
+  ok('nAr بيقرا الرقم العربي-هندي', nAr('٥','دقيقة','دقيقتين','دقايق','دقيقة')==='٥ دقايق', nAr('٥','دقيقة','دقيقتين','دقايق','دقيقة'));
+  ok('nAr مش بيرمي على صفر', nAr(0,'يوم','يومين','أيام','يوم')==='٠ يوم', nAr(0,'يوم','يومين','أيام','يوم'));
+
+  /* سلسلة ٣ أيام على الرئيسية */
+  const t = iso();
+  S = migrate(Object.assign(blank(), {}));
+  S.log = {};
+  S.habits = [{id:'h1', name:'الجيم', area:'body', start: isoAfter(-6), repeat:{type:'daily'}}];
+  S.log['h1'] = {}; S.log['h1'][isoAfter(-2)] = true; S.log['h1'][isoAfter(-1)] = true; S.log['h1'][t] = true;
+  TAB = 'today'; PAGE = null; render();
+  const txt = document.getElementById('view').textContent || '';
+  var at = txt.indexOf('عادات النهارده');
+  if(at < 0) at = 0;
+  ok('سلسلة ٣ أيام بتتجمع', txt.indexOf(ard(3) + ' أيام') > -1, 'streak=' + streak('h1') + ' | ' + txt.slice(at, at + 120));
+  ok('ومفيش «٣ يوم» في الصفحة', txt.indexOf(ard(3) + ' يوم') === -1, txt.slice(at, at + 120));
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -857,5 +883,6 @@ SUITES = [
     ('camphash', CAMPHASH),
     ('taharror', TAHARORR),
     ('standard', STANDARD),
+    ('arcount', ARCOUNT),
     ('themes', THEMES),
 ]
