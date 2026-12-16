@@ -1364,7 +1364,7 @@ function reviewOf(period){
 }
 function bar(pct, color){
   const p = Math.max(0, Math.min(100, Math.round(pct)));
-  return '<div class="bar"><span style="width:'+p+'%;background:'+(color||'#e0a02a')+'"></span></div>';
+  return '<div class="bar"><span style="width:'+ard(p)+'٪;background:'+(color||'#e0a02a')+'"></span></div>';
 }
 function section(title, sub){
   return '<div class="sec"><h2>'+title+'</h2>'+(sub?'<p class="sub">'+sub+'</p>':'')+'</div>';
@@ -1417,7 +1417,7 @@ function treeRow(n, depth){
     h += '<span class="tbar2">'+bar(pct)+'</span><span class="cnt">'+ard(pct)+'٪ خلص</span>'+
       '<span class="cnt">'+ard(dn)+' من '+ard(leaves.length)+' '+pluralWord(leaves.length,'مهمة','مهمتين','مهام')+'</span>';
   }
-  if(n.date) h += '<span class="cnt date">لحد '+esc(dLabel(n.date))+'</span>';
+  if(n.date) h += '<span class="cnt date">'+(n.level==='day'?('يومها '+esc(dLabel(n.date))):('لحد '+esc(dLabel(n.date))))+'</span>';
   if(n.note) h += '<span class="cnt note">'+esc(n.note)+'</span>';
   const cnt = nodeCount(n);
   if(cnt) h += '<span class="cnt countchip">'+countText(cnt)+'</span>';
@@ -1538,7 +1538,7 @@ function dayBar(){
   h += '</div>';
   if(od && od.auto) h += '<p class="daynote">يومك بدأ من أول تكة الساعة '+clockText(od.start)+'، عشان مضغطتش «ابدأ اليوم».</p>';
   if(od && !od.auto) h += '<p class="daynote">يومك بدأ '+clockText(od.start)+'.</p>';
-  if(!od && lc) h += '<p class="daynote">آخر يوم اتقفل · نتيجته '+(lc.frozen ? lc.frozen.pct+'%' : '—')+' ('+(lc.frozen?lc.frozen.done:0)+' من '+(lc.frozen?lc.frozen.due:0)+').</p>';
+  if(!od && lc) h += '<p class="daynote">آخر يوم اتقفل · نتيجته '+(lc.frozen ? ard(lc.frozen.pct)+'٪' : '—')+' ('+(lc.frozen?lc.frozen.done:0)+' من '+(lc.frozen?lc.frozen.due:0)+').</p>';
   if(!od && !lc) h += '<p class="daynote">لسه مبدأتش يومك. اضغط «ابدأ اليوم» عشان العدّاد يمشي.</p>';
   return h;
 }
@@ -1609,14 +1609,14 @@ function overallScore(){
 function scoreCard(){
   const sc = overallScore();
   let h = '<div class="card scorecard">'+section('نسبة أهداف السنة','الرقم ده مربوط بأهداف السنة: كل هدف ١٠٠ نقطة، الربع ٢٥، والأسابيع والمهام بيتقسموا بالتساوي. النسبة = اللي خلصته من اللي كان مستحق لحد النهارده.')+
-    '<div class="scorebig">'+(sc.pct===null?'':'<b dir="ltr">'+sc.pct+'%</b>')+
+    '<div class="scorebig">'+(sc.pct===null?'':'<b dir="ltr">'+ard(sc.pct)+'٪</b>')+
     '<span>'+(sc.pct===null?'لسه مفيش مهام بتواريخ تحت أهداف السنة':'خلصت '+sc.done+' من '+sc.due+' نقطة مستحقة')+'</span></div>';
   if(sc.goals.length){
     h += '<div class="scoresplit">';
     sc.goals.forEach(g=>{
       h += '<div class="srow2"><span class="dot" style="background:'+areaOf(g.node.area).color+'"></span>'+
         '<span class="sname">'+esc(g.node.text)+'</span>'+
-        '<span class="spct" dir="ltr">'+(g.pct===null?'—':(g.pct+'%'))+'</span>'+
+        '<span class="spct" dir="ltr">'+(g.pct===null?'—':(ard(g.pct)+'٪'))+'</span>'+
         bar(g.pct||0)+'</div>';
     });
     h += '</div>';
@@ -2457,7 +2457,8 @@ function viewToday(){
   let h = '<h1 class="h1">النهارده</h1><p class="sub">كل اللي مستحق النهارده، من كل الخطط. وتحت كل سطر مكتوب هو من أنهي خطة.</p>';
   h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p></div>';
 
-  h += '<div class="card cap"><div class="caprow"><input id="capText" placeholder="اكتب أي حاجة بسرعة"><button class="add" data-act="capture">حفظ في الصندوق</button></div>';
+  h += '<div class="card cap">'+section('الصندوق','أي حاجة في دماغك اكتبها هنا وخلاص، وقرر بعدين تحطها فين.')+
+    '<div class="caprow"><input id="capText" placeholder="اكتب أي حاجة بسرعة"><button class="add" data-act="capture">حفظ في الصندوق</button></div>';
   if(S.inbox.length){
     h += '<div class="list inbox">'+S.inbox.map(it=>'<div class="item inboxitem"><span class="tname">'+esc(it.text)+'</span>'+
       '<div class="irow"><select class="filein" data-act="file-sel" data-id="'+it.id+'"><option value="">حط تحت خطة...</option>'+planOptionsWeek('')+'</select>'+
@@ -2492,7 +2493,7 @@ function viewToday(){
       const c = nodeCount(n);
       h += '<div class="item"><span class="tname">'+esc(n.text)+'<span class="from">'+countText(c)+' · '+ard(Math.round(c.done/c.total*100))+'٪ خلص</span></span>'+
         bar(Math.round(c.done/c.total*100))+
-        '<button class="mini" data-act="count-plus" data-id="'+n.id+'">+١</button></div>';
+        '<button class="mini" data-act="count-plus" data-id="'+n.id+'">+١'+(c.unit?(' '+esc(c.unit)):'')+'</button></div>';
     });
     h += '</div></div>';
   }
@@ -2537,9 +2538,10 @@ function viewToday(){
 
   const weekGoals = S.tree.filter(n=>n.level==='week');
   if(weekGoals.length){
-    h += '<div class="row"><input id="taskName" placeholder="مهمة جديدة"><select id="taskGoal">'+planOptionsWeek('')+'</select>'+
+    h += '<div class="card">'+section('مهمة جديدة','مهمة على يوم. اختار خطة الأسبوع اللي هي منها، وكل قد إيه.')+
+      '<div class="row"><input id="taskName" placeholder="اسم المهمة"><select id="taskGoal">'+planOptionsWeek('')+'</select>'+
       '<select id="rp-task" data-act="repeat-sel" data-key="task">'+repeatOptions('daily')+'</select>'+
-      '<button class="add" data-act="add-task">إضافة</button></div>'+dayPicker('task');
+      '<button class="add" data-act="add-task">إضافة</button></div>'+dayPicker('task')+'</div>';
   } else {
     h += '<div class="note">مفيش خطة أسبوعية لسه. اعمل خطة سنة، تحتها ربع، تحتها أسبوع — وبعدها المهام بتتربط بيها. <button class="mini" data-act="tab" data-id="plans">الخطط</button></div>';
   }
@@ -2547,7 +2549,10 @@ function viewToday(){
 
   const appts = S.appts.filter(a=>(a.when||'').slice(0,10)===today).sort((x,y)=>(x.when||'').localeCompare(y.when||''));
   h += '<div class="card">'+section('مواعيد النهارده')+
-    '<div class="row"><input id="apptName" placeholder="اسم الموعد"><input id="apptWhen" type="datetime-local"><select id="apptRemind"><option value="0">من غير تنبيه</option><option value="10">قبلها ١٠ د</option><option value="30" selected>قبلها ٣٠ د</option><option value="60">قبلها ساعة</option></select><button class="add" data-act="add-appt">إضافة</button></div>'+
+    '<div class="frow"><div class="fld"><label>اسم الموعد</label><input id="apptName" placeholder="مثال: مذاكرة مع يوسف"></div>'+
+    '<div class="fld"><label>الموعد</label><input id="apptWhen" type="datetime-local" lang="ar-EG"></div></div>'+
+    '<div class="frow"><div class="fld"><label>التنبيه</label><select id="apptRemind"><option value="0">من غير تنبيه</option><option value="10">قبلها ١٠ د</option><option value="30" selected>قبلها ٣٠ د</option><option value="60">قبلها ساعة</option></select></div>'+
+    '<button class="add" data-act="add-appt">إضافة</button></div>'+
     '<div class="list">';
   if(!appts.length) h += '<p class="empty">مفيش مواعيد النهارده.</p>';
   appts.forEach(function(a){
@@ -2565,7 +2570,7 @@ function viewToday(){
 
   h += '<div class="card"><div class="sessrow">'+
     (S.sess ? ('<button class="mini" data-act="tab" data-id="session">جلسة شغالة · '+esc(S.sess.topic)+'</button>') : '')+
-    '<span class="quiet">'+(wkNow===null?'التزامك الأسبوع ده: مفيش حاجة مستحقة':('التزامك الأسبوع ده '+ard(wkNow)+'٪'))+(wkPrev===null?'':(' · الأسبوع اللي فات '+ard(wkPrev)+'٪'))+'</span></div></div>';
+    '<span class="quiet">'+(wkNow===null?'التزامك: مفيش حاجة مستحقة الأسبوع ده':('التزامك الأسبوع ده '+ard(wkNow)+'٪ من اللي كان مستحق'))+(wkPrev===null?'':(' · الأسبوع اللي فات '+ard(wkPrev)+'٪'))+'</span></div></div>';
   return h;
 }
 
@@ -2669,7 +2674,7 @@ function viewWeek(){
     const st = areaPeriod(a.id, iso(prevStart), iso(prevEnd));
     if(!st.habits) return;
     any=true;
-    h += '<div class="rrow"><span class="rn">'+a.name+'</span><span class="rv">'+st.committed+' / '+st.days+' يوم · '+st.pct+'%</span>'+bar(st.pct,a.color)+'</div>';
+    h += '<div class="rrow"><span class="rn">'+a.name+'</span><span class="rv">'+st.committed+' / '+st.days+' يوم · '+ard(st.pct)+'٪</span>'+bar(st.pct,a.color)+'</div>';
   });
   if(!any) h += '<p class="empty">مفيش عادات مسجلة، فمفيش أرقام.</p>';
   h += '</div></div>';
@@ -2687,7 +2692,7 @@ function goalPanel(n){
   const cl = childLevel(n.level);
   let h = '<div class="panel">';
   h += '<h3>'+esc(n.text)+'</h3>';
-  h += '<p class="pm">'+lv.label+(n.date?(' · لحد '+esc(dLabel(n.date))):'')+'</p>';
+  h += '<p class="pm">'+lv.label+(n.date?(' · '+(n.level==='day'?'يومها ':'لحد ')+esc(dLabel(n.date))):'')+'</p>';
   h += '<div class="pbar">'+bar(pct)+'</div>';
   h += '<div class="prow"><span>التقدم</span><b>'+ard(pct)+'٪ خلص</b></div>';
   h += '<div class="prow"><span>تحته مباشرة</span><b>'+kids.length+'</b></div>';
@@ -2707,10 +2712,11 @@ function goalPanel(n){
     });
     if(rows.length) h += '<p class="sfoot">الرقم آخر صفحة وصلت لها في اليوم، والفرق هو اللي قريته.</p>';
   }
-  h += '<div class="frow"><div class="fld"><label>العدد المستهدف</label><input id="tgNum" type="number" min="0" value="'+(num(n.target)||'')+'" placeholder="١٢"></div>'+
+  h += '<p class="sfoot" style="margin:14px 0 6px">العدّاد اختياري: لو حطيت رقم ووحدة، الخطة بتعدّ لوحدها وبتظهر على النهارده.</p>'+
+    '<div class="frow"><div class="fld"><label>العدد المستهدف</label><input id="tgNum" type="number" min="0" value="'+(num(n.target)||'')+'" placeholder="١٢"></div>'+
     '<div class="fld"><label>الوحدة</label><input id="tgUnit" value="'+esc(n.unit||'')+'" placeholder="فصل"></div></div>'+
     '<div class="frow"><button class="mini" data-act="node-target" data-id="'+n.id+'">حفظ العدّاد</button>'+
-    (cnt2 && !piecesOf(n.id).length ? '<button class="mini" data-act="count-plus" data-id="'+n.id+'">+١</button>' : '')+'</div>';
+    (cnt2 && !piecesOf(n.id).length ? '<button class="mini" data-act="count-plus" data-id="'+n.id+'">+١'+(cnt2.unit?(' '+esc(cnt2.unit)):'')+'</button>' : '')+'</div>';
   if(cl) h += '<button class="pbtn acc" data-act="open-add" data-id="'+n.id+'">+ '+levelOf(cl).label+'</button>';
   if(n.level!=='day') h += '<button class="pbtn" data-act="add-piece" data-id="'+n.id+'">+ جزء</button>';
   if(n.level==='quarter' || n.level==='week') h += '<button class="pbtn" data-act="tab" data-id="plans">خطة الأسبوع</button>';
@@ -2861,14 +2867,14 @@ function viewReports(){
   h += '<div class="card">'+section('محاورك الأسبوع ده')+'<div class="rows">';
   if(!wstats.length) h += '<p class="empty">مفيش عادات مسجلة، فمفيش أرقام.</p>';
   wstats.forEach(x=>{
-    h += '<div class="rrow"><span class="rn">'+x.a.name+'</span><span class="rv">'+x.st.pct+'%</span>'+bar(x.st.pct,x.a.color)+'</div>';
+    h += '<div class="rrow"><span class="rn">'+x.a.name+'</span><span class="rv">'+ard(x.st.pct)+'٪</span>'+bar(x.st.pct,x.a.color)+'</div>';
   });
   if(wstats.length===1){
-    h += '<div class="hl">محور واحد مسجل الأسبوع ده: <b>'+wstats[0].a.name+'</b> ('+wstats[0].st.pct+'%)</div>';
+    h += '<div class="hl">محور واحد مسجل الأسبوع ده: <b>'+wstats[0].a.name+'</b> ('+wstats[0].ard(st.pct)+'٪)</div>';
   } else if(wstats.length>1){
     const best = wstats.slice().sort((x,y)=>y.st.pct-x.st.pct)[0];
     const worst = wstats.slice().sort((x,y)=>x.st.pct-y.st.pct)[0];
-    h += '<div class="hl">أقوى محور: <b>'+best.a.name+'</b> ('+best.st.pct+'%) · أضعف محور: <b>'+worst.a.name+'</b> ('+worst.st.pct+'%)</div>';
+    h += '<div class="hl">أقوى محور: <b>'+best.a.name+'</b> ('+ard(best.st.pct)+'٪) · أضعف محور: <b>'+worst.a.name+'</b> ('+ard(worst.st.pct)+'٪)</div>';
   }
   h += '</div></div>';
 
@@ -3045,7 +3051,7 @@ function personalityRead(){
   if(wdKeys.length>=2){
     const worst = wdKeys.map(k=>({k:Number(k), pct:Math.round(wd[k].done/wd[k].due*100), n:wd[k].n})).sort((a,b)=>a.pct-b.pct)[0];
     obs.push({
-      text:'أضعف يوم في أسبوعك: '+DAY_NAMES[worst.k]+' ('+worst.pct+'% من المستحق).',
+      text:'أضعف يوم في أسبوعك: '+DAY_NAMES[worst.k]+' ('+ard(worst.pct)+'٪ من المستحق).',
       ev: [{date: days[days.length-1], phrase:'محسوب من '+worst.n+' يوم '+DAY_NAMES[worst.k]+' في آخر 30 يوم'}],
       count: worst.n
     });
@@ -3946,7 +3952,7 @@ function cardMonthly(){
   const pages = readingSum(30);
   let h = '<div class="card">'+section('مراجعة الشهر','أرقام الشهر، وبعدها تغيير واحد بس في الخطة.')+
     '<div class="kpis">'+
-    ktile('عادات الشهر', (hpct===null?'—':hpct+'%'), hpct, '')+
+    ktile('عادات الشهر', (hpct===null?'—':ard(hpct)+'٪'), hpct, '')+
     ktile('جلسات الشهر', ard(sess.length)+' <small>جلسة</small>', null, ard(mins)+' دقيقة')+
     ktile('قراية الشهر', ard(pages)+' <small>صفحة</small>', null, '')+
     '</div>';
@@ -4030,7 +4036,7 @@ function viewZoom(){
   if(!kids.length) h += '<p class="empty">مفيش '+lv.label+' تحتها لسه.</p>';
   kids.forEach(function(n){
     h += '<div class="lcard"><button class="lopen" data-act="zoom-in" data-id="'+n.id+'"><b>'+esc(n.text)+'</b>'+
-      '<span class="ltag">'+ard(nodeProgress(n.id))+'%'+(n.date?(' · '+esc(dLabel(n.date))):'')+'</span></button>'+bar(nodeProgress(n.id))+'</div>';
+      '<span class="ltag">'+ard(nodeProgress(n.id))+'٪'+(n.date?(' · '+esc(dLabel(n.date))):'')+'</span></button>'+bar(nodeProgress(n.id))+'</div>';
   });
   h += '</div></div>';
   return h;
@@ -5074,8 +5080,8 @@ document.addEventListener('input', function(e){
   if(el.id && el.id.indexOf('tp-prog-')===0){
     const t = S.topics.find(x=>x.id===el.id.slice(8));
     if(t){ t.progress = num(el.value); save();
-      const b = el.parentNode.querySelector('b'); if(b) b.textContent = t.progress+'%';
-      const barEl = el.parentNode.parentNode.querySelector('.bar span'); if(barEl) barEl.style.width = t.progress+'%';
+      const b = el.parentNode.querySelector('b'); if(b) b.textContent = ard(t.progress)+'٪';
+      const barEl = el.parentNode.parentNode.querySelector('.bar span'); if(barEl) barEl.style.width = ard(t.progress)+'٪';
     }
     return;
   }
