@@ -48,6 +48,8 @@
   /* الفيجَرز مش بتتطبع: لوح أسود على ورق أبيض أوحش من مفيش. التطبيق بيفضل فيه */
   .doc-fig, .doc-nums { display: none !important; }
   .doc-foot { color: #666 !important; border-top: 1px solid #d8d8d8; padding-top: 8px; }
+  /* مفتاح العادة (wake_0700) سطر برمجي؛ في الورق بنسيب الجملة اللي بتشرحها */
+  .cp-ref { display: none !important; }
   .doc-note { border-top: 1px solid #d8d8d8; color: #444 !important; }
   .doc-toc { border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; margin-top: 22px; }
   /* فهرس عمود واحد: الحلقة وتحتها أقسامها */
