@@ -1,7 +1,11 @@
 /* كمبينز: صفحة واحدة بتتقرا زي مقال، مش كروت. نفس الملف للتطبيق وللصفحة اللي بتتشارك. */
 
 /* ---------- الغلاف ---------- */
-.doc{--ink:#f3efe8;--soft:#c9c3b8;--muted:#9a948a;--rule:#26262e;--rule2:#1b1b21;--accent:#e0a02a;max-width:46rem;margin:0 auto;padding:30px 22px 34px;background:#0b0b0e;color:var(--ink);border-radius:16px}
+.doc{/* مقاسات النص: متعرّفة هنا لأن صفحة المشاركة (campaign.html) مفيهاش
+   الستايل العام بتاع التطبيق، وكانت كل var() بتقع على مقاس الوراثة */
+  --t-micro:11.5px;--t-small:13px;--t-body:15px;--t-card:17px;
+  --t-h3:17px;--t-h2:26px;--t-hero:clamp(30px,7vw,40px);--measure:34rem;
+  --ink:#f3efe8;--soft:#c9c3b8;--muted:#9a948a;--rule:#26262e;--rule2:#1b1b21;--accent:#e0a02a;max-width:46rem;margin:0 auto;padding:30px 22px 34px;background:#0b0b0e;color:var(--ink);border-radius:16px}
 .doc-head{padding:8px 0 26px;border-bottom:1px solid var(--rule)}
 .doc-kicker{margin:0 0 14px;font-size:var(--t-micro);letter-spacing:.14em;color:var(--accent);font-weight:600}
 .doc-title{margin:0 0 16px;font-size:var(--t-hero);line-height:1.22;font-weight:700;letter-spacing:-.01em;max-width:34rem}
@@ -29,6 +33,34 @@
 .doc-toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink);font-size:var(--t-small);padding:4px 0;border-bottom:1px solid transparent}
 .doc-toc a:hover{border-bottom-color:var(--rule)}
 .toc-n{color:var(--accent);font-size:var(--t-micro);font-weight:600;min-width:1.6em}
+/* سطر صغير فوق العنوان (زي «ست حلقات» تحت الكيكر) */
+.doc-pre{margin:0 0 12px;font-size:var(--t-micro);letter-spacing:.04em;color:var(--muted)}
+/* محتويات الأفكار: مجموعة لكل حلقة، والفكرة سطر وتحتها شرحها بسطر */
+.doc-toc.with-ideas{border-top:0;margin-top:22px}
+.doc-toc.with-ideas ol{display:block}
+.doc-toc .toc-group{margin:0 0 26px}
+.doc-toc .toc-group:last-child{margin-bottom:0}
+.toc-from{margin:0 0 6px;font-size:var(--t-micro);letter-spacing:.1em;color:var(--accent);font-weight:600}
+.toc-gt{margin:0 0 10px;font-size:var(--t-h3);line-height:1.3;font-weight:700;color:var(--ink)}
+.doc-toc ol.toc-ideas{display:block;margin:0;padding:0}
+.toc-ideas li{padding:10px 0;border-top:1px solid var(--rule2)}
+.toc-ideas li:first-child{border-top:0}
+.toc-ideas a,.toc-ideas .toc-row{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:inherit}
+.toc-ideas a:hover .toc-idea b{color:var(--accent)}
+.toc-idea{display:block;min-width:0}
+.toc-idea b{display:block;font-size:var(--t-small);font-weight:600;line-height:1.6;color:var(--ink)}
+.toc-gloss{display:block;margin-top:3px;font-size:var(--t-micro);line-height:1.65;color:var(--muted)}
+.doc-kicker .doc-tag{margin-inline-start:9px;vertical-align:1px}
+.doc-tag{flex:0 0 auto;font-size:calc(var(--t-micro) - 1px);font-weight:700;color:#1a1408;background:var(--accent);border-radius:4px;padding:1px 6px;margin-top:3px;line-height:1.6}
+/* عنوان الفكرة: كيكر فوقه، وعنوان على سطرين */
+.sec-head.theme{display:block;margin:0 0 18px}
+.sec-head.theme h2{font-size:calc(var(--t-h2) + 2px);line-height:1.28}
+.sec-head.theme h2 .t2{display:block}
+.doc-sec-theme>.doc-kicker{margin:0 0 10px}
+/* آية أو حديث: في الوسط، والمصدر تحته */
+.cp-quote{margin:0 0 1.5em;padding:0;text-align:center}
+.cp-quote blockquote{margin:0;font-size:calc(var(--t-body) + 2px);line-height:2.1;color:var(--ink);font-weight:600}
+.cp-quote figcaption{margin-top:10px;font-size:var(--t-micro);color:var(--accent);font-weight:600}
 
 /* ---------- الأقسام ---------- */
 .doc-sec{padding:44px 0 8px;border-bottom:1px solid var(--rule2)}
