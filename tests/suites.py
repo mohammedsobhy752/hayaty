@@ -609,44 +609,56 @@ TAHARORR = r"""
     var slugs = idx.map(function(x){ return x.slug; });
     ok('القايمة فيها «للتحرر»', slugs.indexOf('taharror') > -1, slugs.join(','));
     ok('ومفيش كمبين مستقل اسمه ghafla', slugs.indexOf('ghafla') === -1, slugs.join(','));
-    ok('ghafla بقى إشارة للتحرر', al.alias_of === 'taharror' && al.alias_sec === 'ghafla', JSON.stringify(al));
+    ok('ghafla إشارة للتحرر وبيفتح أول فكرة', al.alias_of === 'taharror' && al.alias_sec === t.sections[1].id, JSON.stringify(al));
 
-    var eps = (t.sections || []).slice().sort(function(a,b){ return a.order - b.order; });
-    ok('فيه حلقات', eps.length > 0, eps.length);
-    ok('مرتبة تصاعديًا وتبدأ بـ١', eps.every(function(e, i){ return i === 0 || e.order > eps[i-1].order; }) && eps[0].order === 1, eps.map(function(e){ return e.order; }).join(','));
-    ok('كل عنوان اسم حلقة «التحرر من ...»', eps.every(function(e){ return String(e.title).indexOf('التحرر من ') === 0; }), eps.map(function(e){ return e.title; }).join(' | '));
-    ok('والكيكر «الحلقة ن» على رقم الحلقة', eps.every(function(e){ return e.kicker === 'الحلقة ' + ar(e.order); }), eps.map(function(e){ return e.kicker; }).join(' | '));
-    ok('وأرقام الأقسام الجوّانية ١..٥', eps.every(function(e){ return (e.sections || []).map(function(x){ return x.order; }).join(',') === '1,2,3,4,5'; }), eps.map(function(e){ return (e.sections||[]).map(function(x){return x.order;}).join(','); }).join(' | '));
-    var g = eps.filter(function(e){ return e.id === 'ghafla'; })[0] || {};
-    ok('الغفلة عندها سطر خطّاف', g.hook === 'مش عاصي. بس غافل.', g.hook);
-    ok('والخطّاف مش عنوان الحلقة', eps.every(function(e){ return !e.hook || e.hook !== e.title; }), '');
+    ok('الشكل محاور والوحدة فكرة', t.shape === 'themes' && t.unit === 'فكرة', t.shape + '/' + t.unit);
+    var themes = (t.sections || []).filter(function(s){ return s.blocks && s.blocks.length; });
+    ok('٥٤ فكرة مكتوبة', themes.length === 54, themes.length);
+
+    var ideasSec = (t.sections || []).filter(function(s){ return s.ideas && s.ideas.length; });
+    ok('فهرس واحد بس', ideasSec.length === 1, ideasSec.length);
+    var ideas = ideasSec[0].ideas;
+    ok('وفيه ٥٤ فكرة', ideas.length === 54, ideas.length);
+    ok('مرقّمة على طول من ١ لـ٥٤', ideas.every(function(it, i){ return it.n === i + 1; }), ideas[0].n + '..' + ideas[ideas.length-1].n);
+    ok('وكل فكرة ليها جملة شرح', ideas.every(function(it){ return it.gloss && it.gloss.length > 10; }), '');
+    var ids = {}; themes.forEach(function(s){ ids[s.id] = 1; });
+    ok('وكل سطر بيفتح الفكرة بتاعته', ideas.every(function(it){ return ids[it.id]; }), '');
+    ok('ومفيش فكرة مكررة في الفهرس', (function(){ var seen = {}; return ideas.every(function(it){ if(seen[it.title]) return false; seen[it.title] = 1; return true; }); })(), '');
 
     var html = window.CAMPAIGN.page(t, {slug:'taharror'});
-    ok('كل حلقة مرسومة بمعرفها', eps.every(function(e){ return html.indexOf('sec-' + e.id + '-problem') > -1; }), '');
-    var srcTotal = eps.reduce(function(a, e){ return a + (e.sources || []).length; }, 0);
-    ok('قايمة المصادر بعدد الحلقات كلها', (html.match(/class="cp-src"/g) || []).length === srcTotal, (html.match(/class="cp-src"/g) || []).length + '/' + srcTotal);
-    var word = (eps.length === 2 || (eps.length >= 3 && eps.length <= 10)) ? 'حلقات' : 'حلقة';
-    ok('والكارت بيقول عدد الحلقات', html.indexOf(ar(eps.length) + ' ' + word) > -1, ar(eps.length) + ' ' + word);
-    var pos = eps.map(function(e){ return html.indexOf(e.title); });
-    ok('وبترتيبهم في الصفحة', pos.every(function(p, i){ return p > -1 && (i === 0 || p > pos[i-1]); }), pos.join(','));
+    ok('الفهرس ٥٤ سطر و٥٤ شرح', (html.match(/class="toc-idea"/g) || []).length === 54 && (html.match(/class="toc-gloss"/g) || []).length === 54,
+       (html.match(/class="toc-idea"/g) || []).length + '/' + (html.match(/class="toc-gloss"/g) || []).length);
+    ok('ومفيش عناوين مجموعات في الفهرس', (html.match(/toc-gt/g) || []).length === 0, (html.match(/toc-gt/g) || []).length);
+    ok('ومفيش اسم حلقة في الفهرس', (html.match(/toc-from/g) || []).length === 0, '');
+    var toc = html.slice(html.indexOf('doc-toc'), html.indexOf('doc-sec-first'));
+    ok('الفهرس فيه سطر «المحتويات» مرة واحدة', (toc.match(/toc-h/g) || []).length === 1, '');
+    ok('ومفيش أسماء حلقات جوه الفهرس', toc.indexOf('من حلقة') === -1 && toc.indexOf('أفكار الحلقة') === -1, '');
 
-    /* كل ست حلقات لما توصل */
-    var six = JSON.parse(JSON.stringify(t));
-    var titles = ['التحرر من الغفلة','التحرر من التفاهة','التحرر من القطيع','التحرر من العادة','التحرر من التشتت','التحرر من التحيزات العقلية'];
-    six.sections = titles.map(function(ti, i){
-      var sec = JSON.parse(JSON.stringify(t.sections[0]));
-      sec.id = 'ep' + i; sec.order = i + 1; sec.title = ti; sec.kicker = 'الحلقة ' + ar(i + 1);
-      return sec;
-    });
-    var h6 = window.CAMPAIGN.page(six, {slug:'taharror'});
-    var p6 = titles.map(function(x){ return h6.indexOf(x); });
-    ok('ست حلقات بتترسم بترتيبها', p6.every(function(p, i){ return p > -1 && (i === 0 || p > p6[i-1]); }), p6.join(','));
-    ok('وفهرس المحتويات فيه الستة', (h6.match(/toc-sub/g) || []).length === 6, (h6.match(/toc-sub/g) || []).length);
+    ok('كل فكرة مرسومة بقسمها', themes.every(function(s){ return html.indexOf('id="sec-' + s.id + '"') > -1; }), '');
+    var pos = themes.map(function(s){ return html.indexOf('id="sec-' + s.id + '"'); });
+    ok('وبترتيب الحلقات', pos.every(function(x, i){ return x > -1 && (i === 0 || x > pos[i-1]); }), '');
+    ok('وكل فكرة مكتوب فوقها الحلقة اللي جت منها بالكلام',
+       themes.every(function(s){ return s.kicker && s.kicker.indexOf('من حلقة') === 0; }), themes[0].kicker);
+
+    var srcCount = (html.match(/class="cp-src"/g) || []).length;
+    ok('قايمة مصادر واحدة في آخر الكمبين بعد آخر فكرة', (html.match(/cp-sources/g) || []).length === 1 && srcCount === t.sources.length && html.lastIndexOf('cp-sources') > html.lastIndexOf('id="sec-' + themes[themes.length-1].id + '"'),
+       srcCount + '/' + t.sources.length);
+    ok('والمصادر مش مكررة (البخاري ٦٥٣٠ مرة واحدة)',
+       (html.match(/6530/g) || []).length === 1, (html.match(/6530/g) || []).length);
+    ok('صفحة المصادر قسم كبير لوحده', /doc-sec doc-sec-major" id="sec-sources"/.test(html), '');
+
+    ok('مفيش موضع في التسجيل في أي نص',
+       !/[0-9]{1,2}:[0-9]{2}/.test(html) && html.indexOf('الدقيقة ٠') === -1 && html.indexOf('الدقيقة 0') === -1, '');
+    ok('ولا «الحلقة ن» كعنوان', (html.match(/الحلقة [٠-٩]/g) || []).length === 0, '');
+
+    var card = window.CAMPAIGN.card(t);
+    ok('الكارت بيقول ٥٤ فكرة و١٦٣ مصدر', card.indexOf(ar(54) + ' فكرة') > -1 && card.indexOf(ar(163) + ' مصدر') > -1 && card.indexOf('نقطة بدليل') === -1, card);
+    ok('والغلاف بيقول ٨٣ دقيقة قراية', html.indexOf(ar(83) + ' دقيقة قراية') > -1, '');
 
     var hFlat = window.CAMPAIGN.page(sl, {slug:'sleep', pdf:'campaigns/sleep/campaign-sleep.pdf'});
     ok('الكمبين القديم زي ما هو', hFlat.indexOf('doc-dl') > -1 && hFlat.indexOf('doc-sub') === -1, '');
     done();
-  }).catch(function(e){ ok('تحميل ملفات الكمبينز', false, String(e && e.message || e)); done(); });
+  }).catch(function(e){ ok('تحميل ملفات الكمبين', false, String(e && e.message || e)); done(); });
 })();
 """
 
@@ -670,13 +682,13 @@ STANDARD = r"""
        c1.sections === 5 && c1.claims === 10 && c1.sources === 23 && c1.minutes === 9, JSON.stringify(c1));
     ok('الطريق: ٥ أقسام · ٩ نقاط · ٢٣ مصدر · ١٤ دقيقة',
        c2.sections === 5 && c2.claims === 9 && c2.sources === 23 && c2.minutes === 14, JSON.stringify(c2));
-    ok('للتحرر: ٦ حلقات · ١١٨ نقطة · ١٧٨ مصدر · ٧٥ دقيقة',
-       c3.sections === 6 && c3.claims === 118 && c3.sources === 178 && c3.minutes === 75, JSON.stringify(c3));
+    ok('للتحرر: ٥٤ فكرة · ١٦٣ مصدر · ٨٣ دقيقة',
+       c3.sections === 55 && c3.ideas === 54 && c3.sources === 163 && c3.minutes === 83, JSON.stringify(c3));
 
     var hp = window.CAMPAIGN.page(ta, {slug:'taharror'});
     var card = window.CAMPAIGN.card(ta);
-    ok('غلاف للتحرر فيه عدد المصادر', hp.indexOf(ar(178) + ' مصدر') > -1, '');
-    ok('والكارت بنفس الرقم', card.indexOf(ar(178) + ' مصدر') > -1, '');
+    ok('غلاف للتحرر فيه عدد المصادر', hp.indexOf(ar(163) + ' مصدر') > -1, '');
+    ok('والكارت بنفس الرقم', card.indexOf(ar(163) + ' مصدر') > -1, '');
     ok('وكارت نوم بنفس أرقامه',
        window.CAMPAIGN.card(sl).indexOf(ar(23) + ' مصدر') > -1 && window.CAMPAIGN.card(sl).indexOf(ar(10) + ' نقطة بدليل') > -1,
        window.CAMPAIGN.card(sl));
@@ -708,9 +720,12 @@ THEMES = r"""
 
   /* أي نص في المتن فيه دقيقة أو «الدقيقة» = الشكل القديم اللي اترفض.
      الشكل الجديد بيتكلم بالمحاور، والمصدر بيتسمى باسمه (سورة، آية / البخاري، رقم). */
-  var TIME_RE = /(^|[^\d])\d{1,2}:\d{2}(:\d{2})?([^\d]|$)/;
+  /* اللي ممنوع: موضع في التسجيل (00:41:09، الدقيقة ٤٢). أما «في نفس الدقيقة»
+     فهي كلمة عادية في الجملة، مش إحالة لتوقيت. */
+  var TIME_RE = /([^0-9]|^)[0-9]{1,2}:[0-9]{2}/;
+  var MINUTE_POS = /الدقيقة[ ]*[0-9٠-٩]|[0-9٠-٩][ ]*الدقيقة|من الدقيقة|عند الدقيقة|دقيقة[ ]*[0-9٠-٩]/;
   function walk(v, out){
-    if (typeof v === 'string') { if (TIME_RE.test(v) || v.indexOf('الدقيقة') > -1) out.push(v); return out; }
+    if (typeof v === 'string') { if (TIME_RE.test(v) || MINUTE_POS.test(v)) out.push(v); return out; }
     if (Object.prototype.toString.call(v) === '[object Array]') { v.forEach(function(x){ walk(x, out); }); return out; }
     if (v && typeof v === 'object') { Object.keys(v).forEach(function(k){ walk(v[k], out); }); }
     return out;
@@ -784,6 +799,10 @@ THEMES = r"""
      textAudit({sections:[{id:'x', blocks:[{type:'para', text:'عند 12:30 قال'}]}]}).length === 1, '');
   ok('وبيسيب النص النضيف',
      textAudit({sections:[{id:'x', blocks:[{type:'para', text:'قال إن الإدمان مش إرادة.'}]}]}).length === 0, '');
+  ok('وبيمسك «الدقيقة ٤٢»',
+     textAudit({sections:[{id:'x', blocks:[{type:'para', text:'عند الدقيقة ٤٢ قال'}]}]}).length === 1, '');
+  ok('وبيسيب «في نفس الدقيقة» لأنها كلمة عادية',
+     textAudit({sections:[{id:'x', blocks:[{type:'para', text:'مفيش اتنين منها في نفس الدقيقة.'}]}]}).length === 0, '');
 
   return get('campaigns/index.json').then(function(idx){
     return Promise.all(idx.map(function(it){ return get('campaigns/' + it.slug + '.json'); }));
