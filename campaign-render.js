@@ -67,7 +67,7 @@
 
   function block(camp, b) {
     var t = b && b.type;
-    if (t === 'para') t = 'paragraph';
+    if (t === 'para' || t === 'p') t = 'paragraph';
     if (t === 'quote') {
       return '<figure class="cp-quote"><blockquote>' + esc(b.text) + '</blockquote>' +
         (b.source ? '<figcaption>' + esc(b.source) + '</figcaption>' : '') + '</figure>';
@@ -300,15 +300,19 @@
     /* الفكرة المكتوبة كاملة بتظهر في الفهرس على سطر الفكرة نفسها، مش سطر تاني */
     var linked = {};
     secs.forEach(function (s) { (s.ideas || []).forEach(function (it) { if (it.id) linked[it.id] = 1; }); });
-    var rows = secs.filter(function (s) { return !linked[s.id]; });
+    var rows = secs.filter(function (s) { return !linked[s.id] && s.toc !== false; });
     var anyIdeas = secs.some(function (s) { return (s.ideas || []).length; });
+    /* «المحتويات» بتظهر لما مفيش عنوان مجموعة. الفهرس المسطّح (أفكار بس) محتاج
+       سطر يقول إن دي محتويات؛ وفهرس فيه عنوان مجموعة مش محتاج تكرار. */
+    var groupHeading = secs.some(function (s) { return (s.ideas || []).length && s.toc_title; });
     var out = '<nav class="doc-toc' + (anyIdeas ? ' with-ideas' : '') + '" aria-label="المحتويات">' +
-      (anyIdeas ? '' : '<p class="toc-h">المحتويات</p>') + '<ol>';
+      (groupHeading ? '' : '<p class="toc-h">المحتويات</p>') + '<ol>';
     rows.forEach(function (s) {
       if ((s.ideas || []).length) {
+        /* عنوان المجموعة وسطر الحلقة اختياريين: الفهرس ممكن يبقى سطور أفكار بس */
         out += '<li class="toc-group">' +
           (s.from ? '<p class="toc-from">' + esc(s.from) + '</p>' : '') +
-          '<h3 class="toc-gt">' + esc(pick(s.toc_title, s.title)) + '</h3>' +
+          (s.toc_title ? '<h3 class="toc-gt">' + esc(s.toc_title) + '</h3>' : '') +
           ideaRows(s, inApp) + '</li>';
         return;
       }
