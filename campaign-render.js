@@ -297,9 +297,10 @@
     /* ١١-٣٠ فكرة: نضيّق المسافات بدل ما كام سطر يفضلوا لوحدهم في صفحة فاضية */
     var ideaCount = (sec.ideas || []).length;
     var out = '<ol class="toc-ideas' + ((ideaCount >= 11 && ideaCount <= 30) ? ' toc-tight' : '') + '">';
+    var half = (ideaCount >= 21 && ideaCount <= 30) ? Math.ceil(ideaCount / 2) : 0;
     (sec.ideas || []).forEach(function (it, i) {
       var href = it.id ? ' ' + tocHref(it.id, inApp) : '';
-      out += '<li>' + (it.id ? '<a' + href + '>' : '<span class="toc-row">') +
+      out += '<li' + ((half && i === half) ? ' class="toc-newpage"' : '') + '>' + (it.id ? '<a' + href + '>' : '<span class="toc-row">') +
         '<span class="toc-n">' + arNum(it.n || i + 1) + '</span>' + tagChip(it.tag) +
         '<span class="toc-idea"><b>' + esc(it.title || '') + '</b>' +
         (it.gloss ? '<span class="toc-gloss">' + esc(it.gloss) + '</span>' : '') + '</span>' +
@@ -477,7 +478,7 @@
     return '<div class="lcard cp-card" data-act="open-camp" data-id="' + slug + '">' +
       '<button class="lopen" data-act="open-camp" data-id="' + slug + '">' +
       '<b>' + esc(camp.title || camp.kicker) + '</b>' +
-      '<span class="ltag">' + arNum(n.minutes) + ' ' + minuteWord(n.minutes) + '</span></button>' +
+      '<span class="ltag">قراية ' + arNum(n.minutes) + ' ' + minuteWord(n.minutes) + '</span></button>' +
       (sub ? '<p class="cp-cardsub">' + esc(sub) + '</p>' : '') +
       '<p class="cp-cardmeta">' + metaLine + '</p></div>';
   }
