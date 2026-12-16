@@ -32,6 +32,14 @@
 /* ---------- الأقسام ---------- */
 .doc-sec{padding:44px 0 8px;border-bottom:1px solid var(--rule2)}
 .doc-sec:last-of-type{border-bottom:0}
+/* حلقة جوّا كمبين: قسم جواه أقسامه، بخط أصغر درجة واحدة */
+.doc-sub{padding:26px 0 2px;border-top:1px solid var(--rule2)}
+.doc-sub:first-of-type{border-top:0;padding-top:6px}
+.sec-head.sub{margin:0 0 16px}
+.sec-head.sub h3{margin:0;font-size:calc(var(--t-body) + 1px);line-height:1.4;font-weight:700}
+.toc-sub{margin:6px 0 2px;padding-inline-start:18px;grid-template-columns:1fr;gap:4px}
+.toc-sub .toc-n{font-size:calc(var(--t-micro) - 1px);opacity:.8}
+.toc-sub .toc-t{font-size:var(--t-micro);color:var(--muted)}
 .sec-head{display:flex;align-items:baseline;gap:12px;margin:0 0 26px}
 .sec-n{font-size:var(--t-micro);color:var(--accent);font-weight:700;letter-spacing:.08em;min-width:1.8em}
 .sec-head h2{margin:0;font-size:var(--t-h2);line-height:1.3;font-weight:700}
