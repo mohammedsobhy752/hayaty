@@ -297,10 +297,15 @@
     /* ١١-٣٠ فكرة: نضيّق المسافات بدل ما كام سطر يفضلوا لوحدهم في صفحة فاضية */
     var ideaCount = (sec.ideas || []).length;
     var out = '<ol class="toc-ideas' + ((ideaCount >= 11 && ideaCount <= 30) ? ' toc-tight' : '') + '">';
-    var half = (ideaCount >= 21 && ideaCount <= 40) ? Math.ceil(ideaCount / 2) : 0;
+    /* الفهرس بيتقسم على صفحات متساوية بدل ما كام سطر يقعوا لوحدهم في صفحة فاضية:
+       ١٧ سطر بيقعدوا في الصفحة، فعدد الصفحات = سطور ÷ ١٧، والقطع عند كل صفحة بالتساوي */
+    var perPage = 17;
+    var tocPages = ideaCount > perPage ? Math.ceil(ideaCount / perPage) : 1;
+    var chunk = tocPages > 1 ? Math.ceil(ideaCount / tocPages) : 0;
     (sec.ideas || []).forEach(function (it, i) {
       var href = it.id ? ' ' + tocHref(it.id, inApp) : '';
-      out += '<li' + ((half && i === half) ? ' class="toc-newpage"' : '') + '>' + (it.id ? '<a' + href + '>' : '<span class="toc-row">') +
+      var brk = (chunk && i > 0 && i % chunk === 0 && i < ideaCount - 1) ? ' class="toc-newpage"' : '';
+      out += '<li' + brk + '>' + (it.id ? '<a' + href + '>' : '<span class="toc-row">') +
         '<span class="toc-n">' + arNum(it.n || i + 1) + '</span>' + tagChip(it.tag) +
         '<span class="toc-idea"><b>' + esc(it.title || '') + '</b>' +
         (it.gloss ? '<span class="toc-gloss">' + esc(it.gloss) + '</span>' : '') + '</span>' +
