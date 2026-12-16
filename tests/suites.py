@@ -553,6 +553,30 @@ HOMETASKS = r"""
 })();
 """
 
+OVERDUEDONE = r"""
+(function(){
+  /* مهمة مرة واحدة خلصها في يومها كانت بترجع تاني تحت «فات معادها» تاني يوم،
+     والمساعد كان بيقول له إنها فايتة — لأن الخلاص كان بيتقاس على النهارده. */
+  const ys = isoAfter(-3);
+  S = migrate(Object.assign(blank(), {}));
+  S.log = {}; S.tree = []; S.habits = []; S.qa = []; S.reviews = []; S.appts = []; S.day.open = null;
+  S.tasks = [{id:'t9', name:'تسليم التقرير', area:'study', start:ys, repeat:{type:'once'}}];
+  S.log['t9'] = {}; S.log['t9'][ys] = true;
+  TAB='today'; PAGE=null; render();
+  let txt = document.getElementById('view').textContent || '';
+  ok('المهمة اللي خلصت في يومها مش «فات معادها»', txt.indexOf('فات معادها') === -1, txt.slice(0,120));
+  let a = localAnswer('إيه اللي ورايا النهارده؟') || {};
+  ok('والمساعد مش بيقولها فايتة', String(a.reply||'').indexOf('فات') === -1, String(a.reply||'').slice(0,80));
+  S.log['t9'] = {};
+  render();
+  txt = document.getElementById('view').textContent || '';
+  ok('واللي متعملتش لسه بتظهر', txt.indexOf('فات معادها') > -1, txt.slice(0,80));
+  a = localAnswer('إيه اللي ورايا النهارده؟') || {};
+  ok('والمساعد بيقولها', String(a.reply||'').indexOf('فات') > -1, String(a.reply||'').slice(0,80));
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -577,4 +601,5 @@ SUITES = [
     ('monthtasks', MONTHTASKS),
     ('peopledate', PEOPLEDATE),
     ('hometasks', HOMETASKS),
+    ('overduedone', OVERDUEDONE),
 ]
