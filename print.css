@@ -26,8 +26,11 @@
   .doc-meta { color: #666 !important; }
 
   .doc-head { border-bottom: 1px solid #d8d8d8; padding-bottom: 14px; }
-  /* الغلاف (العنوان + المحتويات) لوحده في أول صفحة، وكل حلقة تبدأ صفحة جديدة */
-  .doc-sec { border-bottom: 0; padding: 0 0 6px; break-before: page; }
+  /* الغلاف لوحده في أول صفحة. بعد كده الأقسام بتمشي ورا بعض: خط فاصل ومسافة
+     قبل العنوان، والعنوان ما يقعدش لوحده في آخر صفحة. صفحة جديدة بس للقسم
+     الكبير (حلقة كاملة) أو لأول قسم بعد الغلاف. */
+  .doc-sec { border-bottom: 0; padding: 0 0 6px; border-top: 1px solid #e6e6e6; margin-top: 26px; padding-top: 16px; }
+  .doc-sec-first, .doc-sec-major { border-top: 0; margin-top: 0; padding-top: 0; break-before: page; }
   .sec-head { margin: 0 0 16px; break-after: avoid; }
   .cp-stagehead { break-after: avoid; }
   .sec-head h2 { font-size: 22pt; }
