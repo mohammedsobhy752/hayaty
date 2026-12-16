@@ -750,6 +750,34 @@ THEMES = r"""
   ok('وغلاف المحاور بيقول عدد المحاور', html.indexOf(ar(3) + ' محاور') > -1, '');
   ok('وسطر المصدر تحت العنوان بالكلام مش برقم', html.indexOf('من حلقة الغفلة مع أمجد سمير') > -1, '');
 
+  /* الشكل اللي جاي من العيّنة: سطر صغير فوق العنوان، محتويات بالأفكار، طاج، صفحة مصادر */
+  var sample = JSON.parse(JSON.stringify(fixture));
+  sample.unit = 'فكرة';
+  sample.preline = 'ست حلقات';
+  sample.sections = [
+    {id:'ideas1', order:1, title:'أفكار الحلقة', from:'التحرر من الغفلة · فاهم ٥٤ · أمجد سمير',
+     ideas:[
+       {n:1, title:'فكرة أولى.', gloss:'شرح الفكرة الأولى في سطر.'},
+       {n:2, title:'فكرة تانية.', gloss:'شرح الفكرة التانية في سطر.', tag:'العيّنة', id:'th2'}
+     ]},
+    {id:'th2', order:2, kicker:'الفكرة ٢ · من التحرر من الغفلة', tag:'العيّنة',
+     title:'سطر أول.\nسطر تاني.',
+     blocks:[{type:'para', text:'متن.'}, {type:'quote', text:'نص الآية', source:'سورة مريم، ٨٤'},
+             {type:'note', text:'تنبيه على الأرقام.'}]}
+  ];
+  sample.tail = {id:'sources', kicker:'مراجع الملف', title:'المصادر', blocks:[{type:'source_list'}]};
+  var sh = window.CAMPAIGN.page(sample, {slug:'themefixture'});
+  ok('محتويات بالأفكار: سطر لكل فكرة وجملة شرح تحتها',
+     (sh.match(/class="toc-idea"/g) || []).length === 2 && (sh.match(/class="toc-gloss"/g) || []).length === 2,
+     (sh.match(/class="toc-idea"/g) || []).length + '/' + (sh.match(/class="toc-gloss"/g) || []).length);
+  ok('والطاج بيظهر في الفهرس وفي عنوان الفكرة', (sh.match(/class="doc-tag"/g) || []).length === 2, (sh.match(/class="doc-tag"/g) || []).length);
+  ok('والعنوان سطرين', sh.indexOf('<span class="t2">') > -1, '');
+  ok('والسطر اللي فوق العنوان بيترسم', sh.indexOf('doc-pre') > -1 && sh.indexOf('ست حلقات') > -1, '');
+  ok('وصفحة المصادر قسم كبير لوحده', /doc-sec doc-sec-major" id="sec-sources"/.test(sh), '');
+  ok('والآية والتنبيه بيترسمو', sh.indexOf('cp-quote') > -1 && sh.indexOf('doc-note') > -1, '');
+  ok('والفكرة المكتوبة مش سطر مكرر في الفهرس', (sh.match(/toc-group/g) || []).length === 1, '');
+  ok('ووحدة الأفكار بتجمع صح', window.CAMPAIGN.unitWord(8, 'فكرة') === 'أفكار' && window.CAMPAIGN.unitWord(1, 'فكرة') === 'فكرة', '');
+
   ok('مدقّق الوقت بيمسك «الدقيقة 00:41:09»',
      textAudit({sections:[{id:'x', blocks:[{type:'callout', tag:'الدقيقة 00:41:09', text:'كلام'}]}]}).length === 1, '');
   ok('وبيمسك 12:30 في نص عادي',
