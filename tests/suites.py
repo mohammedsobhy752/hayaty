@@ -608,7 +608,7 @@ TAHARORR = r"""
     ok('القايمة فيها «للتحرر»', slugs.indexOf('taharror') > -1, slugs.join(','));
     ok('ومفيش كمبين مستقل اسمه ghafla', slugs.indexOf('ghafla') === -1, slugs.join(','));
     ok('ghafla بقى إشارة للتحرر', al.alias_of === 'taharror' && al.alias_sec === 'ghafla', JSON.stringify(al));
-    ok('للتحرر فيه حلقة واحدة دلوقتي', (t.sections || []).length === 1, (t.sections || []).length);
+    ok('للتحرر فيه تلات حلقات', (t.sections || []).length === 3, (t.sections || []).length);
     ok('الحلقة اسمها التحرر من الغفلة', t.sections[0].title === 'التحرر من الغفلة', t.sections[0].title);
     ok('وفيها خمسة أقسام جوّاها', (t.sections[0].sections || []).length === 5, (t.sections[0].sections || []).length);
     var html = window.CAMPAIGN.page(t, {slug:'taharror', pdf:'campaigns/taharror/campaign-taharror.pdf'});
@@ -616,11 +616,20 @@ TAHARORR = r"""
     ok('وفيها عنوان الحلقة الأولى', html.indexOf('التحرر من الغفلة') > -1, '');
     ok('والأقسام الجوّانية بمعرفاتها', html.indexOf('sec-ghafla-problem') > -1 && html.indexOf('sec-ghafla-sources') > -1, '');
     ok('مفيش زرار PDF لحد ما الملف الكامل يبقى موجود', html.indexOf('doc-dl') === -1, '');
-    ok('وقايمة المصادر فيها ٣٢ مصدر', (html.match(/class="cp-src"/g) || []).length === 32, (html.match(/class="cp-src"/g) || []).length);
+    ok('وقايمة المصادر فيها ٨٦ مصدر', (html.match(/class="cp-src"/g) || []).length === 86, (html.match(/class="cp-src"/g) || []).length);
     ok('والمصادر متحلّة مش أرقام', html.indexOf('فاهم') > -1, '');
     var order = ['المشكلة', 'اللي بيحصل فعلاً', 'الخطة', 'اللي بيتقاس', 'المصادر'];
     var pos = order.map(function(x){ return html.indexOf(x); });
     ok('ترتيب الأقسام الجوّانية صح', pos.every(function(p, i){ return p > -1 && (i === 0 || p > pos[i-1]); }), pos.join(','));
+    ok('التلاتة اللي نزلوا بترتيبهم', (t.sections || []).map(function(s){ return s.order; }).join(',') === '1,5,6', (t.sections || []).map(function(s){ return s.order; }).join(','));
+    var h3 = window.CAMPAIGN.page(t, {slug:'taharror'});
+    ok('كل حلقة لها معرفها', h3.indexOf('sec-tashattut-problem') > -1 && h3.indexOf('sec-tahayyuzat-sources') > -1, '');
+    ok('عنوان الحلقة الخامسة ظاهر', h3.indexOf('التحرر من التشتت') > -1, '');
+    ok('وعنوان السادسة ظاهر', h3.indexOf('التحرر من التحيزات العقلية') > -1, '');
+    ok('وسطر مقدمة السادسة ظاهر', h3.indexOf('إنت مش بتحكم بالقيمة') > -1, '');
+    var p5 = h3.indexOf('التحرر من التشتت'), p6 = h3.indexOf('التحرر من التحيزات العقلية');
+    ok('والخامسة قبل السادسة', p5 > -1 && p6 > p5, p5 + '/' + p6);
+    ok('والكارت بيقول تلات حلقات', h3.indexOf('٣ حلقات') > -1, h3.slice(0, 200));
     var six = JSON.parse(JSON.stringify(t));
     var titles = ['التحرر من الغفلة','التحرر من التفاهة','التحرر من القطيع','التحرر من العادة','التحرر من التشتت','التحرر من التحيزات العقلية'];
     six.sections = titles.map(function(ti, i){
