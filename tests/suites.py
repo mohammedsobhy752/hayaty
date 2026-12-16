@@ -630,6 +630,12 @@ TAHARORR = r"""
     });
     var h6 = window.CAMPAIGN.page(six, {slug:'taharror'});
     var p6 = titles.map(function(x){ return h6.indexOf(x); });
+    /* حلقة فيها مقدمة (blocks) وأقسام جوّاها: لازم الاتنين يظهروا */
+    var withIntro = JSON.parse(JSON.stringify(t));
+    withIntro.sections[0].blocks = [{ type:'paragraph', text:'مقدمة الحلقة دي بتتكلم عن حاجة قبل أي قسم.' }];
+    var hi = window.CAMPAIGN.page(withIntro, {slug:'taharror'});
+    ok('مقدمة الحلقة بتظهر مع أقسامها', hi.indexOf('مقدمة الحلقة دي') > -1 && hi.indexOf('sec-ghafla-problem') > -1, '');
+    ok('ومفيش تكرار للأقسام', (hi.match(/id="sec-ghafla-problem"/g) || []).length === 1, (hi.match(/id="sec-ghafla-problem"/g) || []).length);
     ok('ست حلقات بتترسم بترتيبها', p6.every(function(p, i){ return p > -1 && (i === 0 || p > p6[i-1]); }), p6.join(','));
     ok('وفهرس المحتويات فيه الستة', (h6.match(/toc-sub/g) || []).length === 6, (h6.match(/toc-sub/g) || []).length);
     var hFlat = window.CAMPAIGN.page(sl, {slug:'sleep', pdf:'campaigns/sleep/campaign-sleep.pdf'});
