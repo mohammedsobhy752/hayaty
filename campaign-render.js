@@ -201,11 +201,22 @@
   function tocHref(id, inApp) {
     return inApp ? 'href="#" data-toc="sec-' + esc(id) + '"' : 'href="#sec-' + esc(id) + '"';
   }
+  function byOrder(a, b) { return (a.order || 0) - (b.order || 0); }
+  function subSections(sec) { return (sec && sec.sections ? sec.sections.slice().sort(byOrder) : []); }
   function tocHtml(secs, inApp) {
     if (!secs.length) return '';
     var out = '<nav class="doc-toc" aria-label="المحتويات"><p class="toc-h">المحتويات</p><ol>';
     secs.forEach(function (s) {
-      out += '<li><a ' + tocHref(s.id, inApp) + '><span class="toc-n">' + arNum(s.order || 0) + '</span><span class="toc-t">' + esc(s.title) + '</span></a></li>';
+      out += '<li><a ' + tocHref(s.id, inApp) + '><span class="toc-n">' + arNum(s.order || 0) + '</span><span class="toc-t">' + esc(s.title) + '</span></a>';
+      var subs = subSections(s);
+      if (subs.length) {
+        out += '<ol class="toc-sub">';
+        subs.forEach(function (sub) {
+          out += '<li><a ' + tocHref(s.id + '-' + sub.id, inApp) + '><span class="toc-n">' + arNum(sub.order || 0) + '</span><span class="toc-t">' + esc(sub.title) + '</span></a></li>';
+        });
+        out += '</ol>';
+      }
+      out += '</li>';
     });
     return out + '</ol></nav>';
   }
@@ -228,16 +239,39 @@
     if ((camp.sources || []).length) bits.push(arNum(camp.sources.length) + ' مصدر');
     if (camp.meta) bits.push(esc(camp.meta));
     h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
-    if (opts.pdf) h += '<p class="doc-dl"><a href="' + esc(opts.pdf) + '" download>نزّل الملف كـ PDF</a></p>';
+    var pdfHref = (camp.pdf === null) ? '' : (camp.pdf || opts.pdf);
+    if (pdfHref) h += '<p class="doc-dl"><a href="' + esc(pdfHref) + '" download>نزّل الملف كـ PDF</a></p>';
     h += '</header>';
     h += numbersBand(figs, opts.inApp);
     h += tocHtml(secs, opts.inApp);
     secs.forEach(function (sec) {
+      /* القسم ممكن يكون حلقة كاملة جواه أقسامها: بنرسمها متداخلة بترتيبها،
+         والمصادر بتتحل من مصادر الحلقة نفسها مش من الكمبين كله. */
+      var ctx = (sec.sources && sec.sources.length) ? { sources: sec.sources } : camp;
       h += '<section class="doc-sec" id="sec-' + esc(sec.id) + '">';
       h += '<div class="sec-head"><span class="sec-n">' + arNum(sec.order || 0) + '</span><h2>' + esc(sec.title) + '</h2></div>';
-      (sec.blocks || []).forEach(function (b) { h += block(camp, b); });
-      if (sec.id === 'measure') h += reviewBlock(camp);
-      figs.filter(function (f) { return f.section === sec.id; }).forEach(function (f) { h += figureBlock(slug, f); });
+      if (sec.kicker) h += '<p class="doc-kicker">' + esc(sec.kicker) + '</p>';
+      var slead = pick(sec.subtitle, '');
+      if (slead) h += '<p class="doc-lead">' + esc(slead) + '</p>';
+      if (sec.lede && sec.lede !== slead) h += '<p class="doc-lede">' + esc(sec.lede) + '</p>';
+      if (sec.meta) h += '<p class="doc-meta">' + esc(sec.meta) + '</p>';
+      var subs = subSections(sec);
+      if (subs.length) {
+        subs.forEach(function (sub) {
+          h += '<section class="doc-sub" id="sec-' + esc(sec.id) + '-' + esc(sub.id) + '">';
+          h += '<div class="sec-head sub"><span class="sec-n">' + arNum(sub.order || 0) + '</span><h3>' + esc(sub.title) + '</h3></div>';
+          (sub.blocks || []).forEach(function (b) { h += block(ctx, b); });
+          if (sub.id === 'measure') h += reviewBlock(sec.review ? sec : ctx);
+          figs.filter(function (f) { return f.section === (sec.id + '-' + sub.id) || f.section === sub.id; })
+            .forEach(function (f) { h += figureBlock(slug, f); });
+          h += '</section>';
+        });
+      } else {
+        (sec.blocks || []).forEach(function (b) { h += block(ctx, b); });
+        if (sec.id === 'measure') h += reviewBlock(sec.review ? sec : camp);
+        figs.filter(function (f) { return f.section === sec.id; }).forEach(function (f) { h += figureBlock(slug, f); });
+      }
+      if (sec.safety_note) h += '<p class="doc-note"><b>قبل ما تبدأ</b> ' + esc(sec.safety_note) + '</p>';
       h += '</section>';
     });
     if (camp.safety_note) h += '<p class="doc-note"><b>قبل ما تبدأ</b> ' + esc(camp.safety_note) + '</p>';
