@@ -26,6 +26,21 @@
   .doc-meta { color: #666 !important; }
 
   .doc-head { border-bottom: 1px solid #d8d8d8; padding-bottom: 14px; }
+  /* عنوان الغلاف هو أكبر حاجة في الصفحة */
+  .doc-title { font-size: 34pt; line-height: 1.18; max-width: none; }
+  .doc-pre { font-size: 10.5pt; }
+  .doc-kicker { font-size: 9.5pt; }
+  .doc-lead { font-size: 13pt; }
+  .doc-lede { font-size: 11.5pt; }
+  .doc-meta { font-size: 9.5pt; }
+  .cp-para { font-size: 11.5pt; line-height: 1.95; max-width: none; }
+  .toc-h, .toc-n { font-size: 9.5pt; }
+  .toc-idea b { font-size: 11pt; }
+  .toc-gloss { font-size: 9.5pt; }
+  .toc-gt { font-size: 14pt; }
+  .toc-from { font-size: 9.5pt; }
+  .cp-quote blockquote { font-size: 13pt; }
+  .doc-note { font-size: 10pt; }
   /* الغلاف لوحده في أول صفحة. بعد كده الأقسام بتمشي ورا بعض: خط فاصل ومسافة
      قبل العنوان، والعنوان ما يقعدش لوحده في آخر صفحة. صفحة جديدة بس للقسم
      الكبير (حلقة كاملة) أو لأول قسم بعد الغلاف. */
@@ -61,6 +76,21 @@
   .doc-toc > ol > li:first-child { margin-top: 0; }
   .toc-sub { margin: 2px 0 0; padding-inline-start: 16px; }
   .doc-toc a, .toc-t, .toc-n { color: #222 !important; }
+  /* محتويات الأفكار على الورق: سطر الفكرة بولد، وشرحها رمادي تحته، وخط فاصل بينهم */
+  .doc-pre { color: #666 !important; }
+  .toc-from { color: #8a5c00 !important; }
+  .toc-gt { color: #111 !important; }
+  .toc-ideas li { border-top: 1px solid #e6e6e6; break-inside: avoid; }
+  .toc-ideas li:first-child { border-top: 0; }
+  .toc-idea b { color: #111 !important; }
+  .toc-gloss { color: #555 !important; }
+  .doc-tag { color: #fff !important; background: #8a5c00 !important; font-size: 8.5pt !important; }
+  /* محتويات الأفكار تبدأ صفحة لوحدها في كمبين المحاور */
+  .doc-toc.with-ideas { break-before: page; border-top: 0; margin-top: 0; }
+  .sec-head.theme h2 { font-size: 19pt; }
+  .cp-quote blockquote { color: #111 !important; }
+  .cp-quote figcaption { color: #8a5c00 !important; }
+  .cp-quote { break-inside: avoid; }
   .toc-sub .toc-t { color: #666 !important; }
   a { color: #111; text-decoration: none; }
 }
