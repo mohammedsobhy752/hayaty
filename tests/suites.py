@@ -755,7 +755,7 @@ THEMES = r"""
   };
 
   var card = window.CAMPAIGN.card(fixture);
-  ok('كارت المحاور: ٣ محاور · ٢ مصدر', card.indexOf(ar(3) + ' محاور · ' + ar(2) + ' مصدر') > -1, card);
+  ok('كارت المحاور: ٣ محاور · ٢ مصدرين', card.indexOf(ar(3) + ' محاور · ' + ar(2) + ' مصدرين') > -1, card);
   ok('ومفيش «نقطة بدليل» في كارت المحاور', card.indexOf('نقطة بدليل') === -1, card);
 
   var html = window.CAMPAIGN.page(fixture, {slug:'themefixture'});
@@ -792,6 +792,9 @@ THEMES = r"""
   ok('والآية والتنبيه بيترسمو', sh.indexOf('cp-quote') > -1 && sh.indexOf('doc-note') > -1, '');
   ok('والفكرة المكتوبة مش سطر مكرر في الفهرس', (sh.match(/toc-group/g) || []).length === 1, '');
   ok('ووحدة الأفكار بتجمع صح', window.CAMPAIGN.unitWord(8, 'فكرة') === 'أفكار' && window.CAMPAIGN.unitWord(1, 'فكرة') === 'فكرة', '');
+  ok('والمصدر بيجمع صح: ١ مصدر، ٢ مصدرين، ٥ مصادر، ٢٣ مصدر',
+     window.CAMPAIGN.sourceWord(1) === 'مصدر' && window.CAMPAIGN.sourceWord(2) === 'مصدرين' &&
+     window.CAMPAIGN.sourceWord(5) === 'مصادر' && window.CAMPAIGN.sourceWord(23) === 'مصدر', '');
 
   ok('مدقّق الوقت بيمسك «الدقيقة 00:41:09»',
      textAudit({sections:[{id:'x', blocks:[{type:'callout', tag:'الدقيقة 00:41:09', text:'كلام'}]}]}).length === 1, '');
