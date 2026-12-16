@@ -1,0 +1,1438 @@
+{
+ "id": "campaign-ta3allum-01",
+ "campaign_id": "ta3allum",
+ "version": 1,
+ "created_at": "2026-12-16",
+ "locale": "ar-EG",
+ "dir": "rtl",
+ "font": "IBM Plex Sans Arabic",
+ "theme": "dark-gold",
+ "slug": "ta3allum",
+ "shape": "themes",
+ "unit": "فكرة",
+ "kicker": "من الكتاب للذاكرة طويلة المدى",
+ "title": "التعلم",
+ "runhead": "التعلم",
+ "reading_minutes": 41,
+ "sources": [
+  {
+   "id": "s1",
+   "n": 1,
+   "title": "«تعلم كيف تتعلم» — أ. أحمد الأزهري، قناة شيخ العمود (القناة الرسمية لمدرسة شيخ العمود)، شتاء 2016، ست محاضرات. على يوتيوب: — وعلى منصة تراكورسز: https://teracourses.com/ar/course/learn-how-to-learn-course2",
+   "url": "https://www.youtube.com/@shikhalamoud"
+  },
+  {
+   "id": "s2",
+   "n": 2,
+   "title": "Learning How to Learn: Powerful mental tools to help you master tough subjects — باربرا أوكلي وتيرنس سينوفسكي، جامعة كاليفورنيا سان دييجو، كورسيرا:",
+   "url": "https://www.coursera.org/learn/learning-how-to-learn"
+  },
+  {
+   "id": "s3",
+   "n": 3,
+   "title": "Learning how to learn — محاضرة باربرا أوكلي على TEDxOaklandUniversity، 2014:",
+   "url": "https://www.youtube.com/watch?v=O96fE1E-rf8"
+  },
+  {
+   "id": "s4",
+   "n": 4,
+   "title": "Bartlett, F. C. (1932). Remembering: A Study in Experimental and Social Psychology. Cambridge University Press."
+  },
+  {
+   "id": "s5",
+   "n": 5,
+   "title": "Loftus, E. F., & Palmer, J. C. (1974). Reconstruction of automobile destruction: An example of the interaction between language and memory. Journal of Verbal Learning and Verbal Behavior, 13(5), 585–589."
+  },
+  {
+   "id": "s6",
+   "n": 6,
+   "title": "Scoville, W. B., & Milner, B. (1957). Loss of recent memory after bilateral hippocampal lesions. Journal of Neurology, Neurosurgery & Psychiatry, 20(1), 11–21."
+  },
+  {
+   "id": "s7",
+   "n": 7,
+   "title": "Milner, B. (1962). Les troubles de la mémoire accompagnant des lésions hippocampiques bilatérales. في: Physiologie de l'Hippocampe, CNRS."
+  },
+  {
+   "id": "s8",
+   "n": 8,
+   "title": "Wilson, M. A., & McNaughton, B. L. (1994). Reactivation of hippocampal ensemble memories during sleep. Science, 265(5172), 676–679."
+  },
+  {
+   "id": "s9",
+   "n": 9,
+   "title": "Yoo, S.-S., Hu, P. T., Gujar, N., Jolesz, F. A., & Walker, M. P. (2007). A deficit in the ability to form new human memories without sleep. Nature Neuroscience, 10(3), 385–392",
+   "url": "https://www.nature.com/articles/nn1851"
+  },
+  {
+   "id": "s10",
+   "n": 10,
+   "title": "Wagner, U., Gais, S., Haider, H., Verleger, R., & Born, J. (2004). Sleep inspires insight. Nature, 427, 352–355",
+   "url": "https://www.nature.com/articles/nature02223"
+  },
+  {
+   "id": "s11",
+   "n": 11,
+   "title": "Ebbinghaus, H. (1885). Über das Gedächtnis (Memory: A Contribution to Experimental Psychology)."
+  },
+  {
+   "id": "s12",
+   "n": 12,
+   "title": "Murre, J. M. J., & Dros, J. (2015). Replication and analysis of Ebbinghaus' forgetting curve. PLoS ONE, 10(7), e0120644",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/"
+  },
+  {
+   "id": "s13",
+   "n": 13,
+   "title": "Bjork, R. A., & Bjork, E. L. (1992). A new theory of disuse and an old theory of stimulus fluctuation. في: From Learning Processes to Cognitive Processes."
+  },
+  {
+   "id": "s14",
+   "n": 14,
+   "title": "Richards, B. A., & Frankland, P. W. (2017). The persistence and transience of memory. Neuron, 94(6), 1071–1084."
+  },
+  {
+   "id": "s15",
+   "n": 15,
+   "title": "Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255."
+  },
+  {
+   "id": "s16",
+   "n": 16,
+   "title": "Karpicke, J. D., Butler, A. C., & Roediger, H. L. (2009). Metacognitive strategies in student learning: Do students practise retrieval when they study on their own? Memory, 17(4), 471–479."
+  },
+  {
+   "id": "s17",
+   "n": 17,
+   "title": "Butterfield, B., & Metcalfe, J. (2001). Errors committed with high confidence are hypercorrected. Journal of Experimental Psychology: Learning, Memory, and Cognition, 27(6), 1491–1494."
+  },
+  {
+   "id": "s18",
+   "n": 18,
+   "title": "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3), 354–380."
+  },
+  {
+   "id": "s19",
+   "n": 19,
+   "title": "Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: A temporal ridgeline of optimal retention. Psychological Science, 19(11), 1095–1102."
+  },
+  {
+   "id": "s20",
+   "n": 20,
+   "title": "Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. Instructional Science, 35, 481–498",
+   "url": "http://uweb.cas.usf.edu/~drohrer/pdfs/Rohrer&Taylor2007IS.pdf"
+  },
+  {
+   "id": "s21",
+   "n": 21,
+   "title": "Kornell, N., & Bjork, R. A. (2008). Learning concepts and categories: Is spacing the «enemy of induction»? Psychological Science, 19(6), 585–592."
+  },
+  {
+   "id": "s22",
+   "n": 22,
+   "title": "Bjork, E. L., & Bjork, R. A. (2011). Making things hard on yourself, but in a good way: Creating desirable difficulties to enhance learning. في: Psychology and the Real World."
+  },
+  {
+   "id": "s23",
+   "n": 23,
+   "title": "Slamecka, N. J., & Graf, P. (1978). The generation effect: Delineation of a phenomenon. Journal of Experimental Psychology: Human Learning and Memory, 4(6), 592–604."
+  },
+  {
+   "id": "s24",
+   "n": 24,
+   "title": "Bertsch, S., Pesta, B. J., Wiscott, R., & McDaniel, M. A. (2007). The generation effect: A meta-analytic review. Memory & Cognition, 35(2), 201–210."
+  },
+  {
+   "id": "s25",
+   "n": 25,
+   "title": "Chi, M. T. H., Bassok, M., Lewis, M. W., Reimann, P., & Glaser, R. (1989). Self-explanations: How students study and use examples in learning to solve problems. Cognitive Science, 13(2), 145–182."
+  },
+  {
+   "id": "s26",
+   "n": 26,
+   "title": "Nestojko, J. F., Bui, D. C., Kornell, N., & Bjork, E. L. (2014). Expecting to teach enhances learning and organization of knowledge in free recall of text passages. Memory & Cognition, 42(7), 1038–1048."
+  },
+  {
+   "id": "s27",
+   "n": 27,
+   "title": "Miller, G. A. (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. Psychological Review, 63(2), 81–97."
+  },
+  {
+   "id": "s28",
+   "n": 28,
+   "title": "Cowan, N. (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. Behavioral and Brain Sciences, 24(1), 87–114."
+  },
+  {
+   "id": "s29",
+   "n": 29,
+   "title": "Simons, D. J., & Chabris, C. F. (1999). Gorillas in our midst: Sustained inattentional blindness for dynamic events. Perception, 28(9), 1059–1074."
+  },
+  {
+   "id": "s30",
+   "n": 30,
+   "title": "Rubinstein, J. S., Meyer, D. E., & Evans, J. E. (2001). Executive control of cognitive processes in task switching. Journal of Experimental Psychology: Human Perception and Performance, 27(4), 763–797",
+   "url": "https://www.apa.org/pubs/journals/releases/xhp274763.pdf"
+  },
+  {
+   "id": "s31",
+   "n": 31,
+   "title": "Mark, G., Gudith, D., & Klocke, U. (2008). The cost of interrupted work: More speed and stress. CHI 2008",
+   "url": "https://doi.org/10.1145/1357054.1357072"
+  },
+  {
+   "id": "s32",
+   "n": 32,
+   "title": "Zeigarnik, B. (1927). Über das Behalten von erledigten und unerledigten Handlungen. Psychologische Forschung, 9, 1–85."
+  },
+  {
+   "id": "s33",
+   "n": 33,
+   "title": "Raichle, M. E., MacLeod, A. M., Snyder, A. Z., Powers, W. J., Gusnard, D. A., & Shulman, G. L. (2001). A default mode of brain function. PNAS, 98(2), 676–682."
+  },
+  {
+   "id": "s34",
+   "n": 34,
+   "title": "Sio, U. N., & Ormerod, T. C. (2009). Does incubation enhance problem solving? A meta-analytic review. Psychological Bulletin, 135(1), 94–120",
+   "url": "https://doi.org/10.1037/a0014212"
+  },
+  {
+   "id": "s35",
+   "n": 35,
+   "title": "Baird, B., Smallwood, J., Mrazek, M. D., Kam, J. W. Y., Franklin, M. S., & Schooler, J. W. (2012). Inspired by distraction: Mind wandering facilitates creative incubation. Psychological Science, 23(10), 1117–1122."
+  },
+  {
+   "id": "s36",
+   "n": 36,
+   "title": "Steel, P. (2007). The nature of procrastination: A meta-analytic and theoretical review of quintessential self-regulatory failure. Psychological Bulletin, 133(1), 65–94."
+  },
+  {
+   "id": "s37",
+   "n": 37,
+   "title": "Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69–119."
+  },
+  {
+   "id": "s38",
+   "n": 38,
+   "title": "Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., & Wardle, J. (2010). How are habits formed: Modelling habit formation in the real world. European Journal of Social Psychology, 40(6), 998–1009",
+   "url": "https://onlinelibrary.wiley.com/doi/10.1002/ejsp.674"
+  },
+  {
+   "id": "s39",
+   "n": 39,
+   "title": "Ericsson, K. A., Krampe, R. T., & Tesch-Römer, C. (1993). The role of deliberate practice in the acquisition of expert performance. Psychological Review, 100(3), 363–406",
+   "url": "https://gwern.net/doc/psychology/writing/1993-ericsson.pdf"
+  },
+  {
+   "id": "s40",
+   "n": 40,
+   "title": "Macnamara, B. N., Hambrick, D. Z., & Oswald, F. L. (2014). Deliberate practice and performance in music, games, sports, education, and professions: A meta-analysis. Psychological Science, 25(8), 1608–1618",
+   "url": "https://doi.org/10.1177/0956797614535810"
+  },
+  {
+   "id": "s41",
+   "n": 41,
+   "title": "Chase, W. G., & Simon, H. A. (1973). Perception in chess. Cognitive Psychology, 4(1), 55–81."
+  },
+  {
+   "id": "s42",
+   "n": 42,
+   "title": "Ericsson, K. A., Chase, W. G., & Faloon, S. (1980). Acquisition of a memory skill. Science, 208(4448), 1181–1182",
+   "url": "https://www.science.org/doi/10.1126/science.7375930"
+  },
+  {
+   "id": "s43",
+   "n": 43,
+   "title": "Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. Cognitive Science, 12(2), 257–285."
+  },
+  {
+   "id": "s44",
+   "n": 44,
+   "title": "Ausubel, D. P. (1960). The use of advance organizers in the learning and retention of meaningful verbal material. Journal of Educational Psychology, 51(5), 267–272",
+   "url": "https://doi.org/10.1037/h0046669"
+  },
+  {
+   "id": "s45",
+   "n": 45,
+   "title": "Kruger, J., & Dunning, D. (1999). Unskilled and unaware of it: How difficulties in recognizing one's own incompetence lead to inflated self-assessments. Journal of Personality and Social Psychology, 77(6), 1121–1134."
+  },
+  {
+   "id": "s46",
+   "n": 46,
+   "title": "Adler, M. J., & Van Doren, C. (1940). How to Read a Book: The Art of Getting a Liberal Education. Simon & Schuster."
+  },
+  {
+   "id": "s47",
+   "n": 47,
+   "title": "Reber, A. S. (1967). Implicit learning of artificial grammars. Journal of Verbal Learning and Verbal Behavior, 6(6), 855–863."
+  },
+  {
+   "id": "s48",
+   "n": 48,
+   "title": "Bechara, A., Damasio, H., Tranel, D., & Damasio, A. R. (1997). Deciding advantageously before knowing the advantageous strategy. Science, 275(5304), 1293–1295."
+  },
+  {
+   "id": "s49",
+   "n": 49,
+   "title": "Libet, B., Gleason, C. A., Wright, E. W., & Pearl, D. K. (1983). Time of conscious intention to act in relation to onset of cerebral activity. Brain, 106(3), 623–642."
+  },
+  {
+   "id": "s50",
+   "n": 50,
+   "title": "Soon, C. S., Brass, M., Heinze, H.-J., & Haynes, J.-D. (2008). Unconscious determinants of free decisions in the human brain. Nature Neuroscience, 11(5), 543–545."
+  },
+  {
+   "id": "s51",
+   "n": 51,
+   "title": "Dweck, C. S. (2006). Mindset: The New Psychology of Success. Random House."
+  },
+  {
+   "id": "s52",
+   "n": 52,
+   "title": "Sisk, V. F., Burgoyne, A. P., Sun, J., Butler, J. L., & Macnamara, B. N. (2018). To what extent and under which circumstances are growth mind-sets important to academic achievement? Two meta-analyses. Psychological Science, 29(4), 549–571",
+   "url": "https://doi.org/10.1177/0956797617739704"
+  },
+  {
+   "id": "s53",
+   "n": 53,
+   "title": "Yeager, D. S., et al. (2019). A national experiment reveals where a growth mindset improves achievement. Nature, 573, 364–369",
+   "url": "https://www.nature.com/articles/s41586-019-1466-y"
+  },
+  {
+   "id": "s54",
+   "n": 54,
+   "title": "Pashler, H., McDaniel, M., Rohrer, D., & Bjork, R. (2008). Learning styles: Concepts and evidence. Psychological Science in the Public Interest, 9(3), 105–119."
+  },
+  {
+   "id": "s55",
+   "n": 55,
+   "title": "Paivio, A. (1986). Mental Representations: A Dual Coding Approach. Oxford University Press."
+  },
+  {
+   "id": "s56",
+   "n": 56,
+   "title": "Beilock, S. L., & Carr, T. H. (2001). On the fragility of skilled performance: What governs choking under pressure? Journal of Experimental Psychology: General, 130(4), 701–725."
+  },
+  {
+   "id": "s57",
+   "n": 57,
+   "title": "Ramirez, G., & Beilock, S. L. (2011). Writing about testing worries boosts exam performance in the classroom. Science, 331(6014), 211–213."
+  },
+  {
+   "id": "s58",
+   "n": 58,
+   "title": "Erickson, K. I., et al. (2011). Exercise training increases size of hippocampus and improves memory. PNAS, 108(7), 3017–3022",
+   "url": "https://www.pnas.org/doi/10.1073/pnas.1015950108"
+  },
+  {
+   "id": "s59",
+   "n": 59,
+   "title": "Berman, M. G., Jonides, J., & Kaplan, S. (2008). The cognitive benefits of interacting with nature. Psychological Science, 19(12), 1207–1212."
+  },
+  {
+   "id": "s60",
+   "n": 60,
+   "title": "Dresler, M., et al. (2017). Mnemonic training reshapes brain networks to support superior memory. Neuron, 93(5), 1227–1235."
+  },
+  {
+   "id": "s61",
+   "n": 61,
+   "title": "Maguire, E. A., et al. (2000). Navigation-related structural change in the hippocampi of taxi drivers. PNAS, 97(8), 4398–4403."
+  },
+  {
+   "id": "s62",
+   "n": 62,
+   "title": "Mueller, P. A., & Oppenheimer, D. M. (2014). The pen is mightier than the keyboard: Advantages of longhand over laptop note taking. Psychological Science, 25(6), 1159–1168."
+  },
+  {
+   "id": "s63",
+   "n": 63,
+   "title": "Urry, H. L., et al. (2021). Don't ditch the laptop just yet: A direct replication of Mueller and Oppenheimer's (2014) Study 1 plus mini meta-analyses. Psychological Science, 32(3), 421–435",
+   "url": "https://doi.org/10.1177/0956797620965541"
+  },
+  {
+   "id": "s64",
+   "n": 64,
+   "title": "Pauk, W. (1962). How to Study in College. Houghton Mifflin. (نظام كورنيل في التدوين)"
+  }
+ ],
+ "sections": [
+  {
+   "id": "ideas",
+   "order": 0,
+   "ideas": [
+    {
+     "n": 1,
+     "title": "الذاكرة مش خزان، هي حكاية بتتحكي من أول وجديد كل مرة تفتكرها",
+     "gloss": "الاستدعاء إعادة بناء، والأدلة من بارتلت ولوفتس",
+     "id": "el-zakera-mesh-makhzan"
+    },
+    {
+     "n": 2,
+     "title": "الحصين باب الدخول مش المخزن، وبيشتغل من غير ما تستأذنك",
+     "gloss": "هنري موليسون: بيفتكر طفولته وما بيفتكرش إمبارح، واتعلم مهارة وهو منكر إنه اتعلمها",
+     "id": "el-hessin-bawaba"
+    },
+    {
+     "n": 3,
+     "title": "النوم هو الوردية اللي بتخلّص الشغل، وإنت مش موجود",
+     "gloss": "المتاهة بتتعاد في الليل مضغوطة، وليلة من غير نوم بتنقص التعلّم 19%",
+     "id": "el-nom-el-wardiya"
+    },
+    {
+     "n": 4,
+     "title": "النسيان مش عطل، هو فلتر بيحمي اللي مهم",
+     "gloss": "منحنى إبنغهاوس، والفرق بين قوة التخزين وقوة الاستدعاء",
+     "id": "el-nesyan-filter"
+    },
+    {
+     "n": 5,
+     "title": "اللي بتقراه تاني بيتنسي، واللي بتتسأل فيه هو اللي بيفضل",
+     "gloss": "61% مقابل 40% بعد أسبوع، وأغلب الطلبة بيعملوا العكس",
+     "id": "el-estej3a-beny"
+    },
+    {
+     "n": 6,
+     "title": "المسافة بين المراجعتين هي اللي بتشتغل، مش عدد المراجعات",
+     "gloss": "254 دراسة وأكثر من 14 ألف مشارك، وأحسن مسافة بتكبر مع المدة اللي عايز تفتكر فيها",
+     "id": "el-masafa-ben-el-moraga3teen"
+    },
+    {
+     "n": 7,
+     "title": "الخلط بين الأنواع هو اللي بيبني مهارة، والترتيب المريح بيبني وهم",
+     "gloss": "63% مقابل 20%، والتدريب اللي شكله كان أحسن طلع هو الأسوأ",
+     "id": "el-khalt-ben-el-anwa3"
+    },
+    {
+     "n": 8,
+     "title": "الصعوبة اللي بتحس بيها علامة إنك بتتعلم، مش إنك فاشل",
+     "gloss": "الكلمة اللي بتجيبها بنفسك بتتحفظ أكتر من اللي بتقراها",
+     "id": "el-so3oba-el-moraghaba"
+    },
+    {
+     "n": 9,
+     "title": "اللي بتشرحه هو اللي بتفهمه، واللي بتقراه هو اللي بتعدّي عليه",
+     "gloss": "الشرح بيجبرك تعيد ترتيب الحاجة في دماغك، والنية لوحدها بتفرق",
+     "id": "elli-betsherho-howwa-elli-betefhamo"
+    },
+    {
+     "n": 10,
+     "title": "الانتباه مورد واحد، وسعته أربع حاجات",
+     "gloss": "الغوريلا اللي عدّت قدام نص الناس وما شافهاش",
+     "id": "el-entebah-mawred-wahed"
+    },
+    {
+     "n": 11,
+     "title": "كل مرة تقلب بين حاجتين، بتدفع من وقتك",
+     "gloss": "40% من وقتك المنتج بيروح في التنقل، والمهمة المفتوحة بتفضل شغالة في دماغك",
+     "id": "ta3lefat-el-tanaqol"
+    },
+    {
+     "n": 12,
+     "title": "التركيز المركز بيمشي في الطريق، والمنتشر هو اللي بيلاقي طريق جديد",
+     "gloss": "الدماغ بيشتغل وإنت مش بتبص، والاحتضان ليه رقم",
+     "id": "el-tarkeez-el-montasher"
+    },
+    {
+     "n": 13,
+     "title": "في حاجات بتتعلمها وإنت مش عارف إنك بتتعلمها",
+     "gloss": "قواعد بتتحفظ من غير ما تتقال، وإحساس بيسبق الكلام",
+     "id": "el-baten-ye3raf-abl-ma-te3raf"
+    },
+    {
+     "n": 14,
+     "title": "التسويف مش كسل، هو معادلة بتحسبها من غير ما تعرف",
+     "gloss": "الحافز = قيمة × توقع، مقسوم على اندفاع × مدة",
+     "id": "el-tasweef-mesh-kasal"
+    },
+    {
+     "n": 15,
+     "title": "العادة هي اللي بتحمل الحمل بدالك، والدماغ بيحوّلها لسكة",
+     "gloss": "66 يوم في المتوسط، والمدى من 18 لـ254 يوم",
+     "id": "el-3ada-heya-elli-betsheel"
+    },
+    {
+     "n": 16,
+     "title": "الخبرة مش عدد السنين، هي عدد المرات اللي اشتغلت فيها على حاجة فوق مستواك",
+     "gloss": "عشرة آلاف ساعة للعازفين، و26% بس من الفرق هو اللي بيفسّره التدريب",
+     "id": "el-khebra-mesh-3adad-el-seneen"
+    },
+    {
+     "n": 17,
+     "title": "اللي بيحفظ 82 رقم مش عنده ذاكرة أكبر، عنده طريقة تقطيع",
+     "gloss": "أسطورة الرقم السحري، وإزاي الوحدة بتكبر بدل العدد",
+     "id": "el-taqtee3"
+    },
+    {
+     "n": 18,
+     "title": "أقوى ذاكرة في الدنيا ماشية على طريقة قديمة: المكان",
+     "gloss": "قصر الذاكرة، وسواقين التاكسي في لندن",
+     "id": "el-zakera-el-makaniya"
+    },
+    {
+     "n": 19,
+     "title": "قبل ما تبدأ تتعلم حاجة، اعرف هي إيه بالظبط",
+     "gloss": "عشرة أسئلة بتحوّل الغموض لخريطة، من الموضوع لحد الشروط",
+     "id": "el-mabade2-el-3ashara"
+    },
+    {
+     "n": 20,
+     "title": "أربع مراتب بيمشي فيهم كل متعلم، وأولها إنك ما تعرفش إنك ما تعرفش",
+     "gloss": "من الجهل البسيط لحد ما الحاجة تبقى جزء منك",
+     "id": "arba3-marat-lel-mota3allem"
+    },
+    {
+     "n": 21,
+     "title": "اقرا مرتين: مرة تشوف الخريطة، ومرة تمشي في الشوارع",
+     "gloss": "الفهرس والمقدمة قبل أي حاجة، والتفصيل بعد كده",
+     "id": "eqra-marteen"
+    },
+    {
+     "n": 22,
+     "title": "اللي بيتنقل من غير مصدر مش علم، هو كلام",
+     "gloss": "المصدر الأصلي والمصدر الثاني، وإزاي تسأل صاحب المحتوى",
+     "id": "el-masadr-wel-3azw"
+    },
+    {
+     "n": 23,
+     "title": "الفكرة إن الذكاء بيزيد بالاجتهاد حقيقية، بس أثرها أصغر بكتير مما بيتباع",
+     "gloss": "273 دراسة و365 ألف مشارك، والأثر ضعيف",
+     "id": "el-mo3taqad-3an-el-zaka2"
+    },
+    {
+     "n": 24,
+     "title": "أسلوب التعلم خرافة، واللي بيفرق هو المحتوى",
+     "gloss": "مطابقة الدرس لنوع المتعلم ما بتعملش فرق، والطريقين بيعملوا",
+     "id": "osloub-el-ta3allom-khorafa"
+    },
+    {
+     "n": 25,
+     "title": "اللي بيعرف وبيتوه تحت الضغط، ذاكرته مش ضعيفة، دماغه مشغولة",
+     "gloss": "القلق بياكل مكان في الذاكرة الشغالة، والورقة بتفضّي",
+     "id": "el-emtehan-taht-el-daght"
+    },
+    {
+     "n": 26,
+     "title": "المخ عضو في جسم، والحركة بتغيّره فعلًا",
+     "gloss": "سنة من الرياضة زوّدت الحصين 2%، ومشية في الطبيعة رجّعت 20%",
+     "id": "el-geism-wel-haraka"
+    },
+    {
+     "n": 27,
+     "title": "الدفتر مش مسجّل صوت، هو المكان اللي بتفكر فيه",
+     "gloss": "كورنيل، وهوامش المخطوطات، والحقيقة عن الكتابة بالإيد",
+     "id": "el-tadween"
+    }
+   ]
+  },
+  {
+   "id": "el-zakera-mesh-makhzan",
+   "order": 1,
+   "toc": false,
+   "title": "الذاكرة مش خزان، هي حكاية بتتحكي من أول وجديد كل مرة تفتكرها",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "لو قعدت تفتكر حاجة حصلت لك سنة 2019، إنت مش حاسس إنك بتفتح درج وتطلّع اللي حصل زي ما هو. اللي بيحصل إن المخ بيخزّن شوية أجزاء: صوت، وش، إحساس في إيدك، جملة حد قالها. ولما تيجي تفتكر، بيركّب الأجزاء دي من جديد، ويملا الفراغات من معرفته القديمة ومن توقّعه إن إيه المفروض يحصل."
+    },
+    {
+     "type": "para",
+     "text": "الاسم العلمي للحكاية دي: الاستدعاء إعادة بناء، مش إعادة تشغيل. المخ مش عنده شريط بيرجعه، عنده مواد خام بيبني بيها كل مرة. والبناء ده بيتم بنفس المسارات اللي بتستخدمها في التخيّل، عشان كده سهل جدًا إن البناء يطلع مظبوط في إحساسك ومش مظبوط في الواقع."
+    },
+    {
+     "type": "para",
+     "text": "بارتلت، سنة 1932، قرأ على طلبة في كامبريدج قصة من حكايات قبائل أمريكا الأصلية اسمها «حرب الأشباح»، وطلب منهم يفتكروها بعد فترات. القصة رجعت لهم متغيّرة: التفاصيل الغريبة اتشالت، والحاجات اللي مالهاش معنى عندهم اتحوّلت لحاجات مألوفة عندهم. وكل واحد كان واثق إنه بيفتكر الأصل. المخ مش بيسيب فراغ، بيملاه باللي يعرفه."
+    },
+    {
+     "type": "para",
+     "text": "لوفتس وبالمر سنة 1974 ورّونا نفس الحكاية بمقصّ. مية وخمسين طالب اتفرجوا على فيلم حادثة عربية، وبعدين اتسألوا عن السرعة. اللي السؤال قاله «اصطدمت» قال متوسط 40.5 ميل في الساعة، واللي السؤال قاله «لمست» قال 31.8. وبعد أسبوع سألوهم: شفتوا زجاج مكسور؟ اللي اتسأل بـ«اصطدمت» قال أيوه بنسبة 32%، واللي اتسأل بـ«لمست» قال 14%. والفيلم ما كانش فيه زجاج أصلاً."
+    },
+    {
+     "type": "para",
+     "text": "خد بالك من الحاجة اللي مش ظاهرة: الكلمة غيّرت الذاكرة، مش الإجابة بس. يعني التعديل حصل في المخ نفسه، وبعد كده الطالب «افتكر» الزجاج. وإنت مش حاسس بالتعديل ده وهو بيحصل، لأن إحساسك بالثقة مش جاي من دقة الذاكرة، جاي من سهولة الاستدعاء. اللي بيطلع بسهولة بتحس إنه صح."
+    },
+    {
+     "type": "para",
+     "text": "وهنا الجزء اللي يخص العقل الباطن. إنت مش بتقرر تكمّل الفراغات، الباطن بيكمّلها لك قبل ما الوعي يوصل. هو اللي بيختار من خبرتك السابقة الحاجة اللي تناسب المقام، ويلزّقها في الحكاية، ويسلّمك الناتج كأنه ذكرى. عشان كده أقوى حاجة تعملها مع ذاكرتك مش إنك تثق فيها أكتر، إنك تسيب أثر قبل التعديل: تكتب اللي فاكره قبل ما ترجع للكتاب، وتسجّل اللي حصل في يومه قبل ما الحكاية تتظبط في دماغك."
+    },
+    {
+     "type": "quote",
+     "text": "العلوم بشكل عام هي كاشفة مش منشئة",
+     "source": "المحاضرة الخامسة من «تعلم كيف تتعلم»"
+    }
+   ],
+   "kicker": "لوفتس وبالمر 1974، وبارتلت 1932، ومحاضرة «تعلم كيف تتعلم» الأولى"
+  },
+  {
+   "id": "el-hessin-bawaba",
+   "order": 2,
+   "toc": false,
+   "title": "الحصين باب الدخول مش المخزن، وبيشتغل من غير ما تستأذنك",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "سنة 1953، واحد عنده 27 سنة اسمه هنري موليسون كان بيعاني من صرع مش راضي يتظبط بالدوا. الجرّاح وليام سكوفيل شال له الجزء اللي في وسط المخ اللي كانوا فاكرين إن الصرع بيبدأ منه: تلتين الحصين من الناحيتين، ومعاهم مناطق حواليه."
+    },
+    {
+     "type": "para",
+     "text": "الصرع خف. بس حاجة تانية اتكسرت. هنري فضل يعرف الكلام، ويعرف معاني الحاجات، ويتكلم معاك محادثة عادية، ويفتكر رقم لمدة دقيقة لو ركّز. وفضل يفتكر طفولته والسنين اللي قبل العملية. لكن من يوم العملية، ما بقاش يقدر يكوّن ذكرى جديدة عن أي حاجة تحصل له. تسلّم عليه، تسيب الغرفة، ترجع بعد عشر دقايق، أول مرة يشوفك."
+    },
+    {
+     "type": "para",
+     "text": "اللي فهمناه من هنري إن الذاكرة مش حاجة واحدة في مكان واحد. الحصين زي فهرس أو باب: المعلومات بتدخل منه، وبعدين على مدى أسابيع وسنين بتتنقل لقشرة المخ، اللي هي السطح الخارجي بتاعه، وهناك بتتخزن. لو الباب اتقفل، اللي جوه لسه موجود، والجديد ما بيدخلش. عشان كده اللي بيحصل مع كبار السن في أول الزهايمر بيشبه الحكاية دي: الماضي بعيد، وإمبارح ضايع."
+    },
+    {
+     "type": "para",
+     "text": "وفي حاجة أغرب ظهرت في التجارب. بريندا ميلنر عطته تمرين: يرسم نجمة وهو بيبص في المراية بس، وده صعب لأن المراية بتقلب الاتجاهات. هنري عمل التمرين على تلات أيام، وكل يوم كان أحسن من اللي قبله. ولما سألوه، قال إنه أول مرة يعمل التمرين ده في حياته. إيده اتعلمت، ودماغه ما فاكرة إنها اتعلمت."
+    },
+    {
+     "type": "para",
+     "text": "يعني في نظامين شغالين مع بعض. نظام بتعرف بيه: أسماء، تواريخ، حكايات. ونظام بتعمل بيه: سواقة، كتابة على الكيبورد، نطق، عوم. التاني بيتبني بالتكرار وبيشتغل من غير ما يستأذن الوعي، وإنت مش هتحس بيه وهو بيتكوّن ولا هتفتكره بعدين. الحدّاد اللي يقول لك «إيدي عارفة» بيقول حقيقة عصبية، مش مجاز."
+    },
+    {
+     "type": "para",
+     "text": "الدرس من الحكاية دي مش إنك تحفظ بالحصين. الدرس إن الطريق للذاكرة الطويلة بيمر بحاجة إنت مش حاسس بيها، وبتاخد وقت. المعلومة اللي عدّت مرة واحدة عدّت من الباب وطلعت. اللي بيثبت هو اللي رجع للمخ تاني وتاني، على مدى أيام. وكل مرة ترجع، إنت مش بتعيد اللي حفظته، إنت بتدّي الباب فرصة يوصّل نسخة جديدة."
+    }
+   ],
+   "kicker": "هنري موليسون (H.M.)، وسكوفيل وميلنر 1957، وميلنر 1962"
+  },
+  {
+   "id": "el-nom-el-wardiya",
+   "order": 3,
+   "toc": false,
+   "title": "النوم هو الوردية اللي بتخلّص الشغل، وإنت مش موجود",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "المخ وهو نايم مش مقفول. ده وقت شغل تاني خالص. في تجربة سنة 1994، ويلسون وماكنوتون سجّلوا نشاط خلايا الحصين في فئران وهي بتلف في متاهة، وسجّلوه تاني وهي نايمة. لقوا نفس الخلايا بتولّع بنفس الترتيب اللي كانت بتمشي بيه في المتاهة، بس أسرع من الواقع كذا مرة. المتاهة بتتعاد في الليل، مضغوطة، ومن غير الفأر."
+    },
+    {
+     "type": "para",
+     "text": "العملية دي اسمها إعادة التشغيل. في النوم العميق، الحصين بيبعت للقشرة نبضات سريعة قصيرة، ومعاها موجات تانية في النوم اسمها مغازل النوم، والاتنين بيتزامنوا. القشرة بتستقبل، وتبدأ تعدّل الوصلات اللي بين خلاياها. على مستوى الخلية الواحدة، التثبيت ده محتاج تصنيع بروتين جديد عند المشبك، وده شغل ساعات مش دقايق. عشان كده اللي بتحفظه قبل الامتحان بساعة ما بيلحقش يتثبت، حتى لو إنت فاكره في اللحظة."
+    },
+    {
+     "type": "para",
+     "text": "وفي الاتجاه التاني، النوم قبل التعلّم كمان مهم. يوي ووكر سنة 2007: مجموعة نامت عادي، ومجموعة سهرت ليلة كاملة، وبعدين الاتنين اتعلّموا قايمة كلمات ومخهم اتصوّر. اللي سهر ماكانش أداؤه وحش في التعلّم نفسه، لكن في اختبار التعرّف بعدين كان أداؤه أقل بـ19% (2.58 مقابل 2.17). والتصوير بيّن إن نشاط الحصين وقت التعلّم كان أقل عند اللي سهر. يعني الحرمان من النوم بيضعّف المدخل نفسه، مش المخزن بس."
+    },
+    {
+     "type": "para",
+     "text": "وفيه حاجة تالتة أغرب من الاتنين. فاجنر سنة 2004 عمل تجربة على تمرين أرقام، التمرين ده ليه قاعدة مخفية محدش قالها للمشاركين. اللي نام بين الجلستين اكتشف القاعدة بنسبة 59%، واللي فضل صاحي 23%. يعني النوم مش بس بيثبّت، بيلمّع: بيرتّب العلاقات اللي إنت ما شفتهاش وانت صاحي، وبيرجّعها لك في الصبح كأنها فكرة جات لك."
+    },
+    {
+     "type": "para",
+     "text": "ده أوضح مثال على الشغل الباطن. الحاجة اللي بتتعمل وإنت نايم، أو وإنت بتتمشى، هي نفس الحاجة اللي بتتعمل في المذاكرة: تحويل، ضغط، ربط. وإنت مالكش دعوة بيها، ولا تقدر تراقبها، ولا تستعجلها. اللي تقدر تعمله حاجة واحدة: تديله المادة قبل ما تنام، وتسيبه يشتغل. وده معناه إن آخر حاجة قبل النوم هي اللي بتتحوّل لشغل الليل."
+    },
+    {
+     "type": "para",
+     "text": "وعشان كده السهر قبل الامتحان أسوأ صفقة في الدنيا. إنت بتشتري ساعتين مراجعة بتمن ساعات التثبيت بتاعت الليل كلها، وبتمن المدخل نفسه اللي هيضعف 19%. اللي بيسهر مش بياخد وقت إضافي، هو بياخد وقت من الحاجة اللي كان بيذاكر عشانها."
+    }
+   ],
+   "kicker": "ويلسون وماكنوتون 1994، ويوي ووكر 2007، وفاجنر وبورن 2004"
+  },
+  {
+   "id": "el-nesyan-filter",
+   "order": 4,
+   "toc": false,
+   "title": "النسيان مش عطل، هو فلتر بيحمي اللي مهم",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "سنة 1885، هيرمان إبنغهاوس عمل تجربة على نفسه. اخترع مقاطع من غير معنى، زي WID وZOF، عشان ما يقدرش يستعين بالمعنى ولا بالربط. حفظها، وبعد فترات رجع يقيس قد إيه لسه في دماغه، بطريقة ذكية: يقيس الوقت اللي وفّره وهو بيعيد حفظها. الوقت الموفّر اسمه التوفير، وهو مقياس لما تبقّى."
+    },
+    {
+     "type": "para",
+     "text": "النتيجة: بعد 20 دقيقة فاضل 58%، بعد ساعة 44%، بعد يوم 34%، بعد ست أيام 25%، بعد شهر 21%. يعني أكبر سقوط بيحصل في أول يوم، وبعد كده المنحنى بيهدى. التجربة اتعادت سنة 2015 بنفس الشكل تقريبًا وطلعت نفس المنحنى، فالحكاية مش حكاية قرن قديم."
+    },
+    {
+     "type": "para",
+     "text": "بس اللي بيسقط مش الحاجة نفسها، ده الطريق ليها. روبرت بيورك فرّق بين حاجتين: قوة التخزين، وهي قد إيه الحاجة متثبتة في المخ، وقوة الاستدعاء، وهي قد إيه سهلة الوصول ليها دلوقتي. التخزين تقريبًا ما بيقلش. الاستدعاء هو اللي بيبرد. عشان كده معلومة من سنة بتبقى موجودة، ولو حد نبّهك عليها بتطلع كاملة، بس ما بتيجيش لوحدها."
+    },
+    {
+     "type": "para",
+     "text": "وفيه كمان التداخل: المعلومات المتشابهة بتغطي على بعض، القديم بيزحم الجديد والجديد بيزحم القديم. وده مش خلل، ده تصميم. سنة 2017، ريتشاردز وفرانكلاند كتبوا إن النسيان وظيفة: المخ بيمسح التفاصيل عشان يقدر يعمّم. لو كنت فاكر كل تفصيلة في كل مرة شفت فيها كلب، كنت هتتجمد في مكانك كل مرة تشوف كلب. النسيان هو اللي بيخليك تعرف «كلب» من غير ما تفتكر الكلاب."
+    },
+    {
+     "type": "para",
+     "text": "والمنحنى ده بيشتغل من غير إذنك. مش هتحس بيه، ومش هتشوفه، إلا لما تحاول تستدعي. عشان كده إحساس «أنا فاهم» وانت بتذاكر مضلّل: الحاجة حاضرة دلوقتي لأنها لسه في المخ، مش لأنها هتفضل. الفرق بين الحضور والبقاء هو اللي بيفصل بين مذاكرة بتخلص في يوم، ومذاكرة بتفضل سنين."
+    },
+    {
+     "type": "para",
+     "text": "واللي بيقاوم المنحنى مش القراءة، لأن القراءة بتعيد الإحساس بالحضور وخلاص. اللي بيقاومه إنك ترجع تستدعي قبل ما تنسى، وبمسافة مناسبة، قبل ما الطريق يقفل."
+    }
+   ],
+   "kicker": "إبنغهاوس 1885، ومور ودروس 2015، وريتشاردز وفرانكلاند 2017، وبيورك"
+  },
+  {
+   "id": "el-estej3a-beny",
+   "order": 5,
+   "toc": false,
+   "title": "اللي بتقراه تاني بيتنسي، واللي بتتسأل فيه هو اللي بيفضل",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "سنة 2006، روديجر وكاربايك عملوا تجربة على نص علمي. تلات مجموعات: واحدة قرأت النص أربع مرات، وواحدة قرأته مرة واختبرت نفسها تلات مرات، وواحدة قرأته واختبرت نفسها مرة واحدة."
+    },
+    {
+     "type": "para",
+     "text": "في الاختبار بعد خمس دقايق، اللي قرأ أربع مرات كان أحسن. في الاختبار بعد أسبوع، اللي اختبر نفسه جاب 61%، واللي قرأ بس جاب 40%. يعني اللي حافظ عليه بالقراءة كان إحساسه بالمعرفة، مش المعرفة. والأغرب إن المجموعة اللي اختبرت نفسها كانت متوقعة إنها هتكون الأسوأ، لأنها حسّت إنها بتتعب وهي بتفتكر."
+    },
+    {
+     "type": "para",
+     "text": "ليه بيحصل كده؟ لأن الاستدعاء مش قياس، ده تمرين. لما تحاول تطلّع الحاجة من غير ما تبص، المخ بيدوّر في مسارات كتير، ولما يلاقيها بيقوّي الطريق ده. وكل مرة الحاجة بترجع، بترجع للمخ تاني، يعني بتتحفظ من جديد وبشكل أقوى. القراءة بتقوّي طريق تاني خالص: طريق «أنا شفت الحاجة دي قبل كده»، وده اللي بيعمل وهم المعرفة."
+    },
+    {
+     "type": "para",
+     "text": "والنتيجة المرّة إن الناس بتختار الغلط. كاربايك وبوتلر وروديجر سألوا طلبة إزاي بذاكروا، فأغلبهم قالوا إنهم بيعيدوا القراءة، وقلّة اللي بيختبروا نفسهم. والسبب واضح: إعادة القراءة بتحسّن الإحساس بالسّهولة في نفس اللحظة، والسهولة دي بتتقرا في الدماغ على إنها فهم. اللي بيتعب هو اللي بينفع، واللي بيريّح هو اللي بيضحك عليك."
+    },
+    {
+     "type": "para",
+     "text": "وفايدة تانية للاستدعاء، مش متوقعة: الغلط بيتصلّح بقوة أكتر من الصح. لما بتحاول وتغلط، وبعدين تعرف الصح، المخ بيحط علامة على الحاجة دي، فبتفضل معاك أكتر من حاجة عدّت عليك صح من أول مرة. اسمه التصحيح المفرط. يعني الامتحان القصير اللي بتغلط فيه أنفع من المراجعة النضيفة اللي مافيهاش غلط."
+    },
+    {
+     "type": "para",
+     "text": "وده بالظبط المكان اللي بتشتغل فيه مع العقل الباطن بدل ما تشتغل ضده. الباطن بيتعلّم من المحاولة، مش من المشاهدة. كل مرة بتحاول تطلّع الحاجة، إنت بتبعت له إشارة إن ده مهم فدوّر عليه. القراءة الهادية ما بتبعتش إشارة، عشان كده بتنسي. عشان كده أقوى مراجعة هي اللي بتوجع شوية: ورقة، وقلم، واغلق الكتاب."
+    }
+   ],
+   "kicker": "روديجر وكاربايك 2006، وكاربايك وبوتلر وروديجر 2009، وبترفيلد وميتكالف 2001"
+  },
+  {
+   "id": "el-masafa-ben-el-moraga3teen",
+   "order": 6,
+   "toc": false,
+   "title": "المسافة بين المراجعتين هي اللي بتشتغل، مش عدد المراجعات",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "سيبيدا وزمايله سنة 2006 جمعوا كل التجارب اللي اتعملت على التكرار المتباعد: 254 دراسة، وأكثر من 14 ألف مشارك. السؤال كان بسيط: لو عدد المراجعات واحد، هل الفرق بينهم في الوقت بيفرق؟ الجواب: أيوه، وبشكل ثابت. المراجعة الموزعة بتغلب المراجعة المكدّسة، وأكتر ما الفرق بيبان في الاختبارات المؤجلة."
+    },
+    {
+     "type": "para",
+     "text": "ليه؟ لأن كل مرة بتنسى شوية وترجع تستدعي، إنت بتعمل شغل أكتر. المخ بيحس إن المعلومة محتاجة طريق أقوى، فيبنيه. لو راجعت تاني بعد عشر دقايق، مفيش نسيان يحصل، فمفيش شغل، فمفيش تقوية. التكرار المكدّس بيبني إحساس بالسهولة، والسهولة مش حفظ."
+    },
+    {
+     "type": "para",
+     "text": "وفي سبب تاني، أعمق: التثبيت محتاج وقت، ولو كدّست إنت بتبعت للمخ كذا طلب في نفس الوقت وبعدين تسيبه أسبوع. لما بتفوّت يوم بين المراجعتين، إنت بتدّي الشغل الأول فرصة يخلص قبل ما تديله شغل جديد."
+    },
+    {
+     "type": "para",
+     "text": "وفي 2008، نفس الفريق سأل سؤال تاني: إيه أحسن مسافة؟ ولقوا إن مفيش رقم ثابت. المسافة المثالية بتكبر كل ما المدة اللي عايز تفتكر فيها تطول. اللي عايز يفتكر بعد أسبوع محتاج مسافة صغيرة، واللي عايز يفتكر بعد سنة محتاج مسافة أكبر بكتير. القاعدة العملية: خلّي المراجعة التانية بعيدة قد ما تقدر من غير ما تنسى خالص، وخلّي آخر مراجعة قريبة من يوم الاستخدام."
+    },
+    {
+     "type": "para",
+     "text": "والتباعد ده بيستغل الباطن بدل ما يهمله. إنت مش بتذاكر في الفترة اللي بين المراجعتين، بس المخ شغال. المعلومة اللي لسه معلّقة، اللي ما اتقفلتش، هي اللي بيفضل يشتغل عليها. عشان كده مراجعة على أربع أيام بتغلب مراجعة على ساعة، بنفس المجهود بالظبط."
+    },
+    {
+     "type": "para",
+     "text": "ودي أسهل حاجة في التنفيذ وأكتر حاجة بتضيع من الناس. نفس الجدول، بس مفرود. بدل ما تذاكر تلات ساعات مرة، خد تلات جلسات على تلات أيام. نفس الوقت، نتيجة مختلفة تمامًا. والفرق مش في المجهود، الفرق في المسافة."
+    }
+   ],
+   "kicker": "سيبيدا وزمايله 2006، وسيبيدا وزمايله 2008"
+  },
+  {
+   "id": "el-khalt-ben-el-anwa3",
+   "order": 7,
+   "toc": false,
+   "title": "الخلط بين الأنواع هو اللي بيبني مهارة، والترتيب المريح بيبني وهم",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "سنة 2007، روهرر وتايلور خدوا طلبة جامعيين وعلّموهم يحسبوا حجم أربع مجسمات غريبة. كل نوع من المسائل ليه قانون. نص الطلبة اتدرب بالترتيب: ثمانية مسائل من النوع الأول، وبعدين ثمانية من التاني، وهكذا. والنص التاني اتدرب على نفس المسائل بس مخلوطة، نوع ورا نوع."
+    },
+    {
+     "type": "para",
+     "text": "أثناء التدريب، اللي اتدرب بالترتيب كان أحسن: 89% مقابل 60%. حس إنه شاطر، وحس إنه فهم. في الاختبار بعد أسبوع، اللي اتدرب مخلوط جاب 63%، واللي اتدرب مرتب جاب 20%. نفس عدد المسائل، ونفس الوقت، ونفس الشرح، والنتيجة اتعكست."
+    },
+    {
+     "type": "para",
+     "text": "ليه؟ لأن الترتيب بيدّي المخ إشارة غلط: كل المسائل اللي جاية دلوقتي من نفس النوع، فإنت مش محتاج تفرّق. والمهارة الحقيقية مش إنك تحل، المهارة إنك تعرف أي قانون تختار. الاختيار ده بيتدرب عليه بس لما الأنواع تيجي مخلوطة، فالمخ يضطر يبص للمسألة الأول ويسأل: دي من أنهي نوع."
+    },
+    {
+     "type": "para",
+     "text": "وكورنيل وبيورك سنة 2008 عملوا نفس الحكاية مع لوحات فنانين. ستة فنانين عرضوا لوحاتهم ورا بعض، وستة تانيين لوحاتهم متخلطة. في الاختبار، الخلط غلب. والأغرب إن أغلب المشاركين افتكروا إن الترتيب هو اللي نفعهم. يعني إحساسك بالتعلم ونتيجتك مشيوا في اتجاهين مختلفين."
+    },
+    {
+     "type": "para",
+     "text": "وده شغل الباطن في أنضف صوره. إنت بتبني في دماغك مكتبة تصنيف، مش مكتبة حلول. الباطن هو اللي بيمسك علامات النوع: شكل المسألة، أول خطوة، الكلمة اللي بتفرق. وهو بيبنيها بالتعرض المتكرر للأنواع جنب بعض. لما ترتب، إنت بتحرمه من المقارنة، وبتحوّل المذاكرة لتمرين على القانون اللي قدامك."
+    },
+    {
+     "type": "para",
+     "text": "وعشان كده المذاكرة اللي بتحس إنها ماشية زي الفل غالبًا هي اللي بتضحك عليك. الأستاذ أحمد الأزهري سمّى الحكاية دي في محاضرته «التبادل والتناوب»، وشرحها بمثال الواجب اللي فيه أقسام: لو حليت القسم الأول كله ورا بعض، إنت اتدربت على قسم، مش على المادة."
+    }
+   ],
+   "kicker": "روهرر وتايلور 2007، وكورنيل وبيورك 2008، والمحاضرة الخامسة (التبادل والتناوب)"
+  },
+  {
+   "id": "el-so3oba-el-moraghaba",
+   "order": 8,
+   "toc": false,
+   "title": "الصعوبة اللي بتحس بيها علامة إنك بتتعلم، مش إنك فاشل",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "روبرت بيورك سمّى الحكاية دي الصعوبة المرغوبة: فيه صعوبات في التعلم بتبطّئ الأداء في اللحظة وترفع البقاء بعدين. والفرق بين اللحظة وبعدين هو اللي بيخدع الناس، لأن اللي بيقيسوه دايمًا هو اللحظة."
+    },
+    {
+     "type": "para",
+     "text": "سنة 1978، سلاميكا وجراف عملوا تجربة على الكلمات. كلمات بتتقرا كاملة، وكلمات ناقصة حرف والمشارك يكمّلها بنفسه. الكلمات اللي جمّعها بنفسه اتفتكرت أكتر في الخمس تجارب كلها. وفي تحليل تلوي بعدين شمل 17,711 مشارك، الفرق طلع حوالي نص انحراف معياري (0.40) لصالح اللي بيولّد الكلمة، مش اللي بيقراها."
+    },
+    {
+     "type": "para",
+     "text": "ليه؟ لأن التوليد بيشغّل حاجات القراءة ما بتشغّلهاش: لازم تدوّر في مخزونك، تختار، تجرّب، ترفض. الحركة دي بتسيب أثر أعمق، وبتربط الجديد بحاجات موجودة أصلاً. القراءة بتعدّي على سطح الفهم وخلاص، والمخ ما بيسجّلش إنه عمل حاجة."
+    },
+    {
+     "type": "para",
+     "text": "ونفس المنطق ده هو اللي بيخلّي الصعوبات التانية تنفع، من الخلط بين المتشابهات للمسافات الطويلة للاختبار بدل القراءة: كلها بتصعّب اللحظة، وبت حسّن البقاء."
+    },
+    {
+     "type": "para",
+     "text": "والمشكلة إن الباطن بيقرا الصعوبة غلط. لما تلاقي صعوبة، بيبعت إشارة إن ده مش داخل، فتسيب. عشان كده محتاج تعرف إن الإشارة دي مش مقياس. المقياس الحقيقي أداؤك بعد أسبوع، مش إحساسك وانت بتذاكر. ودي حاجة تقدر تعملها بنفسك: ذاكر، وبعد أسبوع اختبر نفسك من غير ما تبص، وشوف."
+    },
+    {
+     "type": "para",
+     "text": "خد قاعدة واحدة معاك: لو حسّيت إنك مرتاح، اسأل نفسك سؤال. ولو حسّيت إنك تعبان، إنت غالبًا في المكان الصح."
+    }
+   ],
+   "kicker": "بيورك، وسلاميكا وجراف 1978، وبيرتش وزمايله 2007"
+  },
+  {
+   "id": "elli-betsherho-howwa-elli-betefhamo",
+   "order": 9,
+   "toc": false,
+   "title": "اللي بتشرحه هو اللي بتفهمه، واللي بتقراه هو اللي بتعدّي عليه",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "ميشيل تشي سنة 1989 سجّلت طلبة وهم بيحلوا مسائل فيزيا. اللي حلّوا صح ماكانوش أذكى ولا أسرع من التانيين. كانوا بيتكلموا مع نفسهم: يعني ده معناه كذا، طب لو عملت كذا، لأ ده ما ينفعش عشان كذا. واللي حلّوا غلط كانوا بيقروا المسألة ويجروا على القانون على طول."
+    },
+    {
+     "type": "para",
+     "text": "وفي 2014 تجربة أبسط من كده. ناس اتدلهم نص وقالوا لهم هتتسألوا عليه، وناس اتدلهم نفس النص وقالوا لهم هتشرحوه لحد تاني. محدش شرح فعلاً، التجربة كلها نيّة. اللي كان متوقع إنه يشرح حفظ أكتر، وركّز على الأفكار الرئيسية والترتيب، مش على التفاصيل. النية لوحدها غيّرت طريقة التخزين."
+    },
+    {
+     "type": "para",
+     "text": "ليه؟ لأن الشرح بيجبرك تعمل حاجة القراءة ما بتعملهاش: تحدد الفكرة، ترتبها، تدوّر على مثال، وتشوف العلاقة بين الأجزاء. ده اسمه التنظيم والتفصيل. إنت بتضيف للفكرة وصلات لمعلومات موجودة عندك، وكل وصلة بتدّي طريق زيادة للاستدعاء بعدين."
+    },
+    {
+     "type": "para",
+     "text": "والشرح كمان بيكشف الغلط. لما بتشرح، بتوصل لنقطة ما بتعرفش تكملها، ودي بالظبط الحاجة اللي محتاج ترجع لها. القراءة ما بتوصلكش للنقطة دي، لأنك بتعدّي على الكلام ودماغك بتقول فاهم فاهم من غير ما تسأل."
+    },
+    {
+     "type": "para",
+     "text": "وفي الطبقة الباطنية، الشرح بيشغّل نيتين في نفس الوقت: نية إنك تفهم، ونية إنك تنقل. التانية أقوى، لأنها بتخلي المخ يشتغل على الشكل اللي الحاجة هتتقال بيه، مش على الإحساس بالفهم. عشان كده أسهل طريقة تذاكر بيها حاجة صعبة هي إنك تشرحها لحد ما يعرفش عنها حاجة، أو تشرحها لنفسك بصوت عالي، أو تكتبها كأنك بتكتب لحد."
+    },
+    {
+     "type": "para",
+     "text": "ولو ماكانش فيه حد قدامك، الفرق مش كبير. اللي بيفرق إنك تطلّع الكلام من دماغك. أي حاجة بتطلّعها بتتحفظ، وأي حاجة بتعدّي عليها بتعدّي."
+    }
+   ],
+   "kicker": "تشي وزمايلها 1989، ونستوجكو وزمايله 2014"
+  },
+  {
+   "id": "el-entebah-mawred-wahed",
+   "order": 10,
+   "toc": false,
+   "title": "الانتباه مورد واحد، وسعته أربع حاجات",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "ميلر سنة 1956 كتب ورقة شهيرة عن الرقم السحري سبعة زائد أو ناقص اتنين. وبعدين كوان سنة 2001 راجع التجارب كلها وطلع برقم أصغر: أربع حاجات، مش سبع. الفرق مش في الذاكرة، الفرق في التقدير. الناس بتقدر تحط في دماغها في اللحظة حوالي أربع وحدات."
+    },
+    {
+     "type": "para",
+     "text": "والوحدة دي مش حرف ولا رقم، دي معنى: كلمة، وش، جملة، وضعية في الشطرنج. وسعة الوحدة بتكبر بالخبرة، مش سعة العدد. الشطرنجي بيشوف الوضعية كلها كوحدة واحدة، والمبتدئ بيشوف عشر قطع لازم يفتكرهم."
+    },
+    {
+     "type": "para",
+     "text": "سايمونز وتشابريس سنة 1999 عملوا تجربة بقت مشهورة. فيديو لناس بتلعب كورة، والمطلوب منك تعدّي تمريرات الفريق الأبيض. في وسط الفيديو، واحد لابس بدلة غوريلا بيعدي، بيقف، بيبص، ويمشي. أقل من نص المشاركين شافوه. العين كانت بتبص عليه، والمخ ما سجّلوش."
+    },
+    {
+     "type": "para",
+     "text": "يعني إنت مش بتشوف اللي قدامك، إنت بتشوف اللي بتدور عليه. الانتباه فلتر بيفتح لمحتوى محدد وبيقفل الباقي. وده مش عيب في التصميم، ده الطريقة الوحيدة إن مخ بموارد محدودة يشتغل من غير ما يغرق."
+    },
+    {
+     "type": "para",
+     "text": "والفلتر ده بيتظبط بالنية قبل ما تبدأ. لو دخلت على نص وعندك سؤال محدد، هتشوف الإجابة وأكتر. لو دخلت من غير سؤال، هتقرا وتنسى، لأن الفلتر مفتوح على كل حاجة ومقفول على ولا حاجة. عشان كده السؤال قبل القراءة هو اللي بيحدد إيه اللي هيتحفظ منها، مش المجهود اللي بعدها."
+    },
+    {
+     "type": "para",
+     "text": "والسعة دي مش في المذاكرة بس. لو بتذاكر وإنت بتسمع حاجة، أو بتقرا وبترد على رسايل، الفلتر بيتقسم، واللي بيدخل قليل. وسعتك مش هتزيد بالتدريب، اللي بيزيد هو التقطيع: إنك تحوّل عشرة حاجات لوحدة واحدة."
+    }
+   ],
+   "kicker": "ميلر 1956، وكوان 2001، وسايمونز وتشابريس 1999"
+  },
+  {
+   "id": "ta3lefat-el-tanaqol",
+   "order": 11,
+   "toc": false,
+   "title": "كل مرة تقلب بين حاجتين، بتدفع من وقتك",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "روبنشتاين وماير وإيفانز سنة 2001 قاسوا حاجة اسمها تكلفة التحويل. بتعمل مهمة، بتتحول لتانية، وبعدين ترجع. اللي طلع إن الدماغ مش بيسيب المهمة الأولى فورًا. جزء منها بيفضل شغال، فإنت بتبدأ التانية وإنت نصك في الأولى."
+    },
+    {
+     "type": "para",
+     "text": "ولما المهمتين معقدتين، التكلفة بتكبر. ماير قال إن التقطيع بين المهام ممكن ياخد لحد 40% من وقتك المنتج. والرقم ده تقدير مبني على سلسلة تجارب على التحويل، والتجارب كلها بتقول نفس الحاجة: الوقت اللي بتقعد فيه على المهمتين مش هو الوقت اللي بيتصرف فيهم."
+    },
+    {
+     "type": "para",
+     "text": "وجلوريا مارك، في دراساتها على المقاطعات في الشغل، لقيت إن الواحد بعد المقاطعة مش بيرجع للمهمة على طول، بيرجع بعد فترة أطول بكتير، لأن اللي كان فيه لازم يتبني من الأول. يعني المقاطعة مش بتاخد الدقيقة اللي فيها، بتاخد وقت الرجوع كمان."
+    },
+    {
+     "type": "para",
+     "text": "السبب في الدماغ إن كل مهمة ليها إعداد: قواعد، وهدف، وذاكرة شغالة فيها عناصر المهمة. التحويل معناه تمسح الإعداد وتحط التاني، والمسح ده شغل حقيقي. ولو المهمة الأولى لسه معلّقة، الدماغ بيحتفظ بيها شغالة في الخلفية، وهي الخلفية دي اللي بتمنعك من التركيز في التانية."
+    },
+    {
+     "type": "para",
+     "text": "وزيجارنيك سنة 1927 لقت إن المهام اللي اتقاطعت بتفضل في الدماغ أكتر من اللي خلصت، في تجارب على 164 مشارك. الباطن بيفضل ماسك المهمة المفتوحة. عشان كده أسهل حاجة تخفف الحمل هي إنك تقفل الحلقة: تكتب في ورقة هكمل من هنا، فالباطن ياخد الرسالة ويسيبك."
+    },
+    {
+     "type": "para",
+     "text": "والنتيجة العملية بسيطة ومملة: الجلسة الواحدة لمهمة واحدة، والتليفون في غرفة تانية. مش لأنك قوي، لأنك بتحمي المورد اللي بتشتغل بيه، وده مورد ما بيتعوّضش."
+    }
+   ],
+   "kicker": "روبنشتاين وماير وإيفانز 2001، وجلوريا مارك 2008، وزيجارنيك 1927"
+  },
+  {
+   "id": "el-tarkeez-el-montasher",
+   "order": 12,
+   "toc": false,
+   "title": "التركيز المركز بيمشي في الطريق، والمنتشر هو اللي بيلاقي طريق جديد",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "باربرا أوكلي بتقسم شغل المخ لوضعين. وضع مركز: بتبص على حاجة ضيقة وتحل خطوة خطوة. ووضع منتشر: الدماغ مرتخي وبيعدي على مساحات واسعة. التشبيه بتاعها بينبول: الكورة في الوضع المركز بتخبط في المسامير القريبة، وفي المنتشر المسامير بعيدة فالكورة بتلف مسافات أطول وتوصل لمكان ما كنتش هتوصله بالتركيز."
+    },
+    {
+     "type": "para",
+     "text": "وفيه أساس عصبي للوضع التاني. شبكة في المخ بتولّع أكتر لما إنت مش مشغول بمهمة معينة، اسمها الشبكة الافتراضية، ورايكل وصفها سنة 2001. وهي مش مخ فاضي، دي مخ بيشتغل على العلاقات البعيدة: على نفسك، وعلى اللي فات، وعلى اللي جاي. الشغل ده بيحصل وإنت مش حاسس، وده اللي بيخليه مفيد."
+    },
+    {
+     "type": "para",
+     "text": "وفايدة الاحتضان عندها رقم. سيو وأورميرود سنة 2009 جمعوا 117 دراسة، ولقوا إن البريك اللي بتاخده في نص المشكلة بيحسّن الحل، بمتوسط أثر صغير إلى متوسط (0.29). يعني الحكاية حقيقية، بس مش سحر، ومش كل مرة."
+    },
+    {
+     "type": "para",
+     "text": "وبيرد سنة 2012 ضاف شرط مهم: اللي خد بريك في مهمة سهلة، مش محتاجة تركيز، لقى حلول أكتر من اللي خد راحة كاملة أو ما خدش بريك خالص. المهمة لازم تكون سهلة كفاية إن دماغك يسيبها، ومش مملة كفاية إنه ينام."
+    },
+    {
+     "type": "para",
+     "text": "وده أوضح مكان بيشتغل فيه الباطن لصالحك، بس بشرط واحد: إنك تحمّل المشكلة الأول. تحاول، تتلخبط، تحس إنك واقف. المحاولة الفاشلة هي اللي بتدي الباطن مادة يشتغل عليها. من غير محاولة مفيش حاجة، وعشان كده كلمة هفكر فيها بعدين ما بتعملش حاجة أبدًا."
+    },
+    {
+     "type": "para",
+     "text": "والحكاية دي بتفسر ليه أفكار كتير بتيجي في الحمام أو وإنت بتتمشى. مش لأن المكان سحري، لأن الدماغ ساب الوضع المركز ودخل المنتشر، واللي كان محبوس طلع. اللي عليك إنك تكون مستعد تسجّله قبل ما يروح، لأن الوضع المنتشر مش بيسيب أثر."
+    }
+   ],
+   "kicker": "باربرا أوكلي (كورسيرا وTEDx)، ورايكل 2001، وسيو وأورميرود 2009، وبيرد 2012"
+  },
+  {
+   "id": "el-baten-ye3raf-abl-ma-te3raf",
+   "order": 13,
+   "toc": false,
+   "title": "في حاجات بتتعلمها وإنت مش عارف إنك بتتعلمها",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "افتح أي كلام عن التعلم وهتلاقي حد بيقول أنا بعمل كده من غير ما أعرف ليه. الحكاية دي مش مجاز، هي نتيجة تجارب اتعملت من الستينات، وهي أهم حاجة تفسّر ليه المهارة بتفرق عن المعلومة."
+    },
+    {
+     "type": "para",
+     "text": "ريبر سنة 1967 عمل حاجة بسيطة: سلاسل حروف مرتبة بقواعد مخفية، والمشارك يحكم إذا كانت السلسلة ماشية على القاعدة ولا لأ. المشاركين اتدربوا، وأداؤهم بقى أحسن من الصدفة. ولما سألوهم عن القاعدة، ما عرفوش يقولوا. اتعلموا القاعدة، وما اتعلموش إنهم اتعلموها."
+    },
+    {
+     "type": "para",
+     "text": "وفي 1997، بيكارا وزمايله عملوا لعبة كروت: مجموعات بتكسب ومجموعات بتخسر، والمشارك ما يعرفش أنهي أنهي. المشاركين بدأوا يختاروا الكروت الكويسة قبل ما يقدروا يقولوا ليه، وجلدهم كان بيتعرّق قبل القرار بشوية. الجسم كان عارف، والوعي كان لسه بيلمّ."
+    },
+    {
+     "type": "para",
+     "text": "وده مش سحر، وفي باحثين اعترضوا على تفسير التجربة دي بالتحديد. بس اللي مش عليه خلاف إن في تعلم بيحصل من غير ما تقدر تحكيه بالكلام، وأغلبه في المهارات: الكلام، والسواقة، وقراءة وشوش الناس، والإحساس إن مسألة رياضة مش هتطلع بالطريقة دي."
+    },
+    {
+     "type": "para",
+     "text": "وفيه حاجة أغرب. ليبيه سنة 1983 قاس نشاط في المخ بيبدأ قبل ما المشارك يقول إنه قرر يحرك إيده، بحوالي تلت ثانية. وسون سنة 2008 لقى نشاط بيسبق القرار بوقت أطول. ده ما معناه إنك مسيّر، معناه إن الوعي بيوصل متأخر عن الشغل، وإن القرار بيتطبخ قبل ما يوصلك خبره."
+    },
+    {
+     "type": "para",
+     "text": "والطبقة دي بتغيّر طريقة المذاكرة كلها. لو الباطن بيتعلم من التعرض والتكرار، فإنت محتاج تعرّض نفسك للمادة في حالات مختلفة، وتسيب فترات بينها، وتشتغل على المهارة نفسها مش على الكلام عنها. والوعي وظيفته إنه يراقب ويعدّل، مش إنه يشتغل بدالك."
+    }
+   ],
+   "kicker": "ريبر 1967، وبيكارا وزمايله 1997، وليبيه 1983، وسون 2008"
+  },
+  {
+   "id": "el-tasweef-mesh-kasal",
+   "order": 14,
+   "toc": false,
+   "title": "التسويف مش كسل، هو معادلة بتحسبها من غير ما تعرف",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "الفرق بين التسويف والكسل إن الكسول مش عايز يعمل الحاجة، والمسوّف عايز يعملها وبيسيبها. هو بيختار الحاجة السهلة بدل المهمة، وهو عارف إن المهمة مهمة. الأستاذ أحمد الأزهري وقف على الفرق ده في محاضرته: «التسويف ما هواش مجرد إن حضرتك تقعد على الكنبة مريح وتتفرج على التليفزيون»."
+    },
+    {
+     "type": "para",
+     "text": "بيير ستيل سنة 2007 حط معادلة للحافز: الحافز = (قيمة المهمة × توقع النجاح) ÷ (الاندفاع × المدة الزمنية). كل ما المهمة قيمتها أعلى، وكل ما توقعك إنك هتنجح فيها أعلى، الحافز يزيد. وكل ما إنت أندفع، يعني بتستجيب للحاجة اللي قدامك بسرعة، وكل ما المكافأة أبعد، الحافز يقل."
+    },
+    {
+     "type": "para",
+     "text": "المعادلة دي بتفسر ليه المهمة البعيدة بتتأجل دايمًا، وليه الفون أقوى من الكتاب. الفون مكافأة قريبة ومؤكدة، والكتاب مكافأة بعيدة ومش مؤكدة. مش ضعف شخصية، حسابات. وأي حد بيقولك ذاكر بجد كأنه بيقولك غيّر نتيجتين في معادلة إنت مش شايفها."
+    },
+    {
+     "type": "para",
+     "text": "وأوكلي بتضيف حاجة من التجربة: لما تبص للمهمة اللي مش عايز تعملها، بتلاقي إحساس بوجع حقيقي، في الجزء من المخ اللي بيعالج الوجع. والوجع ده بيختفي بعد دقايق من البدء. يعني أصعب حاجة هي البداية، مش المهمة نفسها."
+    },
+    {
+     "type": "para",
+     "text": "وزيجارنيك بتكمّل الصورة من الناحية التانية. المهمة اللي بدأتها وسبتها بتفضل شغالة في دماغك، والمهمة اللي ما بدأتهاش مش موجودة أصلاً. يعني البدء نفسه بيشتري حافز، والعكس صحيح: كل يوم ما بتبدأش، المهمة بتفضل برة دماغك وبتفضل بعيدة."
+    },
+    {
+     "type": "para",
+     "text": "والحيلة العملية مش إنك تقول هخلص المهمة، الحيلة إنك تقول هبدأ خمس دقايق. وبتتكتب بشكل محدد: مش هأذاكر، ده بكرة بعد الفجر على المكتب هفتح الكتاب على صفحة كذا. التحديد ده اسمه نية تنفيذية، وفي تحليل تلوي على 94 اختبار أثره متوسط إلى كبير (0.65). السبب إن القرار بيتاخد قبل اللحظة اللي بيجي فيها الوجع، فالوجع ما بيلاقيش قرار ياخده."
+    }
+   ],
+   "kicker": "ستيل 2007، وباربرا أوكلي (كورسيرا)، وزيجارنيك 1927، وجولوتزر وشيران 2006، والمحاضرة الثالثة"
+  },
+  {
+   "id": "el-3ada-heya-elli-betsheel",
+   "order": 15,
+   "toc": false,
+   "title": "العادة هي اللي بتحمل الحمل بدالك، والدماغ بيحوّلها لسكة",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "المذاكرة مش قرار بتاخده كل يوم. لو كانت قرار، هتخسره في أول يوم تعبان. اللي بيكسب هو اللي حوّل القرار لعادة، والعادة مش محتاجة حافز، محتاجة إشارة. الإشارة بتيجي، والحركة بتحصل، وإنت مش مستشير نفسك."
+    },
+    {
+     "type": "para",
+     "text": "لالي وزمايلها سنة 2010 تابعوا 96 متطوع اختاروا سلوك واحد، أكل أو شرب أو حركة، ونفذوه يوميًا في نفس السياق لمدة 12 أسبوع. متوسط الوصول للأوتوماتيكية كان 66 يوم، والمدى من 18 يوم لحد 254. يعني الرقم اللي بتسمعه عن 21 يوم مش من البحث، هو رقم بيتباع."
+    },
+    {
+     "type": "para",
+     "text": "العادة بتتبني في منطقة في وسط المخ اسمها الجسم المخطط. الحركة المتكررة بتتحول من سلسلة قرارات واعية لوحدة واحدة، والوحدة دي بتتشغّل بالإشارة اللي قبلها: المكتب، وقت معين، فنجان القهوة، قفل الباب. عشان كده تغيير المكان بيغيّر السلوك أسرع من تغيير النية، لأنك بتغيّر الإشارة نفسها."
+    },
+    {
+     "type": "para",
+     "text": "واللي بيسرّع التكوين هو التحديد. في تحليل تلوي على 94 اختبار، صيغة لو حصل كذا هعمل كذا كان ليها أثر متوسط إلى كبير (0.65). الفرق إن القرار بيتاخد مرة واحدة قبل اللحظة، مش كل مرة توصل للحظة. والقرار اللي بيتاخد مرة واحدة مش بيتنازع معاك كل يوم."
+    },
+    {
+     "type": "para",
+     "text": "وفي الطبقة الباطنية، العادة هي الشكل اللي الباطن بياخد فيه الشغل. هو اللي بيمسك الإشارة وينفّذ من غير ما يستشيرك، وده نعمة، لأن الوعي مش عنده طاقة لكل قرار في اليوم. بس العيب إنه بينفّذ اللي اتدرب عليه، مش اللي إنت عايزه النهاردة. عشان كده الواحد بيلاقي نفسه بيفتح التليفون وهو مش عايز يفتحه."
+    },
+    {
+     "type": "para",
+     "text": "والتغيير بيبدأ صغير ومحدد: حاجة واحدة، وقت واحد، مكان واحد. اللي بيحاول يغيّر عشر حاجات مرة واحدة بيرجع للصفر، لأن مفيش إشارة واحدة بتحملهم، ولأن الباطن ما بيعرفش يبني عشرة مسارات في نفس الوقت."
+    }
+   ],
+   "kicker": "لالي وزمايلها 2010، وجولوتزر وشيران 2006، والمحاضرة الخامسة"
+  },
+  {
+   "id": "el-khebra-mesh-3adad-el-seneen",
+   "order": 16,
+   "toc": false,
+   "title": "الخبرة مش عدد السنين، هي عدد المرات اللي اشتغلت فيها على حاجة فوق مستواك",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "إريكسون وكرمبي وتيش-رومر سنة 1993 درسوا عازفي كمان في أكاديمية في برلين. اللي طلعوا للقمة كانوا بيدربوا أكتر من غيرهم، وبحلول سن العشرين كانوا جمعوا حوالي 10 آلاف ساعة، مقابل 7,800 للمجموعة الكويسة، و4,600 للمدرسين. الرقم اللي بقى أسطورة بعد كده هو ده أصله."
+    },
+    {
+     "type": "para",
+     "text": "بس الرقم الكبير ده اتصغّر لما حد جمع كل الدراسات. ماكنامارا وزمايله سنة 2014 لمّوا شغل عشرين سنة في كل المجالات، وطلعوا بنتيجة أقل درامية بكتير: التدريب المتعمد بيفسّر ربع الفرق بين الناس في الألعاب، وخُمسه في الموسيقى، و18% في الرياضة، و4% بس في التعليم، وأقل من 1% في المهن. يعني لو التدريب هو الحكاية، كان المفروض يفسّر كل حاجة، وهو ما بيفسّرش. اللي يقولك عشرة آلاف ساعة وهتبقى خبير بيبيعك رقم من دراسة واحدة على عازفين، وبيسيب لك السؤال الأهم برة: لو التدريب مش كل الحكاية، إيه الباقي؟"
+    },
+    {
+     "type": "para",
+     "text": "واللي بيفرق فعلاً نوع التدريب مش عدده. التدريب المتعمد ليه شروط: هدف محدد، ومستوى أصعب من اللي إنت فيه بشوية، وملاحظات فورية على الأداء، وتكرار على الحاجة اللي غلط. الجري ألف ساعة في نفس المسافة مش هيخليك عدّاء، لأن الجسم اتكيّف، والدماغ خد الجري كعادة."
+    },
+    {
+     "type": "para",
+     "text": "والفرق بين الخبير والمبتدئ مش في الذاكرة، في الإدراك. تشيس وسايمون سنة 1973: الشطرنجي الخبير بيفتكر وضعية قطع كاملة تقريبًا بعد نظرة، والمبتدئ بيفتكر خمسة أو ستة. لكن لو القطع اتحطت عشوائي، الاتنين زي بعض. يعني الخبرة إن المخ بيدخل عليه الحاجة في وحدات معنى، مش إن عنده رفوف أكتر."
+    },
+    {
+     "type": "para",
+     "text": "والباطن هو اللي بيبني الوحدات دي بالتعرض المتكرر للأنماط، وبيبنيها من غير ما يسألك. وبما إنه بيسجّل الغلط زي ما بيسجّل الصح، فالتكرار من غير ملاحظات بيثبّت الغلط. واللي بيتمرن لوحده سنين بيكرّر أخطاءه بثقة أكتر، وده اللي بيخلي ناس عندها 20 سنة خبرة وأداؤها زي سنة واحدة مكررة."
+    },
+    {
+     "type": "para",
+     "text": "عشان كده اللي بيحسّن الأداء مش وقت أكتر، هو وقت أكتر على الحاجة اللي مش مظبوطة، مع حد أو تسجيل يقولك. الوقت لوحده بيصنع عادة، مش خبرة."
+    }
+   ],
+   "kicker": "إريكسون وكرمبي وتيش-رومر 1993، وماكنامارا وزمايله 2014، وتشيس وسايمون 1973"
+  },
+  {
+   "id": "el-taqtee3",
+   "order": 17,
+   "toc": false,
+   "title": "اللي بيحفظ 82 رقم مش عنده ذاكرة أكبر، عنده طريقة تقطيع",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "إريكسون وتشيس وفالون سنة 1980 خدوا طالب اسمه ستيف ودرّبوه إنه يفتكر أرقام. البداية كانت زي أي حد، حوالي سبعة أرقام. بعد أكتر من 230 ساعة تدريب، وصل 82 رقم."
+    },
+    {
+     "type": "para",
+     "text": "هو ما كبّرش مخه. هو غيّر التقطيع. كان بيحوّل الأرقام لتواريخ وأرقام قياسية في الجري، فكل تلاتة أو أربعة أرقام بقت وحدة معنى واحدة، والوحدات دي بقت هي اللي بتتحفظ. ولما جرّبوا عليه أرقام من غير معنى، أداؤه رجع قريب من الطبيعي. يعني الحد مش في عدد الحاجات، الحد في عدد الوحدات."
+    },
+    {
+     "type": "para",
+     "text": "ودي نفس حكاية الشطرنج. الخبير بيشوف وضعية كوحدة، مش تلاتين قطعة. والمبرمج بيشوف الدالة كوحدة، مش عشرين سطر. والطالب اللي فهم بيشوف الفصل كخريطة، مش أربعين صفحة. الوحدة مش حاجة سحرية، هي مجموعة أجزاء اتربطت بمعنى، وبقى المخ يتعامل معاها كحاجة واحدة."
+    },
+    {
+     "type": "para",
+     "text": "وفيه سبب تاني بيخلي الشرح الكويس أسهل من الشرح الوحش مع إنهم نفس المحتوى. الشرح الكويس بيقلل عدد الحاجات الجديدة اللي بتحاول تحطها في دماغك مرة واحدة، وبيوصلك بوحدات جاهزة بدل ما تسيبك تبنيها وإنت بتقرا. سويلر سمّى الحكاية دي الحمل الذهني، ومعناها بسيط: في حاجة اسمها ذاكرة شغالة، دي الحاجة اللي بتحمل فيها اللي بتشتغل عليه دلوقتي، وهي صغيرة، وبتغرق بسرعة لو دخلها حاجات كتير من غير ترتيب."
+    },
+    {
+     "type": "para",
+     "text": "والباطن هو اللي بيصنع الوحدات، بس بعد تعرض متكرر للنمط. عشان كده أول مرة بتحس إن الحاجة مستحيلة، والتالتة بتحس إنها بديهية. مش لأنك بقيت أذكى في يومين، لأن الحاجة بقت وحدة واحدة بدل عشرين حاجة."
+    },
+    {
+     "type": "para",
+     "text": "وعشان كده المذاكرة الجدية بتستهدف التقطيع، مش الحفظ: تحدد الوحدة، وتسميها، وتشوفها في أكتر من مثال، وتفككها لوحدها، وتركّبها تاني. اللي بيذاكر صفحة صفحة بيفضل عنده صفحات، واللي بيذاكر وحدة وحدة بيبقى عنده مادة."
+    }
+   ],
+   "kicker": "إريكسون وتشيس وفالون 1980، وتشيس وسايمون 1973، وكوان 2001، وسويلر 1988"
+  },
+  {
+   "id": "el-zakera-el-makaniya",
+   "order": 18,
+   "toc": false,
+   "title": "أقوى ذاكرة في الدنيا ماشية على طريقة قديمة: المكان",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "دريسلر وزمايله سنة 2017 درسوا متصدري بطولات الذاكرة العالمية، ناس بيحفظوا ترتيب مئات الأرقام في دقايق. اللي لقوه إنهم ما عندهمش مخ مختلف، عندهم طريقة واحدة مشتركة: طريقة الأماكن."
+    },
+    {
+     "type": "para",
+     "text": "الطريقة بسيطة: تختار مكان تعرفه كويس، بيتك أو الشارع اللي بتمشي فيه كل يوم، وتحط كل عنصر عايز تحفظه في مكان. وبعدين تفتكر المكان، فتلاقي العناصر واقفة في نصابها. السبب إن المخ عنده نظام قوي جدًا للمكان، وده بيشتغل تلقائي، فبتستلفه لحاجة تانية."
+    },
+    {
+     "type": "para",
+     "text": "والخريطة دي مش مجاز. ماجواير سنة 2000 لقيت إن سواقين التاكسي في لندن عندهم الجزء الخلفي من الحصين أكبر من غيرهم، والفرق بيزيد مع سنين الشغل. المكان اللي بتتحرك فيه بيغيّر شكل المخ اللي بيتحرك."
+    },
+    {
+     "type": "para",
+     "text": "وفي نفس تجربة 2017، درّبوا ناس عاديين على الطريقة 40 يوم. أداءهم اتحسن بشكل كبير، والتغييرات في المخ كانت موزّعة على شبكة كاملة، مش في بقعة واحدة. وبعد التدريب، الشبكة بقت شبه شبكة الأبطال، ومعظم الفرق كان في طريقة الشغل مش في المخ."
+    },
+    {
+     "type": "para",
+     "text": "والطريقة دي بتشتغل مع الباطن مش ضده. إنت مش بتحاول تحفظ رقم، إنت بتحط صورة في مكان، والباطن هو اللي بيمسك الخريطة. عشان كده المجهود بيبقى أقل، والإحساس بالحفظ بيبقى أقوى، والاستدعاء بيبقى أسرع."
+    },
+    {
+     "type": "para",
+     "text": "وطريقة الأماكن مفيدة للقوايم والأسماء والمصطلحات، ومش مفيدة للفهم. لو المطلوب إنك تفهم علاقة بين حاجتين، المكان ما هيساعدش. عشان كده هي أداة قوية، مش استراتيجية كاملة."
+    }
+   ],
+   "kicker": "دريسلر وزمايله 2017، وماجواير وزمايله 2000"
+  },
+  {
+   "id": "el-mabade2-el-3ashara",
+   "order": 19,
+   "toc": false,
+   "title": "قبل ما تبدأ تتعلم حاجة، اعرف هي إيه بالظبط",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "الأستاذ أحمد الأزهري بدأ محاضرته التانية بحاجة الناس بتعتبرها دش: قبل ما تدخل في العلم، اعرف العلم نفسه إيه. وسماها المبادئ العشرة، وقال إنها بتتطبق على مجال، وعلى كتاب، وعلى فصل داخل كتاب، وعلى كورس."
+    },
+    {
+     "type": "para",
+     "text": "أول سؤال هو الموضوع، بس مش عنوانه: المجال بيتكلم في إيه فعلاً. وتاني سؤال هو المؤلف، أو الواضع زي ما بيقولوا في العلوم الشرعية: مين أسّس المجال أو مين بيدرّسه، لأن فهم الشخص بيساعدك تفهم المجال. وبعدهم الوصف المميز، يعني إيه الحاجة اللي تميّز الكتاب أو الفصل ده عن غيره، والتقسيم، يعني إزاي المجال مقسّم وأول حاجة تبص فيها هي الفهرس."
+    },
+    {
+     "type": "para",
+     "text": "وبعد الأربعة دول بييجي سؤال اللغة: مصطلحات المجال، لأن المصطلح بيحمل معناه جواه، ومش أي كلمة تشبه كلمة تبقى هي هي. وبعده المسائل، يعني القضايا اللي المجال ده بيحلها أصلاً. وبعده المصادر، ترجع لفين لما تقف. وبعده العلاقة، يعني المجال ده جنب مين، وإنت علاقتك بيه إيه. وبعده الفائدة، وفيها حاجتين مختلفين: الغرض اللي صاحب المحتوى قصده، والمنفعة اللي إنت عايزها إنت. وآخر واحد الشروط: إيه اللي لازم يكون فيك عشان تتعلم ده من الأساس."
+    },
+    {
+     "type": "para",
+     "text": "والكلام ده عنده أساس في علم التعلم اسمه المنظّم المسبق، من تجارب أوزوبل سنة 1960: لما تدّي القارئ إطار قبل المحتوى، بيفهم ويتذكر أكتر من اللي يدخل على المحتوى على طول. السبب إن الإطار بيدّي المخ خطّافات يعلّق فيها الجديد، بدل ما الجديد يفضل معلّق في الهوا."
+    },
+    {
+     "type": "para",
+     "text": "والمخ بيتذكر بالربط، والربط محتاج مكان. الفهرس والمقدمة والتصور العام هما الأماكن دي. عشان كده اللي بيقرا كتاب من غير مقدمته بيعمل مجهود أكبر ويطلع بأقل، مش لأنه غبي، لأنه بيحاول يحفظ حاجات من غير ما يعرف هي بتتعلّق بإيه."
+    },
+    {
+     "type": "para",
+     "text": "ودي الفترة اللي بيشتغل فيها الباطن أحسن شغل. التحضير بيديه خريطة، وبعد كده كل معلومة جديدة بتلاقي مكان، وهو يبدأ يشتغل على العلاقات وإنت بتقرا. من غير الخريطة، كل معلومة بتدخل لوحدها وتروح لوحدها، وإنت بتحس إنك بتذاكر ومش فاكر حاجة."
+    },
+    {
+     "type": "para",
+     "text": "والراجل قال الجملة اللي تلخّص كل ده: «أي تعلم بيحصل بسرعة بيروح بسرعة». الساعة اللي بتقعدها قبل ما تبدأ مش ضايعة، هي أرخص ساعة في الطريق كله."
+    }
+   ],
+   "kicker": "المحاضرة الثانية من «تعلم كيف تتعلم» (المبادئ العشرة)، وأوزوبل 1960"
+  },
+  {
+   "id": "arba3-marat-lel-mota3allem",
+   "order": 20,
+   "toc": false,
+   "title": "أربع مراتب بيمشي فيهم كل متعلم، وأولها إنك ما تعرفش إنك ما تعرفش",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "الأستاذ أحمد فتح الدورة بحكاية عن أربع مراتب للمتعلمين. نسبها لابن سينا في الشفاء، وقال إن واحد اسمه نويل باك لاحظ نفس الحكاية من استقراء المتدربين في شركة أمريكية قبل حوالي تلاتين سنة. المرتبة الأولى: لا أعرف ما لا أعرف. التانية: أعرف ما لا أعرف. التالتة: أتعلمه وأمارسه. الرابعة: يصبح جزء من كياني."
+    },
+    {
+     "type": "para",
+     "text": "المرتبة الأولى هي الأخطر، لأنها مخفية. إنت مش عارف إن في حاجة، فمش بتبحث عنها. ومثاله بيرمز: إنت وانت صغير شفت مثلثات كتير، وعمرك ما سألت ليه مجموع الزوايا 180، لحد اليوم اللي حد قالهالك فيه. المرتبة دي مش نقص في الذكاء، هي نقص في الخريطة."
+    },
+    {
+     "type": "para",
+     "text": "وفيها حاجة علمية اسمها مفارقة دونينج وكروجر، من تجارب 1999: اللي أداؤه ضعيف بيقيّم نفسه أعلى من الحقيقة، لأن نفس المهارة اللي محتاجها عشان تحل، هي اللي محتاجها عشان تعرف إن حلك غلط. يعني اللي مبيعرفش، كمان مبيعرفش إنه مبيعرفش. وده اللي بيخلي المرتبة الأولى مقفولة على صاحبها."
+    },
+    {
+     "type": "para",
+     "text": "المرتبة التانية هي اللي بيبدأ فيها الشغل الحقيقي، وهي اللي بيحصل فيها الانتقال اللي الدورة كلها بتتكلم عنه. الفرق بين الاتنين مش معلومة زيادة، هو إنك بقيت شايف الحدود. والحدود هي اللي بتخلي التعلم ممكن، لأنها بتحوّل الغموض لسؤال."
+    },
+    {
+     "type": "para",
+     "text": "والباطن بيكره المرتبة التالتة، لأنها مرحلة تطبيق فيها غلط وصعوبة وإحساس بالتخلف عن الناس. وبيحب المرتبة الأولى، لأنها مرتاحة: مفيش مسؤولية، ومفيش امتحان. عشان كده أكتر حاجة بتوقف الناس مش الصعوبة، هي الراحة."
+    },
+    {
+     "type": "para",
+     "text": "والمقياس على المرتبة الرابعة مش إنك بتفتكر، هو إن الحاجة بقت جزء من طريقة تفكيرك. لما تشرح لحد من غير تحضير، وتلاقي نفسك بتستعملها في مواضيع تانية، يبقى عدّيت. قبل كده، إنت لسه بتحاول."
+    }
+   ],
+   "kicker": "المحاضرة الأولى من «تعلم كيف تتعلم» (ابن سينا في الشفاء، ونويل باك)، ودونينج وكروجر 1999"
+  },
+  {
+   "id": "eqra-marteen",
+   "order": 21,
+   "toc": false,
+   "title": "اقرا مرتين: مرة تشوف الخريطة، ومرة تمشي في الشوارع",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "في المحاضرة السادسة، قسّم القراءة لجزئين: قراءة إجمالية وقراءة تفصيلية. الإجمالية مش قراءة سريعة للاستهلاك، هي قراءة تشوف الشكل: الكتاب بيتكلم في إيه، أقسامه إيه، بيبدأ منين ويروح فين."
+    },
+    {
+     "type": "para",
+     "text": "وقال إن الفهرس والمقدمة أول حاجة، مش آخر حاجة، وشدّد إن المقدمة مش يستحب، دي يجب. وحكاية الفهرس دي عنده مش ترف: الفهرس هو خريطة الكتاب، واللي بيقرا من غيره بيقرا صفحات من غير ما يعرف مكانها. ونقل عن مورتمر أدلر فكرة التصفّح المنظم: تقلب الكتاب زي ما بتقلب البضاعة قبل ما تشتريها، تفتح فصل، تبص على اللي بعده، تشوف شكل المراجع، وتاخد فكرة عن المستوى."
+    },
+    {
+     "type": "para",
+     "text": "والقراءة التفصيلية بعد كده ليها أدوات مختلفة، مش نفس الحركة بسرعة أقل. أول أداة إنك تفرّق بين المفهوم والدعوة: الكاتب بيوصف حاجة، ولا بينصح بيها ويحاول يقنعك. والأداة دي لوحدها بتغيّر اللي إنت بتاخده من الصفحة، لأن نص اللي بيضيع الناس إنهم بياخدوا نصيحة على إنها وصف، أو وصف على إنه نصيحة."
+    },
+    {
+     "type": "para",
+     "text": "والفرق بين القراءتين مش في السرعة، هو في نوع الشغل. القراءة الإجمالية شغلها إنها تعرّفك الحاجة فين، والتفصيلية شغلها إنها تعرّفك الحاجة معناها إيه. واللي بيخلط الاتنين بيعمل الاتنين بنص تركيز، فبيطلع من الكتاب وهو عارف هو بيتكلم في إيه ومش عارف هو قال إيه."
+    },
+    {
+     "type": "para",
+     "text": "وللحكاية دي مقابل في المذاكرة. أول نص ساعة مش للحفظ، للتصور. اللي بيبدأ يحفظ من غير تصور بيحفظ أكتر ويفهم أقل، وبعد أسبوع ما بيفضلش لا التصور ولا الحفظ. واللي بيبدأ بالتصور بيفهم أكتر، والحفظ بعد كده بيبقى أسهل لأنه بيتم على حاجة موجودة."
+    },
+    {
+     "type": "para",
+     "text": "والنتيجة إن القراءة مش نشاط واحد. هي نشاطين، واحد للشكل وواحد للتفاصيل، واللي بيعمل واحد بس بيخسر التاني."
+    }
+   ],
+   "kicker": "المحاضرة السادسة من «تعلم كيف تتعلم»، ومورتمر أدلر (1940)"
+  },
+  {
+   "id": "el-masadr-wel-3azw",
+   "order": 22,
+   "toc": false,
+   "title": "اللي بيتنقل من غير مصدر مش علم، هو كلام",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "في نفس المحاضرة، وقف عند المصادر. قال إن ليها فايدتين: إنك توثّق معلومة، وإنك تلاقي طريق زيادة لما تقف. والأهم إنه ربط التوثيق بحاجة في التراث: «بركة العلم نسبته إلى أهله»."
+    },
+    {
+     "type": "para",
+     "text": "والتوثيق مش شكل، هو اختبار. لما تحاول تكتب من أين جبت المعلومة، بتكتشف إن نص اللي عندك مصدره حد قال أو فيديو شفته. والمعلومة اللي مالهاش مصدر مش معلومة، دي رأي حد. والفرق بين الاتنين هو الفرق بين اللي بيبني واللي بيتبني عليه."
+    },
+    {
+     "type": "para",
+     "text": "وفرّق بين المصدر الأصلي والمصدر الثاني. الأصلي هو اللي صاحب الفكرة كتبه، والثاني هو اللي نقلها. الثاني بيفيد في الوصول، ومش بيفيد في التأكد. ولو الاتنين اختلفوا، الأصلي هو اللي بيحكم، حتى لو الثاني أحدث وأشهر."
+    },
+    {
+     "type": "para",
+     "text": "وحكى تجربة شخصية: في أولى ثانوي في نيويورك طُلب منه تقرير، كتب المصادر بالطريقة اللي يعرفها، واترفض. اتعلم بعدها إن في طريقة اسمها طريقة العزو، وإن اسم المؤلف بيبدأ بلقبه، وإن في حاجات بتتكتب مائل وحاجات تحتها خط. وقال إن فيه أدوات على النت بتطلّع الصيغة جاهزة، بس لازم تبقى عارف إن الحاجة موجودة عشان تدوّر عليها."
+    },
+    {
+     "type": "para",
+     "text": "والفايدة الباطنية للتوثيق إنه بيبطّل المخ يخلط بين اللي قرأه واللي استنتجه. لما بتفصل الاتنين، بتعرف إنت فين، وبتعرف اللي إنت فيه ده أصله إيه. واللي ما بيفصلش، بيفضل يفتكر استنتاجاته حقائق، وبعد سنين يبقى بيدافع عن حاجات هو نفسه اللي قالها."
+    },
+    {
+     "type": "para",
+     "text": "والقاعدة اللي تنفعك في أي مجال: كل رقم تكتبه، اعرف الورقة اللي طالع منها. ولو مش عارف، شيله. الرقم اللي مش عارف مصدره أخطر من الرقم الغلط، لأن الغلط حد ممكن يصححه، أما اللي مالهوش مصدر بيعدّي."
+    }
+   ],
+   "kicker": "المحاضرة السادسة من «تعلم كيف تتعلم» (المصادر والعزو)"
+  },
+  {
+   "id": "el-mo3taqad-3an-el-zaka2",
+   "order": 23,
+   "toc": false,
+   "title": "الفكرة إن الذكاء بيزيد بالاجتهاد حقيقية، بس أثرها أصغر بكتير مما بيتباع",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "الفكرة اللي انتشرت في كل مكان: لو آمنت إن الذكاء بيزيد بالشغل، هتتعلم أحسن. الفكرة مش خيال، بس اللي اتباع منها أكبر من اللي اتحقق منها بكتير."
+    },
+    {
+     "type": "para",
+     "text": "سيسك وزمايله سنة 2018 عملوا تحليل تلوي ضخم: 273 دراسة، و365,915 مشارك. العلاقة بين معتقد النمو والتحصيل طلعت ضعيفة جدًا، وأثر التدخلات اللي بتعلّم الفكرة كان صغير كمان. يعني الفكرة مش غلط، بس هي مش المفتاح اللي بيتباع، ومش هي اللي هتقلب نتيجة حد لوحده."
+    },
+    {
+     "type": "para",
+     "text": "وفي 2019، ييجر وزمايله عملوا أكبر تجربة على التدخل ده: 12,490 طالب في أولى ثانوي في أمريكا. النتيجة: الطلبة اللي درجاتهم كانت تحت المتوسط، معدلهم اتحسن بـ0.10 درجة. رقم حقيقي، مش صفر، ومش ثورة. ولاحظ مين اللي استفاد: اللي كان تعبان، مش الكل."
+    },
+    {
+     "type": "para",
+     "text": "طيب إيه اللي بيفرق أكتر؟ اللي بيفرق هو التفسير اللي بتديه للفشل. أنا مش عارف الطريقة، غير أنا غبي. التفسير الأول بيفتح بحث، والتاني بيقفل الباب. والفرق بينهم مش في الإيمان بقدرتك، هو في السبب اللي بترجعه للنتيجة، والسبب هو اللي بيحدد تحاول تاني ولا تسيب."
+    },
+    {
+     "type": "para",
+     "text": "والمعتقد بيشتغل على الباطن عن طريق الفلتر. لو مقتنع إنك مش بتاع رياضة، هتفسّر أي صعوبة كدليل على الكلام ده، ومش هتسأل عن الطريقة. ولو مقتنع إن الصعوبة جزء من الطريق، هتفسّرها كإشارة إنك محتاج تغيّر الطريقة. نفس الصعوبة، ونفس الشخص، ونتيجتين مختلفتين."
+    },
+    {
+     "type": "para",
+     "text": "فالخلاصة: آمن إن القدرة بتتغير، بس ما تعتمدش على الإيمان. اعتمد على الحاجات اللي بتتغير فعلًا: طريقة المذاكرة، والملاحظات اللي بتاخدها على نفسك، واللي بتعمله بعد ما تغلط."
+    }
+   ],
+   "kicker": "دويك، وسيسك وزمايله 2018، وييجر وزمايله 2019"
+  },
+  {
+   "id": "osloub-el-ta3allom-khorafa",
+   "order": 24,
+   "toc": false,
+   "title": "أسلوب التعلم خرافة، واللي بيفرق هو المحتوى",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "الفكرة اللي دخلت كل مدرسة وكورس: في ناس بصرية وناس سمعية وناس حركية، والدرس لازم يتطابق مع نوعهم. الفكرة دي مريحة، وفيها احترام للفروق، ومافيش دليل عليها."
+    },
+    {
+     "type": "para",
+     "text": "باشلر وزمايله سنة 2008 راجعوا الدراسات اللي بتقول الحكاية دي. التصميم اللي يثبتها لازم يعمل تلات حاجات: يقيس نوع المتعلم، ويدّي كل واحد الدرس بطريقته وبطريقة تانية، ويقارن. الدراسات اللي عملت كده قليلة جدًا، واللي عملتها صح طلعت بنتايج بتخالف الفكرة، مش بتأكدها."
+    },
+    {
+     "type": "para",
+     "text": "ليه؟ لأن التفضيل حقيقي، بس التفضيل مش هو الطريق. أنا باحب الفيديو، ده صحيح، لكن ده ما معناهوش إن الفيديو بيوصّل لي المعلومة أحسن. كلنا بنتعلم الكلام بالسمع، والخرايط بالبصر، والحركة بالعمل. المحتوى هو اللي بيحدد الطريق، مش شخصيتك."
+    },
+    {
+     "type": "para",
+     "text": "والبديل الأول إنك تستخدم أكتر من طريق لنفس المعلومة، مش طريق واحد يناسب نوعك. الاسم العلمي التشفير المزدوج: المعلومة اللي بتدخل بالكلام والصورة مع بعض بتتحفظ أكتر من اللي بتدخل بالكلام بس، لأن ليها مسارين للاستدعاء بدل مسار واحد."
+    },
+    {
+     "type": "para",
+     "text": "والبديل التاني أهم: اللي بيفرق مش طريقة التقديم، هو اللي إنت بتعمله بالمعلومة. تسأل، تشرح، تربط، تستدعي. المتعلم النشط بيتعلم من محاضرة سيئة أكتر من المتعلم الساكن من محاضرة حلوة، وده اللي بيخلي الفروق الحقيقية بين الناس."
+    },
+    {
+     "type": "para",
+     "text": "فلو حد قالك أنا بصرية ومحتاج فيديو، الحقيقة إنه محتاج طريقين، ومحتاج يشتغل على الحاجة، مش يتفرج عليها."
+    }
+   ],
+   "kicker": "باشلر وزمايله 2008، وبايفيو (التشفير المزدوج)"
+  },
+  {
+   "id": "el-emtehan-taht-el-daght",
+   "order": 25,
+   "toc": false,
+   "title": "اللي بيعرف وبيتوه تحت الضغط، ذاكرته مش ضعيفة، دماغه مشغولة",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "في ناس بتشرح لك المسألة في القهوة وتفهمها منها، وبتدخل الامتحان وتنسى اسمها. الحكاية مش نقص معرفة، دي حاجة تانية خالص، وليها تجربة بتوضحها."
+    },
+    {
+     "type": "para",
+     "text": "بيلوك وكار سنة 2001 عملوا تجربة على طلبة جامعيين، وخلّوا نصهم تحت ضغط: فلوس أو سمعة. اللي ذاكرتهم الشغالة قوية أداؤهم نزل تحت الضغط، واللي ذاكرتهم أضعف أداؤهم ما اتأثرش. يعني الضغط مش بيضرب الضعيف، بيضرب اللي بيعتمد على الذاكرة الشغالة أكتر."
+    },
+    {
+     "type": "para",
+     "text": "والسبب إن القلق بياكل سعة الذاكرة الشغالة. حل المسألة الرياضية محتاج إنك تحمل خطوات في دماغك، والقلق واخد مكانها. فاللي بيحصل مش نسيان، ده ازدحام. وفيه فرق بين الاتنين: المنسي ممكن ترجع له، والمزدحم لازم تفضّي مكانه الأول."
+    },
+    {
+     "type": "para",
+     "text": "وراميريز وبيلوك سنة 2011 لقوا حاجة بسيطة جدًا: عشر دقايق كتابة عن القلق قبل الامتحان حسّنت الدرجات، والتحسن وصل لحوالي درجة كاملة (من B+ لـA-). الفكرة إن الكتابة بتطلّع القلق على ورقة، فبيسيب مكان في الذاكرة الشغالة للامتحان."
+    },
+    {
+     "type": "para",
+     "text": "وده شغل مباشر مع الباطن. القلق مش بيتشال بالأمر، بيتشال لما يتقال. ولما بتكتبه، إنت بتديه شكل، والشكل بيقلل الحمل. واللي بيقوله لنفسه أنا هادي وأنا مش قلقان، عادةً بيزوّد الحمل، لأنه بيحاول يخفي حاجة شغالة."
+    },
+    {
+     "type": "para",
+     "text": "والدرس الأكبر إنك تجهّز للامتحان بنفس شكل الامتحان: تسأل نفسك وإنت تحت وقت، مش تقرا وإنت مرتاح. التدريب على الاستدعاء تحت ضغط بيقلل المفاجأة، والمفاجأة هي نص القلق."
+    }
+   ],
+   "kicker": "بيلوك وكار 2001، وراميريز وبيلوك 2011"
+  },
+  {
+   "id": "el-geism-wel-haraka",
+   "order": 26,
+   "toc": false,
+   "title": "المخ عضو في جسم، والحركة بتغيّره فعلًا",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "المذاكرة بتبان شغل دماغ، بس الدماغ بيشتغل بالدم اللي بيوصله، والدم اللي بيوصله بيتأثر بجسمك. الحكاية مش نصيحة عامة عن الصحة، دي حاجة بتتقاس في المخ نفسه."
+    },
+    {
+     "type": "para",
+     "text": "إريكسون وزمايله سنة 2011 خدوا 120 واحد في الستينات، وقسّموهم لمجموعة رياضة هوائية ومجموعة تمارين إطالة، لمدة سنة. اللي عملوا رياضة زاد حجم الحصين عندهم 2%، ومجموعة الإطالة نقص عندها. الرقم صغير، بس الاتجاه في الحصين نفسه، مش في عضلة الفخد."
+    },
+    {
+     "type": "para",
+     "text": "والتمرين بيرفع عامل في المخ اسمه BDNF، بيساعد على نمو الوصلات، وبيحسّن تدفق الدم. يعني الحركة مش بتحسّن المزاج وبس، هي بتدّي المخ بيئة أحسن للتثبيت، والبيئة دي بتفرق في اللي بيثبت واللي بيروح."
+    },
+    {
+     "type": "para",
+     "text": "وبيرمان سنة 2008 عمل تجربة على 38 واحد: نصهم اتمشوا في الطبيعة ونصهم في شارع مزدحم. اللي مشي في الطبيعة أداؤه في اختبار انتباه (عدّ الأرقام بالعكس) اتحسن 20%، واللي مشي في الشارع ما اتحسنش. الطبيعة بترجّع الانتباه لأنه ما بيلاقيش فيها حاجات تستدعيه كل ثانية."
+    },
+    {
+     "type": "para",
+     "text": "والطبقة الباطنية هنا واضحة: الحركة والنوم والأكل مش عوامل مساعدة، دول الظرف اللي الباطن بيشتغل فيه. إنت مش محتاج تعمل حاجة ذهنية عشان تستفيد منهم، بس محتاج تعملهم، والمشكلة إنهم أول حاجة بتتشال لما الوقت يضيق."
+    },
+    {
+     "type": "para",
+     "text": "فالمشي مش استراحة من المذاكرة، هو جزء منها. واللي بيسهر ويقعد تمن ساعات من غير حركة بيدّي مخه أسوأ ظرف ممكن للتثبيت، وبعد كده يقول إنه مش بيحفظ."
+    }
+   ],
+   "kicker": "إريكسون وزمايله 2011، وبيرمان وزمايله 2008"
+  },
+  {
+   "id": "el-tadween",
+   "order": 27,
+   "toc": false,
+   "title": "الدفتر مش مسجّل صوت، هو المكان اللي بتفكر فيه",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "في المحاضرة الأولى، وقف عند التدوين كنظام، مش كنصيحة. حكى عن نظام كورنيل اللي والتر باوك اقترحه: ورقة مقسومة، جزء للكلام، جزء للأسئلة، وجزء للخلاصة. وقال إن الفكرة قريبة من الهوامش اللي في المخطوطات القديمة، اللي كانت بتتسمى المنهوات، يعني تعليقات المؤلف على كتابه هو."
+    },
+    {
+     "type": "para",
+     "text": "الفكرة مش إنك تكتب كل حاجة، الفكرة إن الورقة تبقى فيها مساحة للتفكير مش بس للنقل. والجزء اللي فيه الأسئلة هو اللي بيحوّل الصفحة من أرشيف لسؤال، والفرق بين الاتنين هو الفرق بين دفتر بيتقفل ودفتر بيتبص فيه تاني."
+    },
+    {
+     "type": "para",
+     "text": "وقال إن في أبحاث حديثة بتقول إن التدوين بالإيد أفضل من اللابتوب. وده محتاج تدقيق، لأن التجربة اللي قالت كده (مولر وأوبنهايمر 2014) اتعادت بشكل مباشر سنة 2021، والفرق ما ظهرش، واللي ظهر إن اللي بيكتبوا على اللابتوب بيسجّلوا كلام أكتر."
+    },
+    {
+     "type": "para",
+     "text": "فاللي بيفرق مش الأداة، هو اللي إنت بتعمله: بتنقل ولا بتلخّص. النقل بينقل كلام، والتلخيص بينقل معنى، والمعنى هو اللي بيفضل. والكتابة بالإيد بتبطّئك، والبطء ده بيديك فرصة تسأل ده معناه إيه قبل ما تكتب الجملة التانية، والفرصة دي هي اللي بتفرق، مش القلم."
+    },
+    {
+     "type": "para",
+     "text": "والدفتر بيشتغل على الباطن كخريطة. لما ترجع له بعد يومين وتلاقي أسئلتك في الهامش، إنت بتدّي المخ إشارة إن ده مكان شغل مش مكان أرشيف. وده اللي بيخلي المراجعة تبقى استدعاء بدل قراءة، والفرق بينهم في النتيجة كبير."
+    },
+    {
+     "type": "para",
+     "text": "فأي طريقة تختار، اختبر حاجة واحدة: اكتب سؤال في الهامش في كل صفحة. الصفحة اللي مالهاش سؤال هي صفحة عدّت."
+    }
+   ],
+   "kicker": "المحاضرة الأولى من «تعلم كيف تتعلم» (كورنيل والمنهوات)، ومولر وأوبنهايمر 2014، وأوري وزمايله 2021"
+  }
+ ],
+ "tail": {
+  "id": "sources",
+  "kicker": "مراجع الملف",
+  "title": "المصادر",
+  "blocks": [
+   {
+    "type": "source_list"
+   }
+  ]
+ }
+}
