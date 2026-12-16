@@ -492,6 +492,46 @@ GUIDESEARCH = r"""
 })();
 """
 
+MONTHTASKS = r"""
+(function(){
+  /* مقارنة الشهر: المهمة اليومية كانت بتتحسب مرة واحدة على الشهر، وخلاصها
+     كان بيتقاس على يوم بدايتها بس — فكانت بتظهر «متعملتش» لو خلصت في أي يوم تاني. */
+  const ym = iso().slice(0,7);
+  const dayNum = Number(iso().slice(8,10));
+  const d2 = ym + '-' + (dayNum > 2 ? String(dayNum-2) : '01');
+  const pad2 = function(x){ return x < 10 ? '0'+x : ''+x; };
+  S = migrate(Object.assign(blank(), {}));
+  S.log = {};
+  S.tasks = [
+    {id:'a', name:'يومية', area:'study', repeat:{type:'daily'}, start: ym + '-01', end:'', goal:'g'},
+    {id:'b', name:'مرة', area:'study', repeat:{type:'once'}, start: d2, end:'', goal:'g'}
+  ];
+  S.log['a'] = {}; S.log['a'][iso()] = true;
+  S.log['b'] = {}; S.log['b'][d2] = true;
+  const f = monthFigures(ym);
+  ok('المهمة اليومية المخلّصة في يومها بتتحسب', f.tasks >= 1, f.tasks);
+  ok('والمهمة اللي مرة واحدة كمان', f.tasks === 2, f.tasks);
+  /* مهمة يومية من غير أي خلاص */
+  S.log['a'] = {}; S.log['b'] = {};
+  ok('واللي متعملتش مش بتتحسب', monthFigures(ym).tasks === 0, monthFigures(ym).tasks);
+  done();
+})();
+"""
+
+PEOPLEDATE = r"""
+(function(){
+  /* الالتزامات كانت بتطبع التاريخ الخام 2026-12-20 بدل «٢٠ ديسمبر» زي باقي التطبيق */
+  S = migrate(Object.assign(blank(), {}));
+  const d = isoAfter(3);
+  S.people = [{id:'p1', name:'أحمد', what:'أبعت الملف', due:d, dir:'mine', done:false}];
+  TAB='people'; PAGE=null; render();
+  const txt = document.getElementById('view').innerText;
+  ok('التاريخ مكتوب عربي مش خام', txt.indexOf(d) === -1, txt.slice(0,120));
+  ok('وفيه اسم اليوم', txt.indexOf(dLabel(d)) > -1, dLabel(d));
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -513,4 +553,6 @@ SUITES = [
     ('windowdays', WINDOWDAYS),
     ('weektasks', WEEKTASKS),
     ('guidesearch', GUIDESEARCH),
+    ('monthtasks', MONTHTASKS),
+    ('peopledate', PEOPLEDATE),
 ]
