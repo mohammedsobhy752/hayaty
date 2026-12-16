@@ -6,10 +6,10 @@
  "dir": "rtl",
  "font": "IBM Plex Sans Arabic",
  "theme": "dark-gold",
- "title": "مفيش طريق مضمون.",
+ "title": "الطريق",
  "subtitle": "فيه حاجات بترفع الاحتمال.",
  "lede": "اللي بيوصّل فعلاً: القدرة، التدريب، التخصص المبكر، الحظ، والناس اللي حواليك. وإيه اللي بيتقال كتير ومش مسنود. واللي وصلوا بيقضّوا يومهم إزاي، من كلامهم هم.",
- "kicker": "كمبين ٠٢ · الطريق",
+ "kicker": "كمبين · الطريق",
  "meta": "١٤ ديسمبر ٢٠٢٦ · نسخة ١ · مكتوب ليك انت، مش لقارئ عام",
  "area": "work",
  "problem_key": "path",
@@ -530,5 +530,6 @@
    "title": "Currey, M. (2013). Daily Rituals: How Artists Work. Knopf",
    "url": "https://www.penguinrandomhouse.com/books/198763/daily-rituals-by-mason-currey/"
   }
- ]
+ ],
+ "hook": "مفيش طريق مضمون."
 }
