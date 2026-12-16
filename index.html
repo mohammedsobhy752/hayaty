@@ -1900,8 +1900,14 @@ function weekNumbers(){
     if(String(n.date||'') < since) return; totT++; if(n.done) doneT++;
   });
   (S.tasks||[]).forEach(function(x){
-    const d = String(x.start||'');
-    if(d && d >= since && d <= t){ totT++; if(habitDone(x.id,t)) doneT++; }
+    const st = String(x.start||'');
+    for(let i=0;i<7;i++){
+      const d = isoAfter(-i);
+      if(!dueOn(x, d)) continue;
+      if(!st && d !== t) continue;
+      totT++;
+      if(habitDone(x.id, d)) doneT++;
+    }
   });
   const avg = sleepAvg(7);
   return {
@@ -3562,8 +3568,14 @@ function cardNumbers(){
     totT++; if(n.done) doneT++;
   });
   (S.tasks||[]).forEach(function(x){
-    const d = String(x.start||'');
-    if(d && d >= since && d <= t){ totT++; if(habitDone(x.id, t)) doneT++; }
+    const st = String(x.start||'');
+    for(let i=0;i<7;i++){
+      const d = isoAfter(-i);
+      if(!dueOn(x, d)) continue;
+      if(!st && d !== t) continue;
+      totT++;
+      if(habitDone(x.id, d)) doneT++;
+    }
   });
   const pages = readingSum(7);
   const avgSleep = sleepAvg(7);
