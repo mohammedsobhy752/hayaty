@@ -807,6 +807,14 @@ THEMES = r"""
   ok('وبيسيب «في نفس الدقيقة» لأنها كلمة عادية',
      textAudit({sections:[{id:'x', blocks:[{type:'para', text:'مفيش اتنين منها في نفس الدقيقة.'}]}]}).length === 0, '');
 
+  /* ترقيم المصادر بييجي من الملف: الدفعات بتزود مصادر من غير ما ترقّم من الأول */
+  var campT = {shape:'themes', slug:'t', title:'ت', kicker:'ك', unit:'فكرة',
+    sections:[{id:'a', order:0, title:'محور', blocks:[{type:'para', text:'كلام'}]}],
+    sources:[{id:'s1', n:7, title:'مصدر سبعة'}, {id:'s2', title:'مصدر من غير رقم'}],
+    tail:{id:'sources', title:'المصادر', blocks:[{type:'source_list'}]}};
+  var htmlT = window.CAMPAIGN.page(campT, {slug:'t'});
+  ok('رقم المصدر من الملف', htmlT.indexOf(ar(7)) > -1 && htmlT.indexOf(ar(2)) > -1, '');
+
   return get('campaigns/index.json').then(function(idx){
     return Promise.all(idx.map(function(it){ return get('campaigns/' + it.slug + '.json'); }));
   }).then(function(camps){
