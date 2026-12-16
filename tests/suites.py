@@ -1020,6 +1020,36 @@ PLANSCOUNT = r"""
 """
 
 
+
+DAYNODESCORE = r"""
+(function(){
+  /* مهمة على يوم في الشجرة بتتحسب في أرقام اليوم، زيّ المهمة والعادة:
+     نفس اليوم ما يطلعش رقمين مختلفين في شاشتين */
+  S = migrate(Object.assign(blank(), {}));
+  S.log = {}; S.tasks = []; S.habits = []; S.appts = []; S.money = []; S.sessions = []; S.journal = [];
+  S.space = {thoughts:[],ideas:[],intents:[]};
+  S.tree = [{id:'y1', level:'year', area:'study', text:'هدف', parent:null, done:false},
+            {id:'d1', level:'day', area:'study', text:'مذاكرة فصل ٤', parent:'y1', done:false, date: iso()}];
+  save();
+  ok('مهمة اليوم في الشجرة مستحقة في يومها', dayStats(iso()).due === 1, JSON.stringify(dayStats(iso())));
+  ok('ومش منجزة قبل ما تتعلّم', dayStats(iso()).done === 0, '');
+  ok('فالتزام الأسبوع بيبدأ من صفر', weekScore() === 0, String(weekScore()));
+  S.tree[1].done = true; save();
+  ok('ولما تتعلّم اليوم يبقى ١٠٠٪', dayStats(iso()).pct === 100, JSON.stringify(dayStats(iso())));
+  ok('والتزام الأسبوع بيمشي معاها', weekScore() === 100, String(weekScore()));
+  var n = weekNums();
+  ok('وعدّاد المهام في المراجعة بيشوفها', n.totT === 1 && n.doneT === 1, JSON.stringify({t:n.totT,d:n.doneT}));
+  S.tree = [{id:'d2', level:'day', area:'study', text:'بكرة', parent:null, done:false, date: isoAfter(3)}];
+  save();
+  ok('ومهمة يوم جاي مش بتتحسب النهارده', dayStats(iso()).due === 0, JSON.stringify(dayStats(iso())));
+  S.tree = []; S.tasks = [{id:'t1', name:'شيت', area:'study', start: iso(), repeat:{type:'once'}}];
+  save();
+  ok('والمهمة العادية لسه بتتحسب', dayStats(iso()).due === 1, JSON.stringify(dayStats(iso())));
+  done();
+})();
+"""
+
+
 SUITES = [    ('privacy', PRIVACY),
     ('numbers', NUMBERS),
     ('empty', EMPTY),
@@ -1050,4 +1080,5 @@ SUITES = [    ('privacy', PRIVACY),
     ('themes', THEMES),
     ('restructure', RESTRUCTURE),
     ('planscount', PLANSCOUNT),
+    ('daynodescore', DAYNODESCORE),
 ]
