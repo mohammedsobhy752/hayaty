@@ -256,6 +256,7 @@
       h += '<section class="doc-sec" id="sec-' + esc(sec.id) + '">';
       h += '<div class="sec-head"><span class="sec-n">' + arNum(sec.order || 0) + '</span><h2>' + esc(sec.title) + '</h2></div>';
       if (sec.kicker) h += '<p class="doc-kicker">' + esc(sec.kicker) + '</p>';
+      if (sec.hook) h += '<p class="doc-hook">' + esc(sec.hook) + '</p>';
       var slead = pick(sec.subtitle, '');
       if (slead) h += '<p class="doc-lead">' + esc(slead) + '</p>';
       if (sec.lede && sec.lede !== slead) h += '<p class="doc-lede">' + esc(sec.lede) + '</p>';
