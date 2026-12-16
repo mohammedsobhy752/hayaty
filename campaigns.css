@@ -65,7 +65,7 @@
 .cp-quote figcaption{margin-top:10px;font-size:var(--t-micro);color:var(--accent);font-weight:600}
 
 /* ---------- الأقسام ---------- */
-.doc-sec{padding:44px 0 8px;border-bottom:1px solid var(--rule2)}
+.doc-sec{padding:44px 0 8px;border-bottom:1px solid var(--rule2);scroll-margin-top:64px}
 .doc-sec:last-of-type{border-bottom:0}
 /* حلقة جوّا كمبين: قسم جواه أقسامه، بخط أصغر درجة واحدة */
 .doc-sub{padding:26px 0 2px;border-top:1px solid var(--rule2)}
