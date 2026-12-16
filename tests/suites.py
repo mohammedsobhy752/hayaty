@@ -817,6 +817,9 @@ THEMES = r"""
       ok('الأقسام العادية مش بتاخد صفحة جديدة', secRule && secRule.indexOf('break-before') === -1, secRule);
       ok('بس القسم الكبير بياخد', /\.doc-sec-first,\s*\.doc-sec-major\s*\{[^}]*break-before:\s*page/.test(block), '');
       ok('وخط فاصل فوق عنوان المحور', secRule && /border-top/.test(secRule), '');
+      /* كتلة الأفكار بتمتد على صفحات؛ منع الفصل جواها بيزقها لصفحة جديدة ويسيب فاضية */
+      ok('ومجموعة الأفكار مسموح تتقسم على صفحات',
+         /\.toc-group\s*\{[^}]*break-inside:\s*auto/.test(block), '');
       done();
     });
   }).catch(function(e){ ok('تحميل ملفات الكمبينز', false, String(e && e.message || e)); done(); });
