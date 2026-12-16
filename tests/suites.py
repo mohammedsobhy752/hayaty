@@ -577,6 +577,27 @@ OVERDUEDONE = r"""
 })();
 """
 
+CAMPHASH = r"""
+(function(){
+  /* لينك الكمبين لازم يشتغل بالاسم زي ما بيتكتب ويتبعت: #/campaigns/ghafla */
+  location.hash = '#/campaigns/ghafla';
+  TAB='today'; PAGE=null;
+  applyHash();
+  ok('اللينك بيفتح الكمبين مش القايمة', !!(PAGE && PAGE.kind==='camp' && PAGE.id==='ghafla'), JSON.stringify(PAGE));
+  location.hash = '#/campaigns/camp-ghafla';
+  PAGE=null; applyHash();
+  ok('والشكل القديم لسه شغال', !!(PAGE && PAGE.kind==='camp' && PAGE.id==='ghafla'), JSON.stringify(PAGE));
+  location.hash = '#/campaigns';
+  PAGE=null; applyHash();
+  ok('ولينك القايمة لوحده يفضل قايمة', PAGE===null, JSON.stringify(PAGE));
+  location.hash = '#/money';
+  PAGE=null; applyHash();
+  ok('وباقي التابات زي ما هي', TAB==='money' && PAGE===null, TAB+'/'+JSON.stringify(PAGE));
+  location.hash = '';
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -602,4 +623,5 @@ SUITES = [
     ('peopledate', PEOPLEDATE),
     ('hometasks', HOMETASKS),
     ('overduedone', OVERDUEDONE),
+    ('camphash', CAMPHASH),
 ]
