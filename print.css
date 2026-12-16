@@ -84,6 +84,13 @@
   .cp-callout p, .cp-claim h4, .cp-habit b, .cp-srcline { color: #111 !important; }
   .cp-strength { border: 1px solid #bbb; color: #333 !important; }
   .cp-chip { border: 1px solid #ccc; color: #444 !important; }
+  /* .cp-src فلكس، وكروم مبتحترمش break-inside جوه الفلكس: سطر مصدر اتقسم على صفحتين.
+     في الورق بنعمله بلوك والرقم بيمشي جوّه السطر، فالسطر كله بيتنقل مع بعضه. */
+  .cp-src { display: block; padding: 7px 0; }
+  .cp-srcn { display: inline; float: none; margin-inline-end: 8px; padding-top: 0; }
+  .cp-srcbody { display: inline; }
+  .cp-srcline { display: inline; }
+  .cp-srcurl { display: block; }
   /* لينكات المصادر بنص عادي في الورق، مش زرقا ومسطّرة */
   .cp-srcurl { color: #333 !important; text-decoration: none !important; }
   a[href] { color: #333 !important; text-decoration: none !important; }
