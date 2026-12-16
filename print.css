@@ -1,0 +1,50 @@
+/* ---------- الطبع: ورق أبيض ----------
+   الصفحة على الشاشة فاضلة غامقة زي ما هي. لما تتطبع (أو تتولّد PDF)
+   بتتحوّل لورق أبيض بنص أسود وهوامش صفحات، وبنتشال منها حاجات الشاشة:
+   زرار المشاركة، لينك تنزيل الـPDF، الشريط اللي فوق، ولينك التطبيق. */
+@media print {
+  @page { size: A4; margin: 18mm 16mm 20mm; }
+
+  html, body { background: #fff !important; }
+  body { color: #111; }
+  .top, .foot, .cp-share, .doc-dl { display: none !important; }
+  .wrap { padding: 0 !important; }
+
+  .doc {
+    --ink: #111; --soft: #333; --muted: #666; --rule: #d8d8d8; --rule2: #e6e6e6; --accent: #8a5c00;
+    background: #fff !important;
+    color: #111 !important;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  .doc-title, .doc-lead, .doc-lede, .doc-kicker, .doc-meta { color: inherit; }
+  .doc-kicker { color: #8a5c00 !important; }
+  .doc-lead { color: #222 !important; }
+  .doc-lede { color: #444 !important; }
+  .doc-meta { color: #666 !important; }
+
+  .doc-head { border-bottom: 1px solid #d8d8d8; padding-bottom: 14px; }
+  /* الغلاف (العنوان + المحتويات) لوحده في أول صفحة، وكل حلقة تبدأ صفحة جديدة */
+  .doc-sec { border-bottom: 0; padding: 0 0 6px; break-before: page; }
+  .sec-head { margin: 0 0 16px; }
+  .sec-head h2 { font-size: 22pt; }
+  .sec-head h3 { font-size: 14pt; }
+  .sec-n { color: #8a5c00 !important; }
+
+  .cp-claim, .cp-callout, .cp-stage, .cp-habit, .cp-src, .doc-fig, .cp-stagehead {
+    break-inside: avoid;
+  }
+  .cp-claim, .cp-callout, .cp-stage { border-color: #d8d8d8 !important; background: #fafafa !important; }
+  .cp-callout p, .cp-claim h4, .cp-habit b, .cp-srcline { color: #111 !important; }
+  .cp-strength { border: 1px solid #bbb; color: #333 !important; }
+  .cp-chip { border: 1px solid #ccc; color: #444 !important; }
+  .cp-srcurl { color: #3a3a8a !important; }
+  .doc-note { border-top: 1px solid #d8d8d8; color: #444 !important; }
+  .doc-toc { border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; margin-top: 22px; }
+  .doc-toc ol { grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .doc-toc a, .toc-t, .toc-n { color: #222 !important; }
+  .toc-sub .toc-t { color: #666 !important; }
+  a { color: #111; text-decoration: none; }
+}
