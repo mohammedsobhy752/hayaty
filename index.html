@@ -2936,6 +2936,15 @@ function loadCamps(force){
     /* فشل تحميل مش معناه إن مفيش كمبينز — بنقولها زي ما هي وبنخلي له زرار يجرب تاني */
     .catch(function(){ CAMPS = []; CAMP_ERR = true; CAMP_BUSY = false; render(); });
 }
+/* لينك قديم لكمبين بقى جوّه كمبين أكبر: الملف بقى إشارة، وبنفتح الكمبين الكبير
+   وبننزل على القسم بتاعه، فاللينك اللي عنده مش بيبوظ. */
+const CAMP_ALIAS = {};
+function campScroll(anchor){
+  if(!anchor) return;
+  setTimeout(function(){
+    try{ const el = document.getElementById('sec-' + anchor); if(el && el.scrollIntoView) el.scrollIntoView({block:'start'}); }catch(e){}
+  }, 180);
+}
 function loadCamp(slug, force){
   if(CAMP_LOADING[slug]) return;
   if(CAMP_DATA[slug] && !force) return;
@@ -2943,6 +2952,12 @@ function loadCamp(slug, force){
   fetch('campaigns/' + encodeURIComponent(slug) + '.json', {cache:'no-store'})
     .then(function(r){ if(r.status === 404) return {error:'missing'}; if(!r.ok) throw new Error('http '+r.status); return r.json(); })
     .then(function(c){
+      if(c && c.alias_of){
+        const target = c.alias_of, anchor = c.alias_sec || '';
+        return fetch('campaigns/' + encodeURIComponent(target) + '.json', {cache:'no-store'})
+          .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+          .then(function(t){ CAMP_DATA[slug] = t; CAMP_ALIAS[slug] = anchor; delete CAMP_LOADING[slug]; render(); campScroll(anchor); });
+      }
       CAMP_DATA[slug] = c; delete CAMP_LOADING[slug]; render();
       /* الأرقام والرسومات بتوصل مع الكمبين؛ لو مش موجودة الصفحة بتفضل زي ما هي */
       fetch('campaigns/' + encodeURIComponent(slug) + '/figures.json', {cache:'no-store'})
