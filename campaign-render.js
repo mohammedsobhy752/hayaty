@@ -326,6 +326,18 @@
     return out + '</ol></nav>';
   }
 
+  /* ترويسة الصفحة في الورق: اسم القسم اللي الصفحة دي منه.
+     Chrome مابيدعمش string-set، بس بيدعم الصفحات المسمّاة (@page name)،
+     فبنجهّز @page لكل قسم ونحط page:<name> على القسم نفسه. */
+  function cssStr(t) {
+    return String(t == null ? '' : t).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ').trim();
+  }
+  function runHead(sec) {
+    if (sec.runhead) return sec.runhead;
+    var first = String(sec.title == null ? '' : sec.title).split('\n')[0];
+    var k = sec.kicker || '';
+    return k ? (first ? k + ' · ' + first : k) : first;
+  }
   function page(camp, opts) {
     opts = opts || {};
     var slug = opts.slug || camp.slug || '';
@@ -361,6 +373,17 @@
     }
     function isMeasure(x) { return !!x && (x.id === 'measure' || /بيتقاس/.test(String(x.title || ''))); }
     /* قسم فيه أفكار ومفيش متن = سطور الفهرس بس، مش قسم في النص */
+    var pageCss = [];
+    /* اسم القسم في ترويسة الورق بيحتاج صفحة مسمّاة، وتغيير الاسم في Chrome
+       بيفرض فاصل صفحة. فبنسمّي بس القسم اللي بادئ صفحة أصلاً (أول قسم أو قسم
+       كبير). الأقسام اللي بتمشي ورا بعض بتاخد اسم الكمبين، عشان ما نضيفش صفحات
+       ولا نكتب اسم محور على صفحة فيها محورين. */
+    function namePage(sec, i, head, forced) {
+      if (!forced) return '';
+      var nm = 'cp' + i;
+      pageCss.push('@page ' + nm + '{@bottom-right{content:"' + cssStr(head) + '"}}');
+      return 'page:' + nm;
+    }
     var bodySecs = secs.filter(function (s) {
       return !((s.ideas && s.ideas.length) && !(s.blocks && s.blocks.length) && !subSections(s).length);
     });
@@ -369,7 +392,8 @@
          والمصادر بتتحل من مصادر الحلقة نفسها مش من الكمبين كله. */
       var ctx = (sec.sources && sec.sources.length) ? { sources: sec.sources } : camp;
       var themes = isThemes(camp);
-      h += '<section class="doc-sec' + (si === 0 ? ' doc-sec-first' : '') + (sec.major ? ' doc-sec-major' : '') + (themes ? ' doc-sec-theme' : '') + '" id="sec-' + esc(sec.id) + '">';
+      var pg = namePage(sec, si, runHead(sec), !!sec.major);
+      h += '<section class="doc-sec' + (si === 0 ? ' doc-sec-first' : '') + (sec.major ? ' doc-sec-major' : '') + (themes ? ' doc-sec-theme' : '') + '" id="sec-' + esc(sec.id) + '"' + (pg ? ' style="' + pg + '"' : '') + '>';
       if (themes && (sec.kicker || sec.tag)) {
         h += '<p class="doc-kicker">' + (sec.kicker ? '<span>' + esc(sec.kicker) + '</span>' : '') + tagChip(sec.tag) + '</p>';
       }
@@ -406,7 +430,7 @@
     /* صفحة آخر الملف (المصادر): قسم كبير بعنوانه، القايمة مرة واحدة */
     if (camp.tail) {
       var tl = camp.tail;
-      h += '<section class="doc-sec doc-sec-major" id="sec-' + esc(tl.id || 'tail') + '">';
+      h += '<section class="doc-sec doc-sec-major" id="sec-' + esc(tl.id || 'tail') + '" style="' + namePage(tl, 'tail', pick(tl.runhead, runHead(tl)), true) + '">';
       if (tl.kicker) h += '<p class="doc-kicker">' + esc(tl.kicker) + '</p>';
       h += '<div class="sec-head' + (isThemes(camp) ? ' theme' : '') + '"><h2>' + esc(tl.title || '') + '</h2></div>';
       (tl.blocks || []).forEach(function (b) { h += block(camp, b); });
@@ -421,6 +445,8 @@
     if (camp.review && !reviewInSection && window.console) console.warn('review: مفيش قسم قياس، البلوك اتحط في آخر الكمبين');
     if (camp.safety_note) h += '<p class="doc-note"><b>قبل ما تبدأ</b> ' + esc(camp.safety_note) + '</p>';
     if (camp.meta) h += '<p class="doc-foot">' + esc(camp.meta) + '</p>';
+    var head = pick(camp.runhead, camp.title);
+    h += '<style>@page{@bottom-right{content:"' + cssStr(head) + '"}}' + pageCss.join('') + '</style>';
     return h + '</article>';
   }
 
