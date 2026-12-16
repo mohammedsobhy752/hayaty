@@ -532,6 +532,27 @@ PEOPLEDATE = r"""
 })();
 """
 
+HOMETASKS = r"""
+(function(){
+  /* نفس غلطة الأسبوع كانت في «أرقامك» على الرئيسية وفي أرقام المساعد:
+     المهمة اليومية بتتحسب مرة واحدة، وخلاصها بيتقاس على النهارده بس. */
+  const t = iso();
+  S = migrate(Object.assign(blank(), {}));
+  S.log = {};
+  S.tasks = [{id:'a', name:'يومية', area:'study', repeat:{type:'daily'}, start: isoAfter(-2), end:'', goal:'g'}];
+  S.log['a'] = {}; S.log['a'][t] = true;
+  const w = weekNumbers();
+  ok('أرقام المساعد: المستحق لكل يوم', w.tasksTotal === 3, w.tasksTotal);
+  ok('أرقام المساعد: المخلص في يومه', w.tasksDone === 1, w.tasksDone);
+  const html = cardNumbers();
+  ok('كارت الرئيسية بيقول ١ من ٣', html.indexOf(ard(1)+' <small>من '+ard(3)) > -1, html.slice(0, 140));
+  /* مهمة خلصت امبارح ومش النهارده لازم تتحسب */
+  S.log['a'] = {}; S.log['a'][isoAfter(-1)] = true;
+  ok('واللي خلصت امبارح بتتحسب', weekNumbers().tasksDone === 1, weekNumbers().tasksDone);
+  done();
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -555,4 +576,5 @@ SUITES = [
     ('guidesearch', GUIDESEARCH),
     ('monthtasks', MONTHTASKS),
     ('peopledate', PEOPLEDATE),
+    ('hometasks', HOMETASKS),
 ]
