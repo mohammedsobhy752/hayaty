@@ -97,6 +97,9 @@
   /* فهرس عمود واحد: الحلقة وتحتها أقسامها */
   .doc-toc ol { grid-template-columns: 1fr; gap: 3px; }
   .doc-toc > ol > li { margin-top: 7px; break-inside: avoid; }
+  /* مجموعة الأفكار بتمتد على صفحات: لو منعنا الفصل جواها كتلة واحدة كبيرة،
+     Chrome بيزقها لصفحة جديدة ويسيب اللي قبلها فاضية. السطر هو اللي ما يتفصلش. */
+  .doc-toc > ol > li.toc-group { break-inside: auto; }
   .doc-toc > ol > li:first-child { margin-top: 0; }
   .toc-sub { margin: 2px 0 0; padding-inline-start: 16px; }
   .doc-toc a, .toc-t, .toc-n { color: #222 !important; }
