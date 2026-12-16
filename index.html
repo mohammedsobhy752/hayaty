@@ -1309,6 +1309,11 @@ function weekNums(){
       if(habitDone(x.id, d)) doneT++;
     });
   });
+  S.tree.forEach(function(n){
+    if(n.level !== 'day' || !n.date) return;
+    if(days.indexOf(n.date) < 0) return;
+    totT++; if(n.done) doneT++;
+  });
   let doneH = 0, totH = 0;
   S.habits.forEach(function(x){
     days.forEach(function(d){ if(dueOn(x, d)){ totH++; if(habitDone(x.id, d)) doneH++; } });
@@ -2633,7 +2638,7 @@ function viewWrite(){
   h += '<div class="card">'+section('قراية شخصيتك','كل سطر جاي من أيامك انت، وتحته الأدلة.')+
     (obs.length ? obs.map(function(o){ return '<div class="obs"><p class="otext">'+esc(o.text)+'</p>'+
       '<div class="oev">'+o.ev.map(function(e){ return '<span class="evi">'+esc(dLabel(e.date))+' · «'+esc(e.phrase)+'»</span>'; }).join('')+'</div>'+
-      '<span class="ocount">'+o.count+' يوم</span></div>'; }).join('')
+      '<span class="ocount">محسوب من '+ard(o.count)+' يوم</span></div>'; }).join('')
      : '<p class="empty">لسه مفيش أدلة كفاية. محتاج يومين أو تلاتة من اليوميات أو من تسجيل عاداتك، وبعدها القراية بتظهر.</p>')+'</div>';
   return h;
 }
@@ -2978,13 +2983,17 @@ function journalSet(date, field, val){
   if(!e.did.trim() && !e.avoided.trim() && !e.hard.trim()) S.journal = S.journal.filter(x=>x.date!==date);
   save();
 }
+/* المهمة اللي على يوم في الشجرة بتتحسب مستحقة في يومها هي، زيّ المهمة والعادة */
+function dayNodesOn(date){
+  return (S.tree || []).filter(function(n){ return n.level === 'day' && n.date === date; });
+}
 function dayStats(date){
-  const HB = S.habits || [], TK = S.tasks || [];
+  const HB = S.habits || [], TK = S.tasks || [], DN = dayNodesOn(date);
   const dueH = HB.filter(h=>dueOn(h, date)).length;
   const doneH = HB.filter(h=>dueOn(h, date) && habitDone(h.id, date)).length;
   const dueT = TK.filter(t=>dueOn(t, date)).length;
   const doneT = TK.filter(t=>dueOn(t, date) && habitDone(t.id, date)).length;
-  const due = dueH + dueT, done = doneH + doneT;
+  const due = dueH + dueT + DN.length, done = doneH + doneT + DN.filter(function(n){ return n.done; }).length;
   return {due:due, done:done, pct: due ? Math.round(done/due*100) : 0};
 }
 function lastDays(n){
@@ -3117,7 +3126,7 @@ function viewSelf(){
   h += '<div class="card">'+section('قراية شخصيتك','كل سطر جاي من أيامك انت، وتحته الأدلة.')+
     (obs.length ? obs.map(o=>'<div class="obs"><p class="otext">'+esc(o.text)+'</p>'+
       '<div class="oev">'+o.ev.map(e=>'<span class="evi">'+esc(dLabel(e.date))+' · «'+esc(e.phrase)+'»</span>').join('')+'</div>'+
-      '<span class="ocount">'+o.count+' يوم</span></div>').join('')
+      '<span class="ocount">محسوب من '+ard(o.count)+' يوم</span></div>').join('')
       : '<p class="empty">لسه مفيش أدلة كفاية. محتاج يومين أو تلاتة من اليوميات أو من تسجيل عاداتك، وبعدها القراية بتظهر.</p>')+
     '</div>';
   return h;
