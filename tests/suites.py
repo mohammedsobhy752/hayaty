@@ -650,6 +650,55 @@ TAHARORR = r"""
 })();
 """
 
+
+STANDARD = r"""
+(function(){
+  function get(u){ return fetch(u, {cache:'no-store'}).then(function(r){ return r.json(); }); }
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[Number(d)]; }); }
+  Promise.all([get('campaigns/sleep.json'), get('campaigns/paths.json'), get('campaigns/taharror.json')])
+  .then(function(res){
+    var sl = res[0], pa = res[1], ta = res[2];
+
+    ok('٩ دقايق', window.CAMPAIGN.minuteWord(9) === 'دقايق', window.CAMPAIGN.minuteWord(9));
+    ok('١٤ دقيقة', window.CAMPAIGN.minuteWord(14) === 'دقيقة', window.CAMPAIGN.minuteWord(14));
+    ok('٧٥ دقيقة', window.CAMPAIGN.minuteWord(75) === 'دقيقة', window.CAMPAIGN.minuteWord(75));
+    ok('وسطر الغلاف بيستخدمها', window.CAMPAIGN.page(pa, {slug:'paths'}).indexOf(ar(14) + ' دقيقة قراية') > -1, '');
+
+    var c1 = window.CAMPAIGN.counts(sl), c2 = window.CAMPAIGN.counts(pa), c3 = window.CAMPAIGN.counts(ta);
+    ok('نوم: ٥ أقسام · ١٠ نقاط · ٢٣ مصدر · ٩ دقايق',
+       c1.sections === 5 && c1.claims === 10 && c1.sources === 23 && c1.minutes === 9, JSON.stringify(c1));
+    ok('الطريق: ٥ أقسام · ٩ نقاط · ٢٣ مصدر · ١٤ دقيقة',
+       c2.sections === 5 && c2.claims === 9 && c2.sources === 23 && c2.minutes === 14, JSON.stringify(c2));
+    ok('للتحرر: ٦ حلقات · ١١٨ نقطة · ١٧٨ مصدر · ٧٥ دقيقة',
+       c3.sections === 6 && c3.claims === 118 && c3.sources === 178 && c3.minutes === 75, JSON.stringify(c3));
+
+    var hp = window.CAMPAIGN.page(ta, {slug:'taharror'});
+    var card = window.CAMPAIGN.card(ta);
+    ok('غلاف للتحرر فيه عدد المصادر', hp.indexOf(ar(178) + ' مصدر') > -1, '');
+    ok('والكارت بنفس الرقم', card.indexOf(ar(178) + ' مصدر') > -1, '');
+    ok('وكارت نوم بنفس أرقامه',
+       window.CAMPAIGN.card(sl).indexOf(ar(23) + ' مصدر') > -1 && window.CAMPAIGN.card(sl).indexOf(ar(10) + ' نقطة بدليل') > -1,
+       window.CAMPAIGN.card(sl));
+
+    var clone = JSON.parse(JSON.stringify(pa));
+    clone.sections.forEach(function(x){ if(x.id === 'measure') x.id = 'writer_named_it_otherwise'; });
+    ok('المراجعة بتظهر لو الكاتب سمّى قسم القياس غير كده',
+       window.CAMPAIGN.page(clone, {slug:'paths'}).indexOf('cp-review') > -1, '');
+
+    return fetch('print.css', {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(css){
+      var block = css.slice(css.indexOf('@media print'));
+      ok('لينك المصدر مش أزرق في الطباعة', block.indexOf('#3a3a8a') === -1 && /\.cp-srcurl\s*\{[^}]*#333/.test(block), '');
+      ok('والفيجَرز مش بتتطبع', /\.doc-fig[^{]*\{[^}]*display:\s*none/.test(block), '');
+      ok('وشريط الأرقام كمان', /\.doc-nums[^{]*\{[^}]*display:\s*none/.test(block), '');
+      ok('والتاريخ/النسخة آخر صفحة مش على الغلاف',
+         window.CAMPAIGN.page(pa, {slug:'paths'}).indexOf('doc-foot') > -1, '');
+      done();
+    });
+  }).catch(function(e){ ok('تحميل ملفات الكمبينز', false, String(e && e.message || e)); done(); });
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -677,4 +726,5 @@ SUITES = [
     ('overduedone', OVERDUEDONE),
     ('camphash', CAMPHASH),
     ('taharror', TAHARORR),
+    ('standard', STANDARD),
 ]
