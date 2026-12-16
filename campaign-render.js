@@ -201,6 +201,11 @@
   function tocHref(id, inApp) {
     return inApp ? 'href="#" data-toc="sec-' + esc(id) + '"' : 'href="#sec-' + esc(id) + '"';
   }
+  /* «٣ حلقات» مش «٣ حلقة»: الجمع بيتظبط على العدد */
+  function unitWord(n, unit) {
+    if (unit !== 'حلقة') return unit || 'أقسام';
+    return (n === 2 || (n >= 3 && n <= 10)) ? 'حلقات' : 'حلقة';
+  }
   function byOrder(a, b) { return (a.order || 0) - (b.order || 0); }
   function subSections(sec) { return (sec && sec.sections ? sec.sections.slice().sort(byOrder) : []); }
   function tocHtml(secs, inApp) {
@@ -235,7 +240,7 @@
     if (camp.lede && camp.lede !== lead) h += '<p class="doc-lede">' + esc(camp.lede) + '</p>';
     var bits = [];
     if (camp.reading_minutes) bits.push(arNum(camp.reading_minutes) + ' دقايق قراية');
-    bits.push(arNum(secs.length) + ' ' + (camp.unit || 'أقسام'));
+    bits.push(arNum(secs.length) + ' ' + unitWord(secs.length, camp.unit));
     if ((camp.sources || []).length) bits.push(arNum(camp.sources.length) + ' مصدر');
     if (camp.meta) bits.push(esc(camp.meta));
     h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
@@ -287,7 +292,7 @@
       '<b>' + esc(camp.kicker || camp.title) + '</b>' +
       '<span class="ltag">' + arNum(camp.reading_minutes || 0) + ' دقايق</span></button>' +
       '<p class="cp-cardsub">' + esc(camp.title) + '</p>' +
-      '<p class="cp-cardmeta">' + arNum(camp.sections || 0) + ' ' + esc(camp.unit || 'أقسام') + ' · ' + arNum(camp.claims || 0) + ' نقطة بدليل · ' + arNum(camp.sources || 0) + ' مصدر</p></div>';
+      '<p class="cp-cardmeta">' + arNum(camp.sections || 0) + ' ' + esc(unitWord(camp.sections || 0, camp.unit)) + ' · ' + arNum(camp.claims || 0) + ' نقطة بدليل · ' + arNum(camp.sources || 0) + ' مصدر</p></div>';
   }
 
   window.CAMPAIGN = { page: page, card: card, esc: esc, arNum: arNum };
