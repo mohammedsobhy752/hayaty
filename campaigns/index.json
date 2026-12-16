@@ -22,5 +22,17 @@
   "sections": 5,
   "claims": 9,
   "sources": 23
+ },
+ {
+  "slug": "ghafla",
+  "id": "campaign-ghafla-01",
+  "title": "مش عاصي. بس غافل.",
+  "kicker": "كمبين ٠٣ · الغفلة",
+  "subtitle": "أمجد سمير مش بيتكلم عن العاصي. بيتكلم عن اللي بيصلي، وبيضيع ساعتين على الريلز، وحاسس إنه تمام.",
+  "area": "salah",
+  "reading_minutes": 12,
+  "sections": 5,
+  "claims": 18,
+  "sources": 32
  }
 ]
