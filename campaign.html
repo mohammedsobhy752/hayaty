@@ -42,7 +42,15 @@ body{
   function getJson(url){
     return fetch(url, {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); });
   }
+  var aliasAnchor = '';
   getJson('campaigns/' + encodeURIComponent(s) + '.json')
+    .then(function(camp){
+      if(camp && camp.alias_of){
+        aliasAnchor = camp.alias_sec || '';
+        return getJson('campaigns/' + encodeURIComponent(camp.alias_of) + '.json');
+      }
+      return camp;
+    })
     .then(function(camp){
       return getJson('campaigns/' + encodeURIComponent(s) + '/figures.json')
         .then(function(figs){ return {camp: camp, figs: (figs && figs.figures) || []}; })
@@ -57,6 +65,12 @@ body{
         pdf: 'campaigns/' + s + '/campaign-' + s + '.pdf'
       }) + '<p class="foot"><a class="cta" href="./index.html">افتح التطبيق</a></p>';
       if(camp.title) document.title = camp.title + ' · نظام حياتي';
+      if(aliasAnchor){
+        setTimeout(function(){
+          var el = document.getElementById('sec-' + aliasAnchor);
+          if(el && el.scrollIntoView) el.scrollIntoView({block:'start'});
+        }, 120);
+      }
     })
     .catch(function(){
       out.innerHTML = '<p class="state">الكمبين ده مش موجود أو اتشال.</p>';
