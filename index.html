@@ -775,10 +775,24 @@ input[type=date], input[type=time], input[type=datetime-local], input[type=numbe
 .ktile{display:flex; flex-direction:column; justify-content:space-between; text-align:center}
 .ktile h4{min-height:2.6em; display:flex; align-items:center; justify-content:center; text-align:center}
 
+/* --- عدّاد الخطة --- */
+.countchip{color:var(--accent,#e0a02a)}
+.counters .item{align-items:flex-start;flex-wrap:wrap}
 /* --- بدون نت، وكارت التثبيت --- */
 .offlinenote{border-color:#3a3320;background:#151208;color:#d8c9a3;font-size:12.5px;line-height:1.7}
+.installcard .foldrow{align-items:center}
+/* --- طول الجلسة، والخطط المطوية --- */
+.lenrow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.lenchip{border:1px solid var(--line,#26262e);background:transparent;color:var(--ink,#e8e4dc);border-radius:999px;padding:6px 12px;font-size:12px;font-family:inherit}
+.lenchip.on{border-color:var(--accent,#e0a02a);color:var(--accent,#e0a02a)}
 .foldrow{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .foldtxt{font-size:12.5px;color:#9a948a;line-height:1.7}
+/* --- الشكل ١ والشكل ٣: مسار الزوم، زرار التركيز، كارت الخطة النشطة --- */
+.zoomcrumbs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.zchip{background:var(--card2,#14141a);border:1px solid var(--line,#26262e);color:var(--ink,#e8e4dc);border-radius:999px;padding:6px 12px;font-size:12px;font-family:inherit}
+.zchip.on{border-color:var(--accent,#e0a02a);color:var(--accent,#e0a02a)}
+.focusbtn{width:28px;height:28px;min-width:28px;padding:0;line-height:1;font-size:11px;border-radius:50%;border:1px solid var(--line,#26262e);color:var(--accent,#e0a02a);background:transparent}
+.activeplan .cardhead{align-items:baseline}
 </style>
 </head>
 <body>
@@ -816,32 +830,39 @@ const AREAS = [
 ];
 const LEVELS = [
   {id:'year',    label:'سنوي',     child:'quarter'},
-  {id:'quarter', label:'ربع سنوي', child:'week'},
+  {id:'quarter', label:'ربع سنوي', child:'month'},
+  {id:'month',   label:'شهري',     child:'week'},
   {id:'week',    label:'أسبوعي',   child:'day'},
-  {id:'day',     label:'يومي',     child:null}
+  {id:'day',     label:'يومي',     child:null},
+  /* «جزء» مش على خط الزمن: ده اللي الشغل متكوّن منه، وبيتسمّى زي ما هو عايز */
+  {id:'piece',   label:'جزء',      child:'piece'}
 ];
 const MONTH_NAMES = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const MAIN_TABS = [
   {id:'today',  name:'النهارده'},
-  {id:'week',   name:'الأسبوع'},
-  {id:'reports',name:'المراجعة'}
+  {id:'plans',  name:'الخطط'},
+  {id:'write',  name:'الكتابة'}
 ];
 const MORE = [
-  {id:'chat',   name:'المساعد',   line:'بتتكلم معاه، وبيتذكر من صفوفك'},
-  {id:'session',name:'جلسة شغل',  line:'تقول بتعمل إيه، والعداد يمشي'},
-  {id:'goals',  name:'الأهداف',   line:'شجرة: سنة ← ربع ← أسبوع ← مهام يومية'},
-  {id:'areas',  name:'العادات',   line:'العادات والمحاور السبعة'},
-  {id:'self',   name:'شخصيتي',    line:'أسئلة عنك، وقراية بأدلة'},
-  {id:'topics', name:'مواضيع',    line:'حاجات عايز تتقنها، بطريقة ثابتة لكل واحدة'},
-  {id:'space',  name:'مساحة حرة',  line:'خواطر وأفكار، من غير قواعد'},
-  {id:'study',  name:'المذاكرة',  line:'مواد ومستهدف ومنجز وامتحانات'},
+  {id:'today',  name:'النهارده',  line:'شغل النهارده بس، وكل سطر تحت خطته'},
+  {id:'plans',  name:'الخطط',     line:'اللي شغال عليه، وتحته شغله اليومي'},
+  {id:'write',  name:'الكتابة',   line:'خواطر وأفكار ويوميات في مكان واحد'},
+  {id:'campaigns', name:'الكمبينز', line:'قراية بالمصري، وكل نقطة بدليلها'},
+  {id:'session',name:'جلسة شغل',  line:'عداد ٢٥ دقيقة على حاجة واحدة'},
   {id:'money',  name:'الفلوس',    line:'الرصيد والميزانية'},
-  {id:'guide',  name:'الدليل',    line:'شرح كل تاب والنسخة الاحتياطية'}
+  {id:'food',   name:'الأكل',     line:'أكل الأسبوع وقايمة المشتريات'},
+  {id:'train',  name:'الرياضة',   line:'جدول تمرين ثابت، والنهارده بس اللي بيتعلّم'},
+  {id:'people', name:'الالتزامات', line:'مين مستني منك حاجة، وانت مستني مين'},
+  {id:'decisions', name:'القرارات', line:'خيارات جنب بعض، وكل واحد بتقييمه'},
+  {id:'sleep',  name:'النوم',     line:'بتنام امتى وصحيت امتى'},
+  {id:'qa',     name:'الأسئلة',   line:'سؤال وجواب بيرجعلك قبل ما تنساه'},
+  {id:'self',   name:'شخصيتي',    line:'أسئلة عنك، وقراية بأدلة من أيامك'},
+  {id:'chat',   name:'المساعد',   line:'بتتكلم معاه، وبيتذكر من صفوفك'}
 ];
 const KEY = 'hayaty.v1';
 
 function blank(){
-  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{},recurring:[],prayer:{city:'شبين الكوم',country:'Egypt',date:'',times:null},dev:[]};
+  return {day:{open:null,log:[],endTime:'23:00'},tree:[],habits:[],tasks:[],inbox:[],space:{thoughts:[],ideas:[],intents:[]},log:{},appts:[],study:[],exams:[],money:[],budget:[],plans:{},reviews:[],profile:{},journal:[],range:30,bell:{off:{}},sessions:[],chat:[],topics:[{id:'t1',name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:'t2',name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}],qa:[],sleep:{bed:'23:00',wake:'07:00',log:{}},reading:{book:'',target:20,pages:{}},meals:{plan:{}},shop:[],train:{plan:{},log:{}},people:[],decisions:[],timelog:[],monthly:{},recurring:[],prayer:{city:'شبين الكوم',country:'Egypt',date:'',times:null},dev:[], sessLen:'25'};
 }
 /* لو اللي في التخزين مش JSON سليم، منمسحوش وممنسيبش التطبيق يبدأ فاضي ويفوّت عليه:
    بنحتفظ بنسخة خام تحت مفتاح تاني، والتطبيق يقول له إن فيه نسخة محفوظة. */
@@ -942,6 +963,7 @@ function migrate(d){
   if(!d.space) d.space = {thoughts:[],ideas:[]};
   if(!d.space.thoughts) d.space.thoughts = [];
   if(!d.space.ideas) d.space.ideas = [];
+  if(!d.space.intents) d.space.intents = [];
   if(!d.meals) d.meals = {plan:{}};
   if(!d.meals.plan) d.meals.plan = {};
   if(!d.shop) d.shop = [];
@@ -962,14 +984,8 @@ function migrate(d){
   if(!d.prayer.city) d.prayer.city = 'شبين الكوم';
   if(!d.topics) d.topics = [{id:uid(),name:'قيمة الوقت',why:'',method:'',progress:0,notes:''},{id:uid(),name:'منهجية التعلم',why:'',method:'',progress:0,notes:''}];
   (d.habits||[]).forEach(h=>{ if(!h.repeat) h.repeat = {type:'daily'}; if(!h.start) h.start = iso(); });
-  (d.tree||[]).filter(n=>n.level==='month').forEach(m=>{
-    const q = m.parent ? d.tree.find(x=>x.id===m.parent) : null;
-    if(q){
-      q.note = (q.note ? q.note + ' · ' : '') + m.text;
-      d.tree.forEach(c=>{ if(c.parent === m.id) c.parent = q.id; });
-    }
-  });
-  d.tree = (d.tree||[]).filter(n=>n.level!=='month');
+  /* المستوى الشهري بقى جزء من السلسلة (سنة ← ربع ← شهر ← أسبوع ← يوم)، فمبنشيلوش
+     ومبنحطش اسمه في ملاحظة الربع زي الأول. */
   (d.tree||[]).filter(n=>n.level==='day' && !n.parent).forEach(n=>{
     const order = ['week','quarter','year'];
     for(let i=0;i<order.length;i++){
@@ -1041,6 +1057,19 @@ function leavesOf(id){
   const kids = childrenOf(id);
   if(!kids.length){ const n = nodeById(id); return n ? [n] : []; }
   let out = []; kids.forEach(k=>{ out = out.concat(leavesOf(k.id)); }); return out;
+}
+function piecesOf(id){ return S.tree.filter(function(x){ return x.parent===id && x.level==='piece'; }); }
+/* عدّاد الخطة: لو ليها أجزاء يبقى مجموعها، وإلا الرقم اللي هو كتبه */
+function nodeCount(n){
+  if(!n) return null;
+  const ps = piecesOf(n.id);
+  if(ps.length) return {done: ps.filter(function(x){ return x.done; }).length, total: ps.length, unit:'جزء'};
+  if(num(n.target)) return {done: Math.min(num(n.count), num(n.target)), total: num(n.target), unit:n.unit||''};
+  return null;
+}
+function countText(c){
+  if(!c) return '';
+  return ard(c.done)+' من '+ard(c.total)+(c.unit?(' '+c.unit):'');
 }
 function nodeProgress(id){
   const kids = childrenOf(id);
@@ -1307,6 +1336,14 @@ function areaOptions(sel){
 let COLLAPSED = {};
 let ADD_UNDER = null;
 
+let ADD_PIECE = null;
+function pieceBox(parentId){
+  return '<div class="addbox"><input id="pieceText" placeholder="اسم الجزء اللي هتشتغل عليه (فصل، درس، قسم…)">'+
+    '<div class="frow"><div class="fld"><label>العدد المستهدف (اختياري)</label><input id="pieceTarget" type="number" min="1" placeholder="مثال: ١٢"></div>'+
+    '<div class="fld"><label>الوحدة</label><input id="pieceUnit" placeholder="فصل / صفحة / درس"></div></div>'+
+    '<button class="add" data-act="save-piece" data-id="'+parentId+'">حفظ</button>'+
+    '<button class="mini" data-act="cancel-piece">إلغاء</button></div>';
+}
 function addBox(parentId, level){
   const tips = coachTips(nodeById(parentId));
   return '<div class="addbox"><div class="coach"><b>مدرب</b>'+tips.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
@@ -1323,12 +1360,12 @@ function treeRow(n, depth){
   const leaves = leavesOf(n.id);
   const dn = leaves.filter(x=>x.done).length;
   const color = areaOf(n.area).color;
-  const d = Math.min(depth, 4);
+  const d = Math.min(depth, 5);
   let h = '<div class="tnode'+(depth?' nested':'')+'" style="--d:'+d+'">';
   h += '<div class="trow" data-act="sel-node" data-id="'+n.id+'">';
   if(kids.length) h += '<button class="caret" data-act="toggle-node" data-id="'+n.id+'">'+(shut?'◂':'▾')+'</button>';
   else h += '<span class="caret ghost">·</span>';
-  if(n.level==='day') h += '<button class="chk2'+(n.done?' on':'')+'" data-act="done-node" data-id="'+n.id+'">'+(n.done?'✓':'')+'</button>';
+  if(n.level==='day' || n.level==='piece') h += '<button class="chk2'+(n.done?' on':'')+'" data-act="done-node" data-id="'+n.id+'">'+(n.done?'✓':'')+'</button>';
   h += '<span class="dot" style="background:'+color+'"></span>';
   h += '<span class="tname'+(n.done?' struck':'')+'" data-act="open-node" data-id="'+n.id+'">'+esc(n.text)+'</span>';
   h += '<span class="lvl" style="color:'+color+'">'+lv.label+'</span>';
@@ -1336,17 +1373,21 @@ function treeRow(n, depth){
   h += '</div>';
   h += '<div class="tline">';
   if(kids.length){
-    h += '<span class="tbar2">'+bar(pct)+'</span><span class="cnt">'+pct+'%</span><span class="cnt" dir="ltr">'+dn+'/'+leaves.length+'</span>';
+    h += '<span class="tbar2">'+bar(pct)+'</span><span class="cnt">'+ard(pct)+'٪</span><span class="cnt">'+ard(dn)+' من '+ard(leaves.length)+'</span>';
   }
   if(n.date) h += '<span class="cnt date">'+esc(dLabel(n.date))+'</span>';
   if(n.note) h += '<span class="cnt note">'+esc(n.note)+'</span>';
+  const cnt = nodeCount(n);
+  if(cnt) h += '<span class="cnt countchip">'+countText(cnt)+'</span>';
   if(childLevel(n.level)) h += '<button class="mini" data-act="open-add" data-id="'+n.id+'">+ '+levelOf(childLevel(n.level)).label+'</button>';
+  if(n.level!=='day') h += '<button class="mini" data-act="add-piece" data-id="'+n.id+'">+ جزء</button>';
   h += '</div>';
   if(n.level==='quarter'){
     const ms = monthsUnder(n.id);
     if(ms.length) h += '<div class="mstrip">'+ms.map(m=>'<span class="mchip">'+m.name+' '+m.done+'/'+m.total+'</span>').join('')+'</div>';
   }
   if(ADD_UNDER === n.id) h += addBox(n.id, childLevel(n.level));
+  if(ADD_PIECE === n.id) h += pieceBox(n.id);
   h += '</div>';
   if(kids.length && !shut) kids.forEach(k=>{ h += treeRow(k, depth+1); });
   return h;
@@ -1691,7 +1732,7 @@ function bellItems(){
   const since = last ? Math.floor((new Date(today+'T00:00:00') - new Date(last+'T00:00:00'))/86400000) : null;
   const hasData = Object.keys(S.log||{}).length > 0 || S.tree.length > 0;
   if(hasData && (last === null || since >= 3)){
-    add({id:'review', type:'review', act:'tab', arg:'reports',
+    add({id:'review', type:'review', act:'tab', arg:'write',
       text: last ? ('آخر مراجعة كانت قبل '+nAr(since,'يوم','يومين','أيام','يوم')+'، والمراجعة كل ٣ أيام.') : 'لسه معملتش مراجعة، والمراجعة كل ٣ أيام.'});
   }
   const t = dayKey();
@@ -2294,7 +2335,9 @@ function viewSession(){
   if(!S.sess){
     h += '<div class="card">'+section('جلسة شغل')+
       '<div class="frow"><div class="fld"><label>بتشتغل على إيه دلوقتي؟</label><input id="sessTopic" placeholder="مثال: بذاكر أحياء" autocomplete="off"></div></div>'+
-      '<div class="frow"><div class="fld"><label>المدة</label><select id="sessPlan"><option value="25">٢٥ دقيقة</option><option value="50">٥٠ دقيقة</option><option value="0">مفتوحة</option></select></div>'+
+      '<div class="frow"><div class="fld"><label>المدة</label><select id="sessPlan">'+[['25','٢٥ دقيقة'],['50','٥٠ دقيقة'],['0','مفتوحة لحد ما أوقف']].map(function(x){
+        return '<option value="'+x[0]+'"'+((String(S.sessLen||'25')===x[0])?' selected':'')+'>'+x[1]+'</option>';
+      }).join('')+'</select></div>'+
       '<button class="add fbtn" data-act="sess-start">ابدأ</button></div>'+
       '<p class="sfoot">الأسئلة والوقفات من بنك جاهز في التطبيق ومن صفوفك — مفيش موديل شغال ولا نت.</p></div>';
     const last = (S.sessions||[]).slice(-3).reverse();
@@ -2312,6 +2355,9 @@ function viewSession(){
     '<div class="sesshead"><div class="sessmeta"><p class="slabel">جلسة شغالة</p><p class="stopic">'+esc(S.sess.topic)+'</p></div>'+
     '<b id="sessClock" class="sessclock" dir="ltr">00:00</b></div>'+
     '<p class="sessleft" id="sessLeft">'+sessLeftText()+'</p>'+
+    '<div class="lenrow">'+[['25','٢٥ دقيقة'],['50','٥٠ دقيقة'],['0','مفتوحة لحد ما أوقف']].map(function(x){
+      return '<button class="lenchip'+((String(S.sess.plan||0)===x[0])?' on':'')+'" data-act="sess-len" data-id="'+x[0]+'">'+x[1]+'</button>';
+    }).join('')+'</div>'+
     '<p class="skind">'+esc(c.kind)+'</p>'+
     '<p class="stext">'+esc(c.text)+'</p>'+
     '<div class="sactions"><button class="add" data-act="sess-next">حاجة تانية</button><button class="mini" data-act="sess-dist">اتشوشت ('+ard(S.sess.dist||0)+')</button><button class="mini" data-act="sess-stop">خلاص</button></div>'+
@@ -2323,37 +2369,60 @@ function ktile(title, big, pct, sub){
   return '<div class="ktile"><h4>'+title+'</h4><div class="kbig" dir="auto">'+big+(sub?'<small>'+sub+'</small>':'')+'</div>'+
     (pct===null?'':'<div class="kbar"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>')+'</div>';
 }
+function planOptionsWeek(sel){
+  const weeks = S.tree.filter(function(n){ return n.level==='week'; });
+  const pieces = S.tree.filter(function(n){ return n.level==='piece' && !n.done; });
+  const one = function(n, pre){ return '<option value="'+n.id+'"'+(n.id===sel?' selected':'')+'>'+pre+esc(n.text)+'</option>'; };
+  let out = weeks.map(function(n){ return one(n, esc(areaOf(n.area).name)+' · '); }).join('');
+  if(pieces.length){
+    out += '<optgroup label="أجزاء">'+pieces.map(function(n){
+      const par = n.parent ? nodeById(n.parent) : null;
+      return one(n, (par?esc(par.text.slice(0,14))+' › ':'')+'');
+    }).join('')+'</optgroup>';
+  }
+  return out;
+}
+/* اسم الخطة اللي الحاجة معلقة تحتها — ده السطر اللي بيقول «أنا بشتغل على إيه» */
+function planName(id){
+  if(!id) return '';
+  const n = nodeById(id);
+  return n ? n.text : '';
+}
+function scoreBetween(a,b){
+  let due = 0, done = 0;
+  datesBetween(a,b).forEach(function(d){ const st = dayStats(d); due += st.due; done += st.done; });
+  return due ? Math.round(done/due*100) : null;
+}
+function planMinutes(name){
+  const nm = String(name||'').trim();
+  if(!nm) return 0;
+  const from = isoAfter(-6);
+  return (S.sessions||[]).filter(function(s){
+    return String(s.topic||'').trim() === nm && String(s.date||'') >= from;
+  }).reduce(function(a,s){ return a + num(s.mins); }, 0);
+}
+
 function viewToday(){
   const today = dayKey();
-  const planned = (S.plans[weekKey()]||'').trim().length>0;
   const dueTasks = S.tasks.filter(t=>dueOn(t, today));
   const dayNodes = S.tree.filter(n=>n.level==='day' && n.date===today);
   const dueHabits = S.habits.filter(h=>dueOn(h, today));
-  const sc = overallScore();
-  const doneTasks = dueTasks.filter(t=>habitDone(t.id, today)).length + dayNodes.filter(n=>n.done).length;
-  const totalTasks = dueTasks.length + dayNodes.length;
-  const habitsLeft = dueHabits.filter(hb=>!habitDone(hb.id, today)).length;
+  const wkNow = scoreBetween(iso(weekStart()), iso());
+  const pv = new Date(weekStart()); pv.setDate(pv.getDate()-7);
+  const pvEnd = new Date(pv); pvEnd.setDate(pvEnd.getDate()+6);
+  const wkPrev = scoreBetween(iso(pv), iso(pvEnd));
 
-  let h = '';
-  h += '<div class="kpis">'+
-       ktile('نسبة أهداف السنة', (sc.pct===null?'—':sc.pct+'%'), sc.pct, '')+
-       ktile('مهام النهارده', totalTasks ? (ard(doneTasks)+' <small>من '+ard(totalTasks)+'</small>') : '—', totalTasks?Math.round(doneTasks/totalTasks*100):null, totalTasks?'':' مفيش مهام')+
-       ktile('عادات مستحقة', dueHabits.length ? (ard(habitsLeft)+' <small>لسه</small>') : '—', dueHabits.length?Math.round((dueHabits.length-habitsLeft)/dueHabits.length*100):null, dueHabits.length?'':' مفيش عادات')+
-       '</div>';
+  let h = '<h1 class="h1">النهارده</h1><p class="sub">كل اللي مستحق النهارده، من كل الخطط. وتحت كل سطر مكتوب هو من أنهي خطة.</p>';
+  h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p></div>';
 
-  h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p>'+
-       '<div class="cdrow"><div class="cd"><span id="cdlbl">فاضل من يومك</span><b id="cd">--:--:--</b></div>'+
-       '<div class="miniring">'+svgRing(weekScore(), 'الأسبوع', 58)+'</div></div>'+dayBar()+
-       '<div class="sessrow"><button class="mini" data-act="tab" data-id="session">'+(S.sess?('جلسة شغالة · '+esc(S.sess.topic)):'جلسة شغل')+'</button>'+
-       '<button class="mini" data-act="asst">المساعد</button></div></div>';
-  if(!planned){
-    h += '<div class="note">الأسبوع بدأ. أهدافك السبعة الأول قبل ما تخطط. <button class="mini" data-act="tab" data-id="week">خطة الأسبوع</button></div>';
+  h += '<div class="card cap"><div class="caprow"><input id="capText" placeholder="اكتب أي حاجة بسرعة"><button class="add" data-act="capture">حفظ في الصندوق</button></div>';
+  if(S.inbox.length){
+    h += '<div class="list inbox">'+S.inbox.map(it=>'<div class="item inboxitem"><span class="tname">'+esc(it.text)+'</span>'+
+      '<div class="irow"><select class="filein" data-act="file-sel" data-id="'+it.id+'"><option value="">حط تحت خطة...</option>'+planOptionsWeek('')+'</select>'+
+      '<button class="del" data-act="copy-inbox" data-id="'+it.id+'">نسخ</button><button class="del" data-act="del-inbox" data-id="'+it.id+'">حذف</button></div></div>').join('')+'</div>';
   }
+  h += '</div>';
 
-  h += cardNumbers();
-  h += monthCompareHtml();
-
-  /* حاجات عدّى معادها ومحدش قفلها: مش بتختفي، بتتعرض هنا */
   const overdueTasks = S.tasks.filter(function(t){
     const d = String(t.start||'');
     return d && d < today && (!t.repeat || t.repeat.type === 'once') && !habitDone(t.id, d);
@@ -2362,105 +2431,250 @@ function viewToday(){
   if(overdueTasks.length || overdueNodes.length){
     h += '<div class="card">'+section('فات معادها','حاجات عدّت ومحدش قفلها. افتحها وقرر: خلصتها ولا تحطها في يوم تاني.')+'<div class="list">';
     overdueTasks.slice(0,5).forEach(function(t){
+      const pn = planName(t.goal);
       h += '<div class="item"><button class="chk2" data-act="tick-task" data-id="'+t.id+'">'+''+'</button>'+
-        '<span class="tname" data-act="open-task" data-id="'+t.id+'">'+esc(t.name)+'<span class="from">'+esc(dLabel(t.start))+'</span></span></div>';
+        '<span class="tname" data-act="open-task" data-id="'+t.id+'">'+esc(t.name)+'<span class="from">'+(pn?('تحت: '+esc(pn)):'من غير خطة')+' · '+esc(dLabel(t.start))+'</span></span></div>';
     });
     overdueNodes.slice(0,5).forEach(function(n){
+      const pn = parentText(n);
       h += '<div class="item"><button class="chk2" data-act="done-node" data-id="'+n.id+'">'+''+'</button>'+
-        '<span class="tname" data-act="open-node" data-id="'+n.id+'">'+esc(n.text)+'<span class="from">'+esc(dLabel(n.date))+'</span></span></div>';
+        '<span class="tname" data-act="open-node" data-id="'+n.id+'">'+esc(n.text)+'<span class="from">'+(pn?('تحت: '+esc(pn)):'من غير خطة')+' · '+esc(dLabel(n.date))+'</span></span></div>';
     });
     h += '</div></div>';
   }
 
-  h += '<div class="grid g2">';
+  const counters = S.tree.filter(function(n){ const c = nodeCount(n); return c && c.total && c.done < c.total; });
+  if(counters.length){
+    h += '<div class="card counters">'+section('عدّاداتك','رقم الخطة، مش رقم اليوم. بيمشي لما بتخلص شغل، ومش بيصفر مع اليوم.')+'<div class="list">';
+    counters.forEach(function(n){
+      const c = nodeCount(n);
+      h += '<div class="item"><span class="tname">'+esc(n.text)+'<span class="from">'+countText(c)+' · '+ard(Math.round(c.done/c.total*100))+'٪</span></span>'+
+        bar(Math.round(c.done/c.total*100))+
+        '<button class="mini" data-act="count-plus" data-id="'+n.id+'">+١</button></div>';
+    });
+    h += '</div></div>';
+  }
 
-  /* العمود الأول: التقاط + مهام + عادات */
-  h += '<div>';
-  h += '<div class="card cap"><div class="caprow"><input id="capText" placeholder="اكتب أي حاجة بسرعة"><button class="add" data-act="capture">حفظ في الصندوق</button></div>'+
-       (S.inbox.length ? ('<div class="list inbox">'+S.inbox.map(it=>'<div class="item inboxitem"><span class="tname">'+esc(it.text)+'</span>'+
-          '<div class="irow"><select class="filein" data-act="file-sel" data-id="'+it.id+'"><option value="">حط تحت هدف...</option>'+
-          S.tree.filter(n=>n.level==='week').map(w=>'<option value="'+w.id+'">'+areaOf(w.area).name+' · '+esc(w.text)+'</option>').join('')+
-          '</select><button class="del" data-act="copy-inbox" data-id="'+it.id+'">نسخ</button><button class="del" data-act="del-inbox" data-id="'+it.id+'">حذف</button></div></div>').join('')+'</div>')
-         : '')+
-       '</div>';
-
-  const weekGoals = S.tree.filter(n=>n.level==='week');
-  h += '<div class="card">'+section('مهام النهارده')+
-    (weekGoals.length
-      ? ('<div class="row"><input id="taskName" placeholder="مهمة تتكرر"><select id="taskGoal">'+
-         weekGoals.map(n=>'<option value="'+n.id+'">'+areaOf(n.area).name+' · '+esc(n.text)+'</option>').join('')+
-         '</select><select id="rp-task" data-act="repeat-sel" data-key="task">'+repeatOptions('daily')+'</select>'+
-         '<button class="add" data-act="add-task">إضافة</button></div>'+dayPicker('task'))
-      : '<div class="note">مفيش هدف أسبوعي لسه. اعمل هدف سنة، تحته ربع، تحته أسبوع، وبعدها المهام بتتولد منه. <button class="mini" data-act="tab" data-id="goals">الأهداف</button></div>')+
-    '<div class="list">';
-  if(!dueTasks.length && !dayNodes.length) h += '<p class="empty">مفيش مهام النهارده.</p>';
-  const shown = [];
-  dueTasks.forEach(t=>{ if(shown.length>=6) return; shown.push(1);
+  h += '<div class="card">'+section('شغل النهارده','علامة صح على اللي خلص. تحت كل سطر الخطة اللي هو منها.')+'<div class="list">';
+  let any = false;
+  dueTasks.forEach(function(t){
+    any = true;
     const on = habitDone(t.id, today);
-    const from = t.goal && nodeById(t.goal) ? nodeById(t.goal).text : '';
+    const pn = planName(t.goal);
     h += '<div class="item'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="tick-task" data-id="'+t.id+'">'+(on?'✓':'')+'</button>'+
-      '<span class="tname" data-act="open-task" data-id="'+t.id+'">'+esc(t.name)+'<span class="from">'+repeatLabel(t.repeat)+(from?(' · من: '+esc(from)):'')+'</span></span>'+
+      '<span class="tname" data-act="open-task" data-id="'+t.id+'">'+esc(t.name)+
+      '<span class="from">'+(pn?('تحت: '+esc(pn)):'من غير خطة')+(t.repeat?(' · '+repeatLabel(t.repeat)):'')+'</span></span>'+
+      '<button class="mini focusbtn" data-act="sess-start-task" data-id="'+t.id+'" title="جلسة تركيز">▶</button>'+
       '<button class="del" data-act="del-task" data-id="'+t.id+'">حذف</button></div>';
   });
-  dayNodes.forEach(t=>{ if(shown.length>=6) return; shown.push(1);
-    const from = parentText(t);
-    h += '<div class="item'+(t.done?' done':'')+'"><button class="chk2'+(t.done?' on':'')+'" data-act="done-node" data-id="'+t.id+'">'+(t.done?'✓':'')+'</button>'+
-      '<span class="tname">'+esc(t.text)+(from?('<span class="from">من: '+esc(from)+'</span>'):'')+'</span>'+
-      '<button class="del" data-act="del-node" data-id="'+t.id+'">حذف</button></div>';
+  dayNodes.forEach(function(n){
+    any = true;
+    const pn = parentText(n);
+    h += '<div class="item'+(n.done?' done':'')+'"><button class="chk2'+(n.done?' on':'')+'" data-act="done-node" data-id="'+n.id+'">'+(n.done?'✓':'')+'</button>'+
+      '<span class="tname" data-act="open-node" data-id="'+n.id+'">'+esc(n.text)+
+      '<span class="from">'+(pn?('تحت: '+esc(pn)):'من غير خطة')+'</span></span>'+
+      '<button class="del" data-act="del-node" data-id="'+n.id+'">حذف</button></div>';
   });
-  const extra = (dueTasks.length + dayNodes.length) - shown.length;
-  if(extra>0) h += '<p class="empty">وفيه '+extra+' كمان مستحقين النهارده، شوفهم في الأسبوع.</p>';
-  h += '</div></div>';
-
-  h += '<div class="card">'+section('عادات النهارده')+'<div>';
-  let anyHabit = false;
-  AREAS.forEach(a=>{
-    const hs = dueHabits.filter(x=>x.area===a.id);
-    if(!hs.length) return;
-    anyHabit = true;
-    h += '<div class="grp"><div class="grph"><span class="dot" style="background:'+a.color+'"></span>'+a.name+'</div>';
-    hs.forEach(hb=>{
-      const on = habitDone(hb.id, today);
-      h += '<button class="habit'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"><span class="chk">'+(on?'✓':'')+'</span><span class="hname">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+'</span></span><span class="stk">'+(streak(hb.id)?nAr(streak(hb.id),'يوم','يومين','أيام','يوم'):'')+'</span></button>';
-    });
-    h += '</div>';
+  dueHabits.forEach(function(hb){
+    any = true;
+    const on = habitDone(hb.id, today);
+    const pn = planName(hb.goal);
+    h += '<div class="item habitrow'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'">'+(on?'✓':'')+'</button>'+
+      '<span class="tname" data-act="open-habit" data-id="'+hb.id+'">'+esc(hb.name)+
+      '<span class="from">'+repeatLabel(hb.repeat)+(pn?(' · تحت: '+esc(pn)):'')+'</span></span>'+
+      '<span class="stk">'+(streak(hb.id)?nAr(streak(hb.id),'يوم','يومين','أيام','يوم'):'')+'</span></div>';
   });
-  if(!anyHabit) h += '<p class="empty">مفيش عادات مستحقة النهارده. ضيفها من قسم العادات.</p>';
-  h += '</div></div>';
+  if(!any) h += '<p class="empty">مفيش حاجة مستحقة النهارده. ضيف مهمة تحت، أو افتح الخطط وتشوف اللي شغال عليه.</p>';
   h += '</div>';
 
-  /* العمود التاني: المحاور + المواعيد */
-  h += '<div>';
-  h += '<div class="card">'+section('أهدافي السبعة')+'<div class="goalrows">';
-  AREAS.forEach(a=>{
-    const g = areaFocusGoal(a.id);
-    h += '<div class="goalrow"><span class="dot" style="background:'+a.color+'"></span><span class="gn">'+a.name+'</span><span class="gv">'+(g?esc(g):'لسه مفيش هدف')+'</span></div>';
-  });
-  h += '</div></div>';
+  const weekGoals = S.tree.filter(n=>n.level==='week');
+  if(weekGoals.length){
+    h += '<div class="row"><input id="taskName" placeholder="مهمة جديدة"><select id="taskGoal">'+planOptionsWeek('')+'</select>'+
+      '<select id="rp-task" data-act="repeat-sel" data-key="task">'+repeatOptions('daily')+'</select>'+
+      '<button class="add" data-act="add-task">إضافة</button></div>'+dayPicker('task');
+  } else {
+    h += '<div class="note">مفيش خطة أسبوعية لسه. اعمل خطة سنة، تحتها ربع، تحتها أسبوع — وبعدها المهام بتتربط بيها. <button class="mini" data-act="tab" data-id="plans">الخطط</button></div>';
+  }
+  h += '</div>';
 
   const appts = S.appts.filter(a=>(a.when||'').slice(0,10)===today).sort((x,y)=>(x.when||'').localeCompare(y.when||''));
   h += '<div class="card">'+section('مواعيد النهارده')+
     '<div class="row"><input id="apptName" placeholder="اسم الموعد"><input id="apptWhen" type="datetime-local"><select id="apptRemind"><option value="0">من غير تنبيه</option><option value="10">قبلها ١٠ د</option><option value="30" selected>قبلها ٣٠ د</option><option value="60">قبلها ساعة</option></select><button class="add" data-act="add-appt">إضافة</button></div>'+
     '<div class="list">';
   if(!appts.length) h += '<p class="empty">مفيش مواعيد النهارده.</p>';
-  appts.forEach(a=>{
+  appts.forEach(function(a){
     h += '<div class="item"><span class="tname">'+esc(a.name)+'</span>'+(a.remind?'<span class="tag">تنبيه قبل '+ard(a.remind)+' د</span>':'')+'<span class="tag">'+(a.when||'').slice(11,16)+'</span><button class="del" data-act="del-appt" data-id="'+a.id+'">حذف</button></div>';
   });
-  const wk = iso(new Date(Date.now()+7*86400000));
-  const soon = S.appts.filter(a=>{ const d=(a.when||'').slice(0,10); return d > today && d <= wk; }).sort((x,y)=>(x.when||'').localeCompare(y.when||''));
+  const wkEndD = iso(new Date(Date.now()+7*86400000));
+  const soon = S.appts.filter(function(a){ const d=(a.when||'').slice(0,10); return d > today && d <= wkEndD; }).sort((x,y)=>(x.when||'').localeCompare(y.when||''));
   if(soon.length){
     h += '<p class="slabel" style="margin-top:12px">جاي</p>';
-    soon.forEach(a=>{
+    soon.forEach(function(a){
       h += '<div class="item"><span class="tname">'+esc(a.name)+'</span>'+(a.remind?'<span class="tag">تنبيه قبل '+ard(a.remind)+' د</span>':'')+'<span class="tag">'+dayLabelFor((a.when||'').slice(0,10))+' · '+(a.when||'').slice(11,16)+'</span><button class="del" data-act="del-appt" data-id="'+a.id+'">حذف</button></div>';
     });
   }
   h += '</div></div>';
 
-  h += cardSleep()+cardReading();
+  h += '<div class="card"><div class="sessrow">'+
+    (S.sess ? ('<button class="mini" data-act="tab" data-id="session">جلسة شغالة · '+esc(S.sess.topic)+'</button>') : '')+
+    '<span class="quiet">'+(wkNow===null?'الأسبوع ده: مفيش حاجة مستحقة':('الأسبوع ده '+ard(wkNow)+'٪'))+(wkPrev===null?'':(' · اللي فات '+ard(wkPrev)+'٪'))+'</span></div></div>';
+  return h;
+}
+
+function viewPlans(){
+  const wk = weekKey();
+  const plan = S.plans[wk] || '';
+  let h = '<h1 class="h1">الخطط</h1><p class="sub">كل حاجة شغال عليها، وتحتها الشغل اليومي بتاعها.</p>';
+
+  h += '<div class="card">'+section('خطة الأسبوع','من ٣ لـ ٥ سطور: أهم اللي عايز تخلصه الأسبوع ده.')+
+    '<textarea id="plan" rows="5" placeholder="اكتب خطتك هنا...">'+esc(plan)+'</textarea>'+
+    '<div class="goalrows">'+AREAS.map(function(a){
+      const g = areaFocusGoal(a.id);
+      return '<div class="goalrow"><span class="dot" style="background:'+a.color+'"></span><span class="gn">'+a.name+'</span><span class="gv">'+(g?esc(g):'لسه مفيش هدف')+'</span></div>';
+    }).join('')+'</div></div>';
+
+  h += '<div class="card">'+section('خطة سنة','هي الوحيدة اللي بتتكتب من الصفر. الباقي بيتفرّع منها.')+
+    '<div class="frow"><div class="fld"><label>الخطة</label><input id="gText" placeholder="اكتبها في سطر"></div></div>'+
+    '<div class="frow"><div class="fld"><label>المحور</label><select id="gArea">'+areaOptions('study')+'</select></div>'+
+    '<div class="fld"><label>التاريخ</label><input id="gDate" type="date"></div></div>'+
+    '<div class="frow"><button class="add fbtn" data-act="add-year">إضافة</button></div></div>';
+
+  const all = roots();
+  const rootsList = GOAL_FILTER==='all' ? all : all.filter(n=>n.area===GOAL_FILTER);
+  const sel = GOAL_SEL ? nodeById(GOAL_SEL) : (rootsList[0]||null);
+  h += '<div class="chips">';
+  h += '<span class="chip'+(GOAL_FILTER==='all'?' on':'')+'" data-act="goal-filter" data-id="all">الكل</span>';
+  AREAS.forEach(function(a){ h += '<span class="chip'+(GOAL_FILTER===a.id?' on':'')+'" data-act="goal-filter" data-id="'+a.id+'">'+a.name+'</span>'; });
+  h += '</div>';
+  h += '<div class="split"><div class="card">';
+  if(!rootsList.length) h += '<p class="empty">مفيش خطط لسه. ابدأ بخطة سنة فوق.</p>';
+  rootsList.forEach(function(n){ h += treeRow(n, 0); });
+  h += '</div>';
+  h += goalPanel(sel);
   h += '</div>';
 
+  h += '<div class="card">'+section('مواضيع','حاجة عايز تتقنها: ليه مهمة، وطريقة واحدة تتبعها كل مرة.')+
+    '<div class="frow"><div class="fld"><label>موضوع جديد</label><input id="tpName" placeholder="مثال: الإنجليزية"></div>'+
+    '<button class="add fbtn" data-act="add-topic">إضافة</button></div><div class="list">';
+  if(!S.topics.length) h += '<p class="empty">مفيش مواضيع لسه.</p>';
+  S.topics.forEach(function(t){
+    const mins = planMinutes(t.name);
+    h += '<div class="lcard"><button class="lopen" data-act="open-topic" data-id="'+t.id+'"><b>'+esc(t.name||'بدون اسم')+'</b>'+
+      '<span class="ltag">'+ard(num(t.progress))+'%'+(mins?(' · '+nAr(mins,'دقيقة','دقيقتين','دقايق','دقيقة')):'')+'</span></button>'+bar(num(t.progress))+'</div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="card">'+section('مواد وامتحانات','مادة بمستهدف معدود، والامتحان بتاريخه.')+
+    '<div class="frow"><div class="fld"><label>المادة</label><input id="stSubject" placeholder="المادة أو الموضوع"></div></div>'+
+    '<div class="frow"><div class="fld"><label>الوحدة</label><select id="stUnit"><option>صفحات</option><option>فصول</option><option>مواضيع</option><option>دروس</option></select></div>'+
+    '<div class="fld"><label>المستهدف</label><input id="stTarget" type="number" min="1" placeholder="٠"></div></div>'+
+    '<div class="frow"><button class="add fbtn" style="flex:1 1 100%" data-act="add-study">إضافة</button></div><div class="list">';
+  if(!S.study.length) h += '<p class="empty">مفيش مواد لسه.</p>';
+  S.study.forEach(function(s){
+    const pct = num(s.target) ? Math.round(num(s.done)/num(s.target)*100) : 0;
+    h += '<div class="lcard"><button class="lopen" data-act="open-study" data-id="'+s.id+'"><b>'+esc(s.subject)+'</b><span class="ltag">'+ard(num(s.done))+' من '+ard(num(s.target))+' '+esc(s.unit)+'</span></button>'+
+      bar(pct)+'<div class="srow"><span class="pct">'+ard(pct)+'٪ خلصت</span><button class="mini" data-act="study-plus" data-id="'+s.id+'">+١</button></div></div>';
+  });
   h += '</div>';
+  const upcoming = S.exams.slice().sort(function(a,b){ return (a.date||'').localeCompare(b.date||''); });
+  h += '<div class="frow"><div class="fld"><label>امتحان</label><input id="exName" placeholder="اسم الامتحان"></div>'+
+    '<div class="fld"><label>التاريخ</label><input id="exDate" type="date"></div></div>'+
+    '<div class="frow"><button class="add fbtn" data-act="add-exam">إضافة امتحان</button></div><div class="list">';
+  if(!upcoming.length) h += '<p class="empty">مفيش امتحانات مسجلة.</p>';
+  upcoming.forEach(function(e){
+    const left = Math.ceil((new Date(e.date+'T00:00:00') - new Date(iso()+'T00:00:00'))/86400000);
+    h += '<div class="item"><span class="tname">'+esc(e.name)+'</span><span class="tag">'+esc(dLabel(e.date))+(left>=0?(' · فاضل '+nAr(left,'يوم','يومين','أيام','يوم')):' · عدى')+'</span><button class="del" data-act="del-exam" data-id="'+e.id+'">حذف</button></div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="card">'+section('عاداتك','اللي بتعمله كل يوم أو كل كام يوم، بعدّاد مش بمزاج.')+'</div>';
+  h += '<div class="grid g2">';
+  const list = AREAS.filter(function(a){ return HAB_FILTER==='all'||a.id===HAB_FILTER; });
+  list.forEach(function(a){
+    const hs = areaHabits(a.id);
+    const st = areaPeriod(a.id, iso(weekStart()), iso());
+    const g = areaFocusGoal(a.id);
+    const goalsHere = S.tree.filter(function(n){ return n.area===a.id && n.level!=='day'; });
+    h += '<div class="card"><div class="cardhead"><span class="dot" style="background:'+a.color+'"></span><h3>'+a.name+'</h3><span class="badge">الأسبوع ده '+st.pct+'٪</span></div>'+
+      (g?('<p class="gline">'+esc(g)+'</p>'):'')+'<div class="habits">';
+    if(!hs.length) h += '<p class="empty">مفيش عادات لسه.</p>';
+    hs.forEach(function(hb){
+      const gl = planName(hb.goal);
+      const on = habitDone(hb.id, dayKey());
+      const isDue = dueOn(hb, dayKey());
+      const mins = planMinutes(hb.name);
+      h += '<div class="hrow"><button class="chk2'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"'+(isDue?'':' disabled style="opacity:.35"')+'>'+(on?'✓':'')+'</button>'+
+        '<span class="hname" data-act="open-habit" data-id="'+hb.id+'">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+(gl?(' · تحت: '+esc(gl)):'')+(mins?(' · '+nAr(mins,'دقيقة','دقيقتين','دقايق','دقيقة')+' في جلسات'):'')+'</span></span>'+
+        '<span class="stk">'+(streak(hb.id)?nAr(streak(hb.id),'يوم','يومين','أيام','يوم'):'—')+(bestStreak(hb.id)>streak(hb.id)?(' · أطول '+nAr(bestStreak(hb.id),'يوم','يومين','أيام','يوم')):'')+'</span><button class="del" data-act="del-habit" data-id="'+hb.id+'">حذف</button></div>';
+    });
+    h += '</div><div class="frow"><div class="fld"><label>عادة جديدة</label><input id="nh-'+a.id+'" placeholder="اسم العادة"></div></div>'+
+      '<div class="frow"><div class="fld"><label>كل قد إيه</label><select id="rp-nh-'+a.id+'" data-act="repeat-sel" data-key="nh-'+a.id+'">'+repeatOptions('daily')+'</select></div>';
+    if(goalsHere.length){
+      h += '<div class="fld"><label>تحت خطة</label><select id="ng-'+a.id+'"><option value="">بدون خطة</option>'+goalsHere.map(function(n){ return '<option value="'+n.id+'">'+esc(n.text)+'</option>'; }).join('')+'</select></div>';
+    }
+    h += '</div><div class="frow"><button class="add fbtn" data-act="add-habit" data-area="'+a.id+'">إضافة</button></div>'+dayPicker('nh-'+a.id)+'</div>';
+  });
+  h += '</div>';
+
+  h += cardReading();
   return h;
+}
+
+function viewWrite(){
+  const today = iso();
+  const j = journalFor(today) || {did:'', avoided:'', hard:''};
+  let h = '<h1 class="h1">الكتابة</h1><p class="sub">خواطرك وأفكارك ويومياتك، في مكان واحد.</p>';
+
+  if(checkinDue()){
+    const from = (function(){ const d=new Date(); d.setDate(d.getDate()-2); return iso(d); })();
+    h += '<div class="card" id="reviewCard">'+section('مراجعة آخر ٣ أيام','عدّى ٣ أيام. اتكلم عنهم مرة واحدة، وخلاص.')+
+      '<p class="savehint">من '+dLabel(from)+' لـ '+dLabel(today)+'</p>'+
+      '<div class="qbox"><label>إيه اللي مشي كويس فيهم</label><textarea id="j-did" rows="2" placeholder="...">'+esc(j.did)+'</textarea></div>'+
+      '<div class="qbox"><label>إيه اللي اتجنبته</label><textarea id="j-avoided" rows="2" placeholder="...">'+esc(j.avoided)+'</textarea></div>'+
+      '<div class="qbox"><label>إيه اللي كان صعب</label><textarea id="j-hard" rows="2" placeholder="...">'+esc(j.hard)+'</textarea></div></div>';
+  } else {
+    const left = 3 - daysSinceCheckin();
+    h += '<div class="card"><div class="quiet">آخر مراجعة: '+esc(dLabel((lastCheckin()||{}).date))+' · الجاية بعد '+nAr(left,'يوم','يومين','أيام','يوم')+'</div></div>';
+  }
+
+  h += '<div class="card">'+section('ناوي تعمله أو تتعلمه','قايمة النوايا: حاجات في دماغك، مش لازم تبقى خطة النهارده.')+
+    '<div class="frow"><div class="fld"><label>ناوي</label><input id="sp-new-intents" placeholder="مثال: أتعلم أساسيات التصميم"></div><button class="add fbtn" data-act="add-space" data-kind="intents">إضافة</button></div></div>';
+
+  h += '<div class="card">'+section('اكتب حالًا','سطر واحد يكفي. مفيش قواعد.')+
+    '<div class="frow"><div class="fld"><label>خاطرة</label><input id="sp-new-thoughts" placeholder="أي حاجة في دماغك"></div><button class="add fbtn" data-act="add-space" data-kind="thoughts">إضافة</button></div>'+
+    '<div class="frow"><div class="fld"><label>فكرة</label><input id="sp-new-ideas" placeholder="فكرة عايز تحتفظ بيها"></div><button class="add fbtn" data-act="add-space" data-kind="ideas">إضافة</button></div></div>';
+
+  const rows = [];
+  (S.space.thoughts||[]).forEach(function(e){ rows.push({date:e.date||'', kind:'خاطرة', text:e.text||'', act:'open-sp', id:'thoughts-'+e.id}); });
+  (S.space.ideas||[]).forEach(function(e){ rows.push({date:e.date||'', kind:'فكرة', text:e.text||'', act:'open-sp', id:'ideas-'+e.id}); });
+  (S.space.intents||[]).forEach(function(e){ rows.push({date:e.date||'', kind:'ناوي', text:e.text||'', act:'open-sp', id:'intents-'+e.id}); });
+  (S.journal||[]).forEach(function(e){ rows.push({date:e.date||'', kind:'يومية', text:(e.did||e.avoided||e.hard||''), act:'open-jd', id:e.date}); });
+  rows.sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+  h += '<div class="card">'+section('كل اللي كتبته','الأحدث الأول.')+
+    (rows.length ? ('<div class="list">'+rows.slice(0,40).map(function(r){
+      return '<div class="lcard"><button class="lopen" data-act="'+r.act+'" data-id="'+esc(r.id)+'"><b>'+esc((r.text||'بدون نص').slice(0,44))+'</b>'+
+        '<span class="ltag">'+esc(r.kind)+' · '+esc(dLabel(r.date))+'</span></button></div>';
+    }).join('')+'</div>') : '<p class="empty">لسه مفيش حاجة مكتوبة.</p>')+'</div>';
+
+  h += '<div class="card">'+section('مراجعة الأسبوع','أرقام آخر ٧ أيام، وبعدها كلمتك انت.')+
+    weekNumsHtml()+
+    '<textarea id="rev-weekly" rows="8" placeholder="ملاحظات على الأسبوع">'+esc(reviewOf('weekly') || weekReviewSkeleton())+'</textarea>'+
+    '<textarea id="rev-monthly" rows="3" placeholder="ملاحظات على الشهر">'+esc(reviewOf('monthly'))+'</textarea></div>';
+
+  const obs = personalityRead();
+  h += '<div class="card">'+section('قراية شخصيتك','كل سطر جاي من أيامك انت، وتحته الأدلة.')+
+    (obs.length ? obs.map(function(o){ return '<div class="obs"><p class="otext">'+esc(o.text)+'</p>'+
+      '<div class="oev">'+o.ev.map(function(e){ return '<span class="evi">'+esc(dLabel(e.date))+' · «'+esc(e.phrase)+'»</span>'; }).join('')+'</div>'+
+      '<span class="ocount">'+o.count+' يوم</span></div>'; }).join('')
+     : '<p class="empty">لسه مفيش أدلة كفاية. محتاج يومين أو تلاتة من اليوميات أو من تسجيل عاداتك، وبعدها القراية بتظهر.</p>')+'</div>';
+  return h;
+}
+
+function viewSleep(){
+  return '<h1 class="h1">النوم</h1><p class="sub">ميعاد نوم ثابت، والساعات اللي نمتها فعلاً.</p>'+cardSleep();
+}
+function viewQA(){
+  return '<h1 class="h1">الأسئلة</h1><p class="sub">سؤال وجواب، وبيرجعلك قبل ما تنساه.</p>'+cardQA();
 }
 
 function viewWeek(){
@@ -2505,9 +2719,16 @@ function goalPanel(n){
   h += '<div class="prow"><span>التقدم</span><b dir="ltr">'+pct+'%</b></div>';
   h += '<div class="prow"><span>تحته مباشرة</span><b>'+kids.length+'</b></div>';
   h += '<div class="prow"><span>مهام تحته</span><b dir="ltr">'+dn+'/'+leaves.length+'</b></div>';
+  const cnt2 = nodeCount(n);
+  if(cnt2) h += '<div class="prow"><span>العدّاد</span><b>'+countText(cnt2)+'</b></div>';
   if(n.note) h += '<div class="prow"><span>ملاحظة</span><b style="font-weight:400">'+esc(n.note)+'</b></div>';
+  h += '<div class="frow"><div class="fld"><label>العدد المستهدف</label><input id="tgNum" type="number" min="0" value="'+(num(n.target)||'')+'" placeholder="١٢"></div>'+
+    '<div class="fld"><label>الوحدة</label><input id="tgUnit" value="'+esc(n.unit||'')+'" placeholder="فصل"></div></div>'+
+    '<div class="frow"><button class="mini" data-act="node-target" data-id="'+n.id+'">حفظ العدّاد</button>'+
+    (cnt2 && !piecesOf(n.id).length ? '<button class="mini" data-act="count-plus" data-id="'+n.id+'">+١</button>' : '')+'</div>';
   if(cl) h += '<button class="pbtn acc" data-act="open-add" data-id="'+n.id+'">+ '+levelOf(cl).label+'</button>';
-  if(n.level==='quarter' || n.level==='week') h += '<button class="pbtn" data-act="tab" data-id="week">خطة الأسبوع</button>';
+  if(n.level!=='day') h += '<button class="pbtn" data-act="add-piece" data-id="'+n.id+'">+ جزء</button>';
+  if(n.level==='quarter' || n.level==='week') h += '<button class="pbtn" data-act="tab" data-id="plans">خطة الأسبوع</button>';
   h += '<button class="pbtn" data-act="open-node" data-id="'+n.id+'">عدّل الهدف</button>';
   h += '</div>';
   return h;
@@ -3252,7 +3473,7 @@ function viewItemPage(it){
 }
 function viewPage(){
   const it = pageItem();
-  if(!it){ PAGE = null; return VIEWS[TAB](); }
+  if(!it){ PAGE = null; return VIEWS[realTab(TAB)](); }
   if(['node','habit','task'].indexOf(PAGE.kind) === -1) return viewItemPage(it);
   const isNode = PAGE.kind === 'node';
   const title = isNode ? it.text : it.name;
@@ -3327,82 +3548,6 @@ function viewSpace(){
   return h;
 }
 
-const GUIDE_DATA = [
-    ['الشاشات', [
-      ['النهارده','كل حاجة النهارده في مكان واحد: الصندوق، رقم السنة، عاداتك ومهامك المستحقة، ومواعيدك.'],
-      ['الأسبوع','خطة الأسبوع في ٣ لـ ٥ سطور، وأرقام الأسبوع اللي فات، وأهدافك السبعة قبل ما تخطط.'],
-      ['المراجعة','رقم السنة، حلقة الأسبوع، خط الأداء، محاورك، وملاحظاتك الأسبوعية والشهرية.'],
-      ['كل الأدوات','زرار ⋯ في الشريط تحت بيفتح كل الأقسام: الأهداف، العادات، المذاكرة، الفلوس، المواضيع، شخصيتي، المساحة الحرة، المراجعة، جلسة شغل، الأكل، الرياضة، الالتزامات، القرارات، الوقت، والدليل.']
-    ]],
-    ['الأزرار اللي بتستخدمها كل يوم', [
-      ['الصندوق (فوق النهارده)','اكتب أي حاجة في سطر واحد من غير محور ولا هدف. بتقعد في الصندوق لحد ما تحطها تحت هدف أسبوعي أو تحذفها.'],
-      ['حط تحت هدف','من الصندوق: اختار هدف أسبوعي، والحاجة تبقى مهمة في اليوم تحت الهدف.'],
-      ['علامة الصح','بتسجل على تاريخ النهارده بس. التعريف المتكرر بيفضل زي ما هو، فمفيش صفوف بتتكرر.'],
-      ['التكرار','كل عادة أو مهمة ليها قاعدة: كل يوم، كل يومين، كل ٣ أيام، كل أسبوع، أيام محددة، أو مرة واحدة. المستحق اليوم بيتحسب من تاريخ البداية، فاليوم اللي بيفوت ميزحلقش الجدول.'],
-      ['أيام محددة','لما تختار «أيام محددة» بتظهر أزرار أيام الأسبوع، دوس على الأيام اللي عايزها.'],
-      ['زرار + في شجرة الأهداف','بيفتح المستوى اللي بعده تحت الهدف: الربع تحت السنة، الأسبوع تحت الربع، والمهمة تحت الأسبوع. المحور بيورث من الأب فمش بتختاره تاني.'],
-      ['اسم أي هدف أو عادة','بيفتح صفحته: ملاحظاتك، تاريخه، ومكانه في السلسلة.'],
-      ['مراجعة آخر ٣ أيام','بتظهر كل ٣ أيام. اتكلم عن التلاتة مرة واحدة: اللي مشي كويس، اللي اتجنبته، واللي كان صعب.'],
-      ['مواضيع','لكل موضوع: ليه مهم، طريقة واحدة ثابتة تتبعها كل مرة، تقدمك، وملاحظة.'],
-      ['مساحة حرة','خواطر وأفكار من غير قواعد. فكرة تقدر تحولها للصندوق بعدين وتحددها تحت هدف.'],
-      ['النسخة الاحتياطية','التطبيق بيحفظ نسخة لوحده أول ما تفتحه كل يوم، وآخر ٧ أيام بتفضل. التصدير بياخد ملف JSON بكل بياناتك، والاستيراد بيرجع نسخة وبيستبدل اللي موجود بعد ما يسألك.'],
-      ['ابدأ اليوم وإنهاء اليوم','يومك مش من ١٢ لـ ١٢. اضغط «ابدأ اليوم» أول ما تصحى، والعدّاد يمشي لحد «نهاية يومي» اللي انت محددها. لما تقفله، نتيجة اليوم بتتثبت زي ما هي.'],
-      ['حكمة اليوم والعدّاد','حكمة بتتغير كل يوم من غير إنترنت، وعدّاد للي فاضل من يومك لحد الساعة اللي انت حددتها، وبيتحرك كل ثانية. لو نسيت تبدأ، اليوم بيبدأ من أول تكة بتعملها.']
-    ]],
-    ['أدوات النهارده والملفات', [
-      ['جلسة شغل','اكتب بتعمل إيه، اختار ٢٥ أو ٥٠ دقيقة أو مفتوحة، والعداد يمشي. زرار «اتشوشت» بيعد كل مرة حد قطعك، والرقم بيتحفظ مع الجلسة.'],
-      ['النوم','حدد ميعاد نومك وصحوك مرة، وكل يوم سجّل نمت امتى وصحيت امتى. التطبيق بيحسب الساعات ومتوسط آخر ٧ ليالي، وبيقولك اليوم اللي بعد الليلة القصيرة بيمشي إزاي من سجلك انت.'],
-      ['القراءة','اسم الكتاب وهدفك في اليوم، وبعدها بتسجل آخر صفحة وصلت لها. النهارده بيتحسب من الفرق بين صفحة النهارده وصفحة امبارح.'],
-      ['أسئلة ومراجعة','سؤال وإجابته، والتطبيق بيرجعهولك بعد يوم، ٣ أيام، ٧، ١٦، ٣٥. «عرفت» بيقدّمه، و«نسيت» بيرجّعه لبكرة.'],
-      ['الأكل','أكل الأسبوع كله مرة واحدة (فطار/غدا/عشا لكل يوم)، وقائمة مشتريات واحدة بتتشطب وتتحسب.'],
-      ['الرياضة','جدول تمرين ثابت لكل يوم في الأسبوع، والنهارده بس اللي بيتعلّم لما تخلصه.'],
-      ['الالتزامات','مين مستني منك حاجة وانت مستني من مين، والمعاد، وعلامة لما تخلص.'],
-      ['القرارات','قرار واحد بخيارين أو أكتر جنب بعض، تقيّم كل خيار من ٥، والأعلى بيبان لوحده.'],
-      ['الوقت','بتسجل الحاجة والدقايق، والتطبيق بيوريك وقتك رايح فين على محاورك في آخر ٧ أيام.'],
-      ['أرقامك','آخر ٧ أيام: مهام، عادات، جلسات، صفحات قراية، متوسط نوم، وأسئلة مستحقة. كله محسوب من صفوفك.'],
-      ['مراجعة الشهر','أرقام الشهر كلها + اقتراح تغيير واحد + تلات أسئلة (نفع إيه، مش نافع إيه، هغيّر إيه).'],
-      ['البحث','اكتب أي كلمة في خانة البحث فوق، وهتلاقي بيها صفحاتك وناسك وقراراتك ويومياتك وملاحظاتك وموادك وأسئلتك. الضغط على النتيجة بيفتح الحاجة نفسها.'],
-      ['المتكرر','إيجار ونت واشتراكات: اكتب الاسم والمبلغ ويوم الشهر، وكل شهر بتتحسب لوحدها في الفلوس. حذف القاعدة بيوقفها، مش بيمسح اللي اتحسب.'],
-      ['الشهر ده مقابل اللي فات','تلات أرقام على الرئيسية: العادات والمهام والمصروف، الشهر ده جنب الشهر اللي فات.'],
-      ['التنبيهات','الجرس بيجمع أهم حاجتين بس: موعد قبل معاده، أسئلة مستحقة، يومك لسه مبدأش، عادة فاتت، قراية النهارده، وموعد المراجعة. وكل نوع بيتقفل من نفس المكان.']
-    ]],
-    ['حاجات مهمة تفهمها', [
-      ['رقم السنة','كل هدف سنوي ١٠٠ نقطة، الربع ٢٥، والأسابيع والمهام بتتقسم بالتساوي. النسبة = اللي خلصته من اللي كان مستحق لحد النهارده، مش من السنة كلها.'],
-      ['مفيش عنصر من غير أب','هدف السنة هو الوحيد اللي بيتكتب من الصفر. الباقي بيتضاف من زرار + تحت اللي فوقه. الاستثناء الوحيد هو الصندوق.'],
-      ['الأرقام من صفوفك','مفيش رقم جاهز في التطبيق. لو مفيش بيانات، بيقول مفيش بيانات بدل ما يخترع رقم.'],
-      ['بياناتك','بتتحفظ على جهازك وفي حسابك في نفس الوقت. لو النت قطع، التطبيق بيفضل شغال وبيبعت اللي اتغير أول ما يرجع.']
-    ]]
-];
-function viewGuide(){
-  const G = GUIDE_DATA;
-  let h = '';
-  h += '<div class="card gsearchcard"><input id="guideSearch" class="gsearch" type="search" placeholder="دوّر على أي حاجة" autocomplete="off">'+
-       '<p class="gnoresult" id="gNoResult" hidden>مفيش سطر في الدليل فيه الكلمة دي.</p></div>';
-  h += '<div class="card" id="gResults" hidden></div>';
-  h += '<div class="card" id="gList">'+section('أقسام الدليل','كل قسم بيفتح صفحته.')+'<div class="list">';
-  G.forEach(g=>{
-    h += '<div class="lcard"><button class="lopen" data-act="open-gd" data-id="'+esc(g[0])+'"><b>'+esc(g[0])+'</b><span class="ltag">'+ard(g[1].length)+' سطر</span></button></div>';
-  });
-  h += '</div></div>';
-  h += '<div class="card">'+section('النسخة الاحتياطية')+
-    '<div class="row"><button class="add" data-act="export">تصدير نسخة</button><label class="filebtn">استيراد نسخة<input type="file" id="importFile" accept="application/json" data-act="import"></label></div>'+
-    '<p class="savehint">التطبيق بيحفظ نسخة لوحده كل يوم، وآخر ٧ أيام بتفضل هنا.</p>';
-  const snaps = snapsList();
-  if(snaps.length){
-    h += '<div class="list">';
-    snaps.forEach(function(sn){
-      h += '<div class="item"><span class="tname">'+esc(dLabel(sn.date))+'</span>'+
-        '<button class="mini" data-act="snap-restore" data-id="'+esc(sn.key)+'">رجّع</button></div>';
-    });
-    h += '</div>';
-  }
-  h += '<p class="savehint">الاستيراد بيستبدل البيانات الحالية باللي في الملف.</p></div>';
-  return h;
-}
-
-
-/* ---------- النوم، القراءة، الأسئلة، أرقام التقدم ---------- */
-const SR_STEPS = [1,3,7,16,35];
 function isoAfter(n){ const d = new Date(); d.setDate(d.getDate()+n); return iso(d); }
 function sleepHours(bed, wake){
   if(!bed || !wake) return null;
@@ -3820,30 +3965,222 @@ function cardMonthly(){
   return h;
 }
 
-const VIEWS = {campaigns:viewCampaigns, more:viewMore, chat:viewChat, session:viewSession, today:viewToday, topics:viewTopics, space:viewSpace, self:viewSelf, week:viewWeek, goals:viewGoals, areas:viewAreas, reports:viewReports, study:function(){ return viewStudy()+cardQA(); }, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, time:viewTime, guide:viewGuide, dev:viewDev};
-let TAB = (function(){ const h=(location.hash||'').replace('#',''); return VIEWS[h] ? h : 'today'; })();
+/* ================= الشكل ١: الزوم — الشجرة كلها شاشة واحدة ================= */
+let ZOOM_PATH = [];
+function zoomCur(){ return ZOOM_PATH.length ? nodeById(ZOOM_PATH[ZOOM_PATH.length-1]) : null; }
+function viewZoom(){
+  const cur = zoomCur();
+  const level = cur ? childLevel(cur.level) : 'year';
+  const lv = levelOf(level);
+  let h = '';
+
+  /* مسار الزوم: من سنة لليوم */
+  h += '<div class="zoomcrumbs">';
+  h += '<button class="zchip'+(ZOOM_PATH.length?'':' on')+'" data-act="zoom-up" data-id="-1">السنة</button>';
+  ZOOM_PATH.forEach(function(id, i){
+    const n = nodeById(id);
+    if(!n) return;
+    h += '<button class="zchip'+(i===ZOOM_PATH.length-1?' on':'')+'" data-act="zoom-up" data-id="'+i+'">'+esc(n.text.slice(0,18))+'</button>';
+  });
+  h += '</div>';
+
+  if(!cur){
+    h += '<h1 class="h1">الشجرة</h1><p class="sub">بتفتحها على المستوى اللي بتفكر فيه: سنة ← ربع ← شهر ← أسبوع ← يوم.</p>';
+    h += '<div class="card"><div class="caprow"><input id="gText" placeholder="خطة سنة واحدة، في سطر"><button class="add" data-act="add-year-zoom">إضافة</button></div></div>';
+    const years = S.tree.filter(function(n){ return n.level==='year'; });
+    h += '<div class="card">'+section('خطط السنة','دوس على واحدة تنزل منها.')+'<div class="list">';
+    if(!years.length) h += '<p class="empty">مفيش خطط لسه. ابدأ بخطة سنة فوق.</p>';
+    years.forEach(function(n){
+      h += '<div class="lcard"><button class="lopen" data-act="zoom-in" data-id="'+n.id+'"><b>'+esc(n.text)+'</b>'+
+        '<span class="ltag">'+ard(nodeProgress(n.id))+'% · '+childrenOf(n.id).length+' تحتها</span></button>'+bar(nodeProgress(n.id))+'</div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
+  if(level === 'day'){
+    /* أعمق مستوى: النهارده نفسه، جوه الشجرة */
+    const today = dayKey();
+    const dueTasks = S.tasks.filter(function(t){ return dueOn(t, today) && (t.goal===cur.id || nodeById(t.goal) && inBranch(t.goal, cur.id)); });
+    const dueHabits = S.habits.filter(function(hb){ return dueOn(hb, today) && hb.goal && inBranch(hb.goal, cur.id); });
+    h += '<h1 class="h1">النهارده</h1><p class="sub">ده أعمق مستوى في «'+esc(cur.text)+'»: شغل النهارده بس.</p>';
+    h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p></div>';
+    h += '<div class="card">'+section('شغل النهارده')+'<div class="list">';
+    if(!dueTasks.length && !dueHabits.length) h += '<p class="empty">مفيش حاجة مستحقة النهارده تحت الخطة دي.</p>';
+    dueTasks.forEach(function(t){
+      const on = habitDone(t.id, today);
+      h += '<div class="item'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="tick-task" data-id="'+t.id+'">'+(on?'✓':'')+'</button>'+
+        '<span class="tname">'+esc(t.name)+'<span class="from">تحت: '+esc(planName(t.goal))+'</span></span></div>';
+    });
+    dueHabits.forEach(function(hb){
+      const on = habitDone(hb.id, today);
+      h += '<div class="item habitrow'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'">'+(on?'✓':'')+'</button>'+
+        '<span class="tname">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+' · تحت: '+esc(planName(hb.goal))+'</span></span></div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
+  /* مستوى وسط: بنشوف اللي تحته، وبننزل عليه */
+  const kids = childrenOf(cur.id);
+  h += '<h1 class="h1">'+esc(cur.text)+'</h1><p class="sub">'+levelOf(cur.level).label+' · تحتها '+lv.label+' — دوس على واحدة تنزل.</p>';
+  h += '<div class="card"><div class="caprow"><input id="zText" placeholder="'+lv.label+' جديدة تحت «'+esc(cur.text.slice(0,20))+'»"><button class="add" data-act="zoom-add" data-id="'+cur.id+'">إضافة</button></div></div>';
+  h += '<div class="card"><div class="list">';
+  if(!kids.length) h += '<p class="empty">مفيش '+lv.label+' تحتها لسه.</p>';
+  kids.forEach(function(n){
+    h += '<div class="lcard"><button class="lopen" data-act="zoom-in" data-id="'+n.id+'"><b>'+esc(n.text)+'</b>'+
+      '<span class="ltag">'+ard(nodeProgress(n.id))+'%'+(n.date?(' · '+esc(dLabel(n.date))):'')+'</span></button>'+bar(nodeProgress(n.id))+'</div>';
+  });
+  h += '</div></div>';
+  return h;
+}
+function inBranch(id, rootId){
+  let n = nodeById(id);
+  let guard = 0;
+  while(n && guard++ < 20){
+    if(n.id === rootId) return true;
+    n = n.parent ? nodeById(n.parent) : null;
+  }
+  return false;
+}
+
+/* ================= الشكل ٣: الخطة النشطة — التطبيق حوالين اللي شغال عليه ================= */
+function activeIds(){ return (S.active || []).filter(function(id){ return !!nodeById(id); }); }
+let ACT_SHOW_ALL = false;
+function viewActive(){
+  const today = dayKey();
+  const act = activeIds();
+  let h = '<h1 class="h1">النهارده</h1><p class="sub">اللي شغال عليه بس. أي حاجة برة الخطط النشطة بتتحسب وتتحفظ، بس مش بتتعرض هنا.</p>';
+  h += '<div class="card daily"><p class="wisdom">'+esc(todayWisdom())+'</p></div>';
+
+  if(!act.length){
+    h += '<div class="card">'+section('اختار اللي شغال عليه دلوقتي','واحدة أو اتنين بالكتير. التطبيق كله بيلف حوالينهم.')+
+      '<p class="empty">مفيش خطة نشطة.</p><button class="mini" data-act="tab" data-id="active-pick">اختار من الخطط</button></div>';
+    return h;
+  }
+
+  act.forEach(function(id){
+    const n = nodeById(id);
+    if(!n) return;
+    const tasks = S.tasks.filter(function(t){ return dueOn(t, today) && t.goal && inBranch(t.goal, id); });
+    const habits = S.habits.filter(function(hb){ return dueOn(hb, today) && hb.goal && inBranch(hb.goal, id); });
+    const done = tasks.filter(function(t){ return habitDone(t.id, today); }).length + habits.filter(function(hb){ return habitDone(hb.id, today); }).length;
+    const total = tasks.length + habits.length;
+    h += '<div class="card activeplan"><div class="cardhead"><h3>'+esc(n.text)+'</h3><span class="badge">'+(total?ard(done)+' من '+ard(total):'مفيش شغل النهارده')+'</span></div>';
+    h += '<div class="list">';
+    if(!total) h += '<p class="empty">مفيش حاجة مستحقة النهارده تحت الخطة دي.</p>';
+    tasks.forEach(function(t){
+      const on = habitDone(t.id, today);
+      h += '<div class="item'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="tick-task" data-id="'+t.id+'">'+(on?'✓':'')+'</button>'+
+        '<span class="tname">'+esc(t.name)+'<span class="from">تحت: '+esc(planName(t.goal))+'</span></span>'+
+        '<button class="mini focusbtn" data-act="sess-start-task" data-id="'+t.id+'">▶</button></div>';
+    });
+    habits.forEach(function(hb){
+      const on = habitDone(hb.id, today);
+      h += '<div class="item habitrow'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'">'+(on?'✓':'')+'</button>'+
+        '<span class="tname">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+'</span></span></div>';
+    });
+    h += '</div></div>';
+  });
+
+  /* الخطط المطوية: بتتحسب وتتحفظ، وبتتقال هنا بالاسم والعدد، وبترجع بضغطة */
+  const isActive = function(nodeId){ return act.some(function(id){ return inBranch(nodeId, id); }); };
+  const hiddenPlans = S.tree.filter(function(n){ return n.level!=='day' && !isActive(n.id); });
+  const hiddenTasks = S.tasks.filter(function(t){ return dueOn(t, today) && !(t.goal && isActive(t.goal)); });
+  const hiddenHabits = S.habits.filter(function(hb){ return dueOn(hb, today) && !(hb.goal && isActive(hb.goal)); });
+  const hiddenWork = hiddenTasks.length + hiddenHabits.length;
+
+  if(hiddenPlans.length || hiddenWork){
+    h += '<div class="card folded"><div class="foldrow">'+
+      '<span class="foldtxt">'+(hiddenPlans.length ? ('فيه '+nAr(hiddenPlans.length,'خطة','خطتين','خطط','خطة')+' مش نشطة') : 'مفيش خطط تانية')+
+      (hiddenWork ? (' · وشغل النهارده فيها '+nAr(hiddenWork,'حاجة','حاجتين','حاجات','حاجة')) : '')+
+      ' — متحفظة، ومش ظاهرة تحت.</span>'+
+      '<button class="mini" data-act="active-showall">'+(ACT_SHOW_ALL?'اقفلها':'اعرضها')+'</button></div>';
+
+    if(ACT_SHOW_ALL){
+      if(hiddenWork){
+        h += '<div class="list" style="margin-top:10px">';
+        hiddenTasks.forEach(function(t){
+          const on = habitDone(t.id, today);
+          h += '<div class="item'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="tick-task" data-id="'+t.id+'">'+(on?'✓':'')+'</button>'+
+            '<span class="tname">'+esc(t.name)+'<span class="from">'+(planName(t.goal)?('تحت: '+esc(planName(t.goal))):'من غير خطة')+'</span></span></div>';
+        });
+        hiddenHabits.forEach(function(hb){
+          const on = habitDone(hb.id, today);
+          h += '<div class="item habitrow'+(on?' done':'')+'"><button class="chk2'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'">'+(on?'✓':'')+'</button>'+
+            '<span class="tname">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+'</span></span></div>';
+        });
+        h += '</div>';
+      } else {
+        h += '<p class="empty" style="margin-top:10px">مفيش شغل مستحق النهارده برة الخطط النشطة.</p>';
+      }
+    }
+    h += '</div>';
+  }
+  h += '<div class="card"><div class="sessrow"><button class="mini" data-act="tab" data-id="active-pick">غيّر اللي شغال عليه</button></div></div>';
+  return h;
+}
+
+function viewActivePick(){
+  let h = '<h1 class="h1">الخطط</h1><p class="sub">اختار اللي شغال عليه دلوقتي. الباقي بيفضل محفوظ ورا، ويرجع في أي وقت.</p>';
+  const act = activeIds();
+  h += '<div class="card">'+section('شغال عليها دلوقتي', act.length ? (act.length+' من الخطط') : 'مفيش')+'<div class="list">';
+  if(!act.length) h += '<p class="empty">اختار من تحت.</p>';
+  act.forEach(function(id){
+    const n = nodeById(id);
+    if(!n) return;
+    h += '<div class="item"><span class="tname">'+esc(n.text)+'<span class="from">'+levelOf(n.level).label+'</span></span>'+
+      '<button class="mini" data-act="active-toggle" data-id="'+n.id+'">شيلها</button></div>';
+  });
+  h += '</div></div>';
+  const years = S.tree.filter(function(n){ return n.level==='year' || n.level==='quarter' || n.level==='month'; });
+  h += '<div class="card">'+section('خططك','سنة وربع وشهر.')+'<div class="list">';
+  if(!years.length) h += '<p class="empty">مفيش خطط لسه. اعملها من صفحة الخطط.</p>';
+  years.forEach(function(n){
+    const on = act.indexOf(n.id) > -1;
+    h += '<div class="item'+(on?' done':'')+'"><span class="tname">'+esc(n.text)+'<span class="from">'+levelOf(n.level).label+' · '+ard(nodeProgress(n.id))+'%</span></span>'+
+      '<button class="mini" data-act="active-toggle" data-id="'+n.id+'">'+(on?'شيلها':'شغال عليها')+'</button></div>';
+  });
+  h += '</div></div>';
+  return h;
+}
+
+const VIEWS = {campaigns:viewCampaigns, more:viewMore, chat:viewChat, session:viewSession, today:viewToday, plans:viewPlans, write:viewWrite, money:viewMoney, food:viewFood, train:viewTrain, people:viewPeople, decisions:viewDecisions, sleep:viewSleep, qa:viewQA, self:viewSelf, zoom:viewZoom, active:viewActive, 'active-pick':viewActivePick, dev:viewDev};
+/* العناوين القديمة بتفضل شغالة: أي لينك أو زر قديم بيوصل لبيته الجديد، مش بيضيع */
+const TAB_ALIAS = {goals:'plans', areas:'plans', study:'plans', topics:'plans', week:'plans', self:'write', space:'write', reports:'today', time:'today', guide:'more'};
+function realTab(id){ return TAB_ALIAS[id] || id; }
+let TAB = (function(){ const h=(location.hash||'').replace(/^#\/?/,''); const t=realTab(h); return VIEWS[t] ? t : 'today'; })();
 
 /* ===== الشكل الجديد: الشريط الجانبي، لوحة الأوامر، لوحة المساعد ===== */
-const RAIL=[{id:'today',name:'الرئيسية'},{id:'goals',name:'الأهداف'},{id:'areas',name:'العادات'},{id:'study',name:'المذاكرة'},{id:'money',name:'الفلوس'},{id:'topics',name:'المواضيع'},{id:'self',name:'شخصيتي'},{id:'space',name:'المساحة الحرة'},{id:'reports',name:'المراجعة'},{id:'campaigns',name:'الكمبينز'}];
-const RAILTOOLS=[{id:'session',name:'جلسة شغل'},{id:'food',name:'الأكل'},{id:'train',name:'الرياضة'},{id:'people',name:'الالتزامات'},{id:'decisions',name:'القرارات'},{id:'time',name:'الوقت'},{id:'guide',name:'الدليل'},{id:'dev',name:'المطور'},{id:'more',name:'كل الأدوات'}];
+const RAIL=[{id:'today',name:'النهارده'},{id:'plans',name:'الخطط'},{id:'write',name:'الكتابة'},{id:'campaigns',name:'الكمبينز'}];
+const RAILTOOLS=[{id:'self',name:'شخصيتي'},{id:'money',name:'الفلوس'},{id:'food',name:'الأكل'},{id:'train',name:'الرياضة'},{id:'people',name:'الالتزامات'},{id:'decisions',name:'القرارات'},{id:'sleep',name:'النوم'},{id:'qa',name:'الأسئلة'},{id:'more',name:'حاجات تانية'}];
 let ASST_OPEN=false, PAL_OPEN=false, PAL_ITEMS=[], PAL_IDX=0, SHEET_OPEN=false;
+/* الأشكال المقترحة: كل واحد بيغيّر الشريط اللي بيقابله أول ما يفتح */
+let NAV_SET = null;
+function navItems(){
+  if(NAV_SET==='zoom') return [{id:'zoom',name:'الشجرة'},{id:'write',name:'الكتابة'},{id:'campaigns',name:'الكمبينز'}];
+  if(NAV_SET==='active') return [{id:'active',name:'النهارده'},{id:'active-pick',name:'الخطط'},{id:'write',name:'الكتابة'},{id:'campaigns',name:'الكمبينز'}];
+  return RAIL;
+}
 function renderRail(active){
   const rl=document.getElementById('rail'); if(!rl) return;
   let h='<div class="brand"><span class="dot"></span>نظام حياتي</div>';
-  RAIL.forEach(function(x){ h+='<button class="ritem'+(active===x.id?' on':'')+'" data-act="go" data-id="'+x.id+'"><span class="ric"></span>'+x.name+'</button>'; });
-  h+='<div class="rlbl">أدوات</div>';
+  navItems().forEach(function(x){ h+='<button class="ritem'+(active===x.id?' on':'')+'" data-act="go" data-id="'+x.id+'"><span class="ric"></span>'+x.name+'</button>'; });
+  h+='<div class="rlbl">زيادة</div>';
   RAILTOOLS.forEach(function(x){ h+='<button class="ritem'+(active===x.id?' on':'')+'" data-act="go" data-id="'+x.id+'"><span class="ric"></span>'+x.name+'</button>'; });
   rl.innerHTML=h;
 }
 function renderMbar(active){
   const mb=document.getElementById('mbar'); if(!mb) return;
-  const items=[{id:'today',n:'الرئيسية'},{id:'goals',n:'الأهداف'},{id:'areas',n:'العادات'},{id:'reports',n:'المراجعة'}];
+  const items=navItems().map(function(x){ return {id:x.id, n:x.name}; });
   let h=items.map(function(x){ return '<button class="mb'+(active===x.id?' on':'')+'" data-act="go" data-id="'+x.id+'">'+x.n+'</button>'; }).join('');
   h+='<button class="mb" data-act="sheet">⋯</button>';
   mb.innerHTML=h;
 }
 function goTab(id){
-  TAB=id; PAGE=null;
+  TAB=realTab(id);
+  NAV_SET = (TAB==='zoom') ? 'zoom' : ((TAB==='active'||TAB==='active-pick') ? 'active' : null);
+  PAGE=null;
   try{ history.replaceState(null,'','#'+id); }catch(e){}
   closePal(); closeSheet(); closeAsst();
   render(); window.scrollTo(0,0);
@@ -3877,15 +4214,15 @@ function palItems(){
   const today = dayKey();
   RAIL.concat(RAILTOOLS).forEach(function(x){ out.push({k:'صفحة', t:x.name, run:function(){ goTab(x.id); }}); });
   out.push({k:'أمر', t:'افتح المساعد', run:openAsst});
-  out.push({k:'أمر', t:'خطة الأسبوع', run:function(){ goTab('week'); }});
-  out.push({k:'أمر', t:'إنهاء اليوم', run:function(){ goTab('reports'); }});
+  out.push({k:'أمر', t:'خطة الأسبوع', run:function(){ goTab('plans'); }});
+  out.push({k:'أمر', t:'إنهاء اليوم', run:function(){ goTab('write'); }});
   (S.tree||[]).filter(function(n){return n.level==='year';}).forEach(function(n){
-    out.push({k:'هدف', t:n.text, run:function(){ GOAL_SEL=n.id; GOAL_FILTER='all'; goTab('goals'); }});
+    out.push({k:'هدف', t:n.text, run:function(){ GOAL_SEL=n.id; GOAL_FILTER='all'; goTab('plans'); }});
   });
   (S.habits||[]).forEach(function(hb){
     const due = dueOn(hb, today);
     out.push({k:(due?'عادة مستحقة':'عادة'), t:hb.name, run:function(){
-      if(!due){ goTab('areas'); return; }
+      if(!due){ goTab('plans'); return; }
       ensureDay(); setHabit(hb.id, today, !habitDone(hb.id, today)); render();
     }});
   });
@@ -3896,7 +4233,7 @@ function palItems(){
       ensureDay(); setHabit(tk.id, today, !habitDone(tk.id, today)); render();
     }});
   });
-  (S.topics||[]).forEach(function(t){ out.push({k:'موضوع', t:t.name, run:function(){ goTab('topics'); }}); });
+  (S.topics||[]).forEach(function(t){ out.push({k:'موضوع', t:t.name, run:function(){ goTab('plans'); }}); });
 
   /* goTab بيصفّر PAGE، فبنفتح الصفحة بعده */
   const openRec = function(tab, kind, id){ goTab(tab); PAGE={kind:kind, id:id}; render(); };
@@ -3930,7 +4267,7 @@ function palItems(){
   });
   (S.qa||[]).forEach(function(x){
     if(!x.q) return;
-    out.push({k:'سؤال', t:x.q, run:function(){ goTab('study'); }});
+    out.push({k:'سؤال', t:x.q, run:function(){ goTab('plans'); }});
   });
   if(S.reading && S.reading.book) out.push({k:'قراية', t:S.reading.book, run:function(){ goTab('today'); }});
   (S.inbox||[]).forEach(function(x){
@@ -3983,7 +4320,8 @@ function applyHash(){
   const raw = String(location.hash||'').replace(/^#\/?/, '');
   if(!raw) return;
   const parts = raw.split('/');
-  if(parts[0] && VIEWS[parts[0]]) TAB = parts[0];
+  const want = realTab(parts[0]);
+  if(parts[0] && VIEWS[want]) TAB = want;
   PAGE = null;
   if(parts[1]){
     const m = /^([a-z]+)-(.+)$/.exec(parts[1]);
@@ -4004,6 +4342,9 @@ function dataWarnHtml(){
   return '<div class="datawarn">'+bits.join('<br>')+'</div>';
 }
 function render(){
+  TAB = realTab(TAB);
+  if(TAB==='zoom') NAV_SET='zoom';
+  else if(TAB==='active'||TAB==='active-pick') NAV_SET='active';
   if(window.AUTH_GATE && window.AUTH_GATE !== 'ready'){
     const rl=document.getElementById('rail'); if(rl) rl.innerHTML='';
     document.getElementById('view').innerHTML = (window.authScreenHtml ? window.authScreenHtml() : '');
@@ -4038,7 +4379,7 @@ function render(){
   window.scrollTo(0,0);
 }
 function viewMore(){
-  let h = '<h1 class="h1">المزيد</h1><p class="sub">كل حاجة تانية في التطبيق.</p>';
+  let h = '<h1 class="h1">حاجات تانية</h1><p class="sub">صفحات بتفتحها لما تحتاجها، مش كل يوم.</p>';
   if(INSTALL_EVT && !pushStandalone()){
     h += '<div class="card installcard"><div class="foldrow"><span class="foldtxt">ثبّت التطبيق على شاشة تليفونك، وافتحه من غير نت.</span>'+
       '<button class="add" data-act="install-app">ثبّت</button></div></div>';
@@ -4050,6 +4391,7 @@ function viewMore(){
     h += '<button class="moreitem" data-act="tab" data-id="'+m.id+'"><b>'+m.name+'</b><span>'+m.line+'</span></button>';
   });
   h += '</div></div>';
+  h += '<p class="sline">'+esc(snapLine())+'</p>';
   return h;
 }
 
@@ -4215,6 +4557,44 @@ document.addEventListener('click', function(e){
   }
   if(act==='open-add'){ ADD_UNDER = (ADD_UNDER===id ? null : id); render(); return; }
   if(act==='cancel-add'){ ADD_UNDER = null; render(); return; }
+  if(act==='add-piece'){ ADD_PIECE = (ADD_PIECE===id ? null : id); render(); return; }
+  if(act==='cancel-piece'){ ADD_PIECE = null; render(); return; }
+  if(act==='save-piece'){
+    const par = nodeById(id);
+    const el = document.getElementById('pieceText');
+    const v = el ? (el.value||'').trim() : '';
+    if(!par || !v) return;
+    const tn = document.getElementById('pieceTarget');
+    const un = document.getElementById('pieceUnit');
+    const node = {id:uid(), level:'piece', area:par.area, text:v, date:'', parent:par.id, done:false};
+    const tv = tn ? Number(arNum(tn.value||'0')) : 0;
+    if(tv > 0){ node.target = tv; node.unit = un ? (un.value||'').trim() : ''; node.count = 0; }
+    S.tree.push(node);
+    ADD_PIECE = null; save(); render(); return;
+  }
+  if(act==='node-target'){
+    const n = nodeById(id);
+    if(!n) return;
+    const tn = document.getElementById('tgNum');
+    const un = document.getElementById('tgUnit');
+    const tv = tn ? Number(arNum(tn.value||'0')) : 0;
+    if(tv > 0){ n.target = tv; } else { delete n.target; delete n.count; }
+    n.unit = un ? (un.value||'').trim() : '';
+    if(n.target && !num(n.count)) n.count = 0;
+    save(); render(); return;
+  }
+  if(act==='count-plus'){
+    const n = nodeById(id);
+    if(!n) return;
+    const ps = piecesOf(n.id);
+    if(ps.length){
+      const next = ps.filter(function(x){ return !x.done; })[0];
+      if(next) next.done = true;
+    } else {
+      n.count = Math.min(num(n.count) + 1, num(n.target) || num(n.count) + 1);
+    }
+    save(); render(); return;
+  }
   if(act==='save-add'){
     const p = nodeById(id);
     const t = (document.getElementById('addText').value||'').trim();
@@ -4268,12 +4648,62 @@ document.addEventListener('click', function(e){
   }
   if(act==='act-ok'){ applyAction(id); return; }
   if(act==='act-no'){ const m2 = findChatMsg(id); if(m2){ m2.action = null; m2.done = true; } save(); render(); return; }
+  if(act==='zoom-in'){ if(id){ ZOOM_PATH.push(id); render(); window.scrollTo(0,0); } return; }
+  if(act==='zoom-up'){
+    const i = parseInt(id,10);
+    ZOOM_PATH = (i < 0) ? [] : ZOOM_PATH.slice(0, i+1);
+    render(); window.scrollTo(0,0); return;
+  }
+  if(act==='zoom-add'){
+    const el2 = document.getElementById('zText');
+    const v = el2 ? (el2.value||'').trim() : '';
+    const par = nodeById(id);
+    if(!v || !par) return;
+    const kid = childLevel(par.level);
+    S.tree.push({id:uid(), level:kid, area:par.area, text:v, date:'', parent:par.id, done:false});
+    save(); render(); return;
+  }
+  if(act==='add-year-zoom'){
+    const el3 = document.getElementById('gText');
+    const v = el3 ? (el3.value||'').trim() : '';
+    if(!v) return;
+    S.tree.push({id:uid(), level:'year', area:'study', text:v, date:'', parent:null, done:false});
+    save(); render(); return;
+  }
+  if(act==='active-showall'){ ACT_SHOW_ALL = !ACT_SHOW_ALL; render(); return; }
+  if(act==='active-toggle'){
+    const cur = (S.active || []).slice();
+    const at = cur.indexOf(id);
+    if(at > -1) cur.splice(at,1); else cur.push(id);
+    S.active = cur;
+    save(); render(); return;
+  }
+  if(act==='sess-start-task'){
+    /* جلسة تركيز على مهمة بعينها: ▶ جنب المهمة، والطول اللي اختاره آخر مرة */
+    const tk = (S.tasks||[]).filter(function(x){ return x.id===id; })[0];
+    const node = tk ? nodeById(tk.goal) : null;
+    if(tk){
+      const len = parseInt(S.sessLen || '25', 10);
+      S.sess = {topic:tk.name, start:Date.now(), i:0, plan:isFinite(len)?len:25, dist:0, task:tk.id, goal:(node?node.id:'')};
+      save(); TAB='session'; PAGE=null; render(); return;
+    }
+    return;
+  }
+  if(act==='sess-len'){
+    /* بيغيّر طول الجلسة الشغالة، والاختيار بيفضل محفوظ للجلسة اللي بعدها */
+    const v = String(id||'25');
+    S.sessLen = v;
+    if(S.sess){ S.sess.plan = parseInt(v,10) || 0; }
+    save(); render(); return;
+  }
   if(act==='sess-start'){
     const inp = document.getElementById('sessTopic');
     const t = inp ? (inp.value||'').trim() : '';
     if(!t) return;
     const pl = document.getElementById('sessPlan');
-    S.sess = {topic:t, start:Date.now(), i:0, plan: pl ? parseInt(pl.value||'0',10) : 0, dist:0};
+    const lenSel = pl ? parseInt(pl.value||'0',10) : 25;
+    S.sessLen = String(isFinite(lenSel) ? lenSel : 25);
+    S.sess = {topic:t, start:Date.now(), i:0, plan:isFinite(lenSel)?lenSel:25, dist:0};
     save(); render(); return;
   }
   if(act==='sess-next'){ if(S.sess){ S.sess.i = (S.sess.i||0) + 1; save(); render(); } return; }
@@ -4924,7 +5354,8 @@ function offlineHasData(){
   try{
     const raw = localStorage.getItem(KEY);
     if(!raw) return false;
-    return stateWeight(JSON.parse(raw)) > 0;
+    const o = JSON.parse(raw);
+    return stateWeight(o) > 0;
   }catch(e){ return false; }
 }
 function offlineOpen(){
@@ -4932,7 +5363,7 @@ function offlineOpen(){
   if(!offlineHasData()) return false;
   let seen = '';
   try{ seen = localStorage.getItem('hayaty.lastuser') || ''; }catch(e){}
-  if(!seen) return false; /* متسجلش دخول على الجهاز ده قبل كده */
+  if(!seen) return false; /* متسجلش دخول على الجهاز ده قبل كده: نسأله يدخل */
   OFFLINE_MODE = true;
   window.AUTH_GATE = 'ready';
   render();
@@ -4956,14 +5387,14 @@ function fbBoot(){
   let settled = false;
   setTimeout(function(){
     if(settled) return;
-    if(offlineOpen()) return;
+    if(offlineOpen()) return; /* النت مقطوع وعنده بيانات: بيفتح عليها */
     if(window.AUTH_GATE !== 'ready'){ window.AUTH_GATE = 'signin'; render(); }
   }, 6000);
   FBA.auth().onAuthStateChanged(function(u){
     settled = true;
     FBUSER = u || null;
     if(!u){
-      if(offlineOpen()) return;
+      if(offlineOpen()) return; /* بدون نت وعنده بيانات ودخل قبل كده */
       window.AUTH_GATE = 'signin'; window.AUTH_MODE = 'signin'; render(); return;
     }
     try{ localStorage.setItem('hayaty.lastuser', u.uid || '1'); }catch(e){}
