@@ -79,7 +79,7 @@ EMPTY = r"""
   TAB='today'; PAGE=null; render();
   var txt=document.getElementById('view').textContent||'';
   ok('يوم فاضي بيقول مفيش حاجة مستحقة', txt.indexOf('مفيش حاجة مستحقة النهارده')>-1, txt.slice(0,160));
-  ok('والأسبوع بيقول مفيش حاجة مش صفر', txt.indexOf('الأسبوع ده: مفيش حاجة مستحقة')>-1, txt.slice(0,240));
+  ok('والأسبوع بيقول مفيش حاجة مش صفر', txt.indexOf('مفيش حاجة مستحقة الأسبوع ده')>-1, txt.slice(0,240));
   ok('مفيش أصفار مزيفة', txt.indexOf('٠ من ٠')===-1, '٠ من ٠');
   done();
 })();
