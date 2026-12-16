@@ -56,6 +56,9 @@
   .doc-title { font-size: 34pt; line-height: 1.18; max-width: none; }
   .doc-pre { font-size: 10.5pt; }
   .doc-kicker { font-size: 9.5pt; }
+  /* سطر الحلقة بيفضل مع عنوان المحور اللي تحته، مش يتقطع لوحده في آخر صفحة */
+  .doc-kicker { break-after: avoid; page-break-after: avoid; break-inside: avoid; }
+  .doc-kicker + .doc-title, .doc-kicker + h2, .doc-kicker + h3 { break-before: avoid; page-break-before: avoid; }
   .doc-lead { font-size: 13pt; }
   .doc-lede { font-size: 11.5pt; }
   .doc-meta { font-size: 9.5pt; }
