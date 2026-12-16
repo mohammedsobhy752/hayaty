@@ -67,6 +67,14 @@
 
   function block(camp, b) {
     var t = b && b.type;
+    if (t === 'para') t = 'paragraph';
+    if (t === 'quote') {
+      return '<figure class="cp-quote"><blockquote>' + esc(b.text) + '</blockquote>' +
+        (b.source ? '<figcaption>' + esc(b.source) + '</figcaption>' : '') + '</figure>';
+    }
+    if (t === 'note') {
+      return '<p class="doc-note">' + (b.title ? '<b>' + esc(b.title) + '</b> ' : '') + esc(b.text) + '</p>';
+    }
     if (t === 'paragraph') {
       return '<p class="cp-para' + (b.lead ? ' lead' : '') + '">' + esc(b.text) + '</p>' + sourceChips(camp, b.sources);
     }
@@ -133,8 +141,8 @@
         var line = s ? sourceLine(s) : String(id || '');
         var url = s && s.url ? s.url : '';
         h4 += '<div class="cp-src"><span class="cp-srcn">' + arNum(i + 1) + '</span>' +
-          '<div class="cp-srcbody"><div dir="ltr" class="cp-srcline">' + esc(line) + '</div>' +
-          (url ? '<a dir="ltr" class="cp-srcurl" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(url) + '</a>' : '') +
+          '<div class="cp-srcbody"><div dir="' + dirOf(line) + '" class="cp-srcline">' + esc(line) + '</div>' +
+          (url ? '<a dir="' + dirOf(url) + '" class="cp-srcurl" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(url) + '</a>' : '') +
           '</div></div>';
       });
       return h4 + '</div>';
@@ -202,11 +210,25 @@
     return inApp ? 'href="#" data-toc="sec-' + esc(id) + '"' : 'href="#sec-' + esc(id) + '"';
   }
   /* «٣ حلقات» مش «٣ حلقة»: الجمع بيتظبط على العدد */
+  var PLURALS = { 'حلقة': 'حلقات', 'محور': 'محاور', 'فكرة': 'أفكار', 'خطوة': 'خطوات', 'درس': 'دروس' };
   function unitWord(n, unit) {
-    if (unit === 'محور') return (n === 2 || (n >= 3 && n <= 10)) ? 'محاور' : 'محور';
-    if (unit !== 'حلقة') return unit || 'أقسام';
-    return (n === 2 || (n >= 3 && n <= 10)) ? 'حلقات' : 'حلقة';
+    unit = unit || 'أقسام';
+    var pl = PLURALS[unit];
+    if (!pl) return unit;
+    return (n === 2 || (n >= 3 && n <= 10)) ? pl : unit;
   }
+  /* الفكرة ممكن تيجي سطرين: سطر أول في العنوان وسطر تاني تحته */
+  function titleLines(sec) {
+    var parts = String(sec.title == null ? '' : sec.title).split('\n').filter(function (x) { return String(x).trim() !== ''; });
+    if (sec.title2) parts.push(sec.title2);
+    if (!parts.length) return '';
+    var out = esc(parts[0]);
+    for (var i = 1; i < parts.length; i++) out += '<span class="t2">' + esc(parts[i]) + '</span>';
+    return out;
+  }
+  function hasArabic(t) { return /[\u0600-\u06FF]/.test(String(t || '')); }
+  function dirOf(t) { return hasArabic(t) ? 'rtl' : 'ltr'; }
+  function tagChip(t) { return t ? '<span class="doc-tag">' + esc(t) + '</span>' : ''; }
   /* كمبين المحاور: الوحدة «محور»، ومفيش «نقطة بدليل» لأنه نصوص مش بلوكات دليل */
   function isThemes(camp) { return camp && camp.shape === 'themes'; }
   function campUnit(camp) { return camp.unit || (isThemes(camp) ? 'محور' : ''); }
@@ -232,6 +254,12 @@
     })(camp.sections);
     return claims || callouts;
   }
+  /* الأفكار = سطور الفهرس اللي جوه كل حلقة */
+  function countIdeas(camp) {
+    var n = 0;
+    (camp.sections || []).forEach(function (s) { if (Array.isArray(s.ideas)) n += s.ideas.length; });
+    return n;
+  }
   function countSources(camp) {
     var n = Array.isArray(camp.sources) ? camp.sources.length : 0;
     (camp.sections || []).forEach(function (s) { if (Array.isArray(s.sources)) n += s.sources.length; });
@@ -248,15 +276,42 @@
       sections: (camp.sections || []).length,
       claims: countClaims(camp),
       sources: countSources(camp),
+      ideas: countIdeas(camp),
       minutes: countMinutes(camp)
     };
   }
   function byOrder(a, b) { return (a.order || 0) - (b.order || 0); }
   function subSections(sec) { return (sec && sec.sections ? sec.sections.slice().sort(byOrder) : []); }
+  /* سطور الأفكار: رقم + طاج + الفكرة، وتحتها جملة الشرح بسطر رمادي */
+  function ideaRows(sec, inApp) {
+    var out = '<ol class="toc-ideas">';
+    (sec.ideas || []).forEach(function (it, i) {
+      var href = it.id ? ' ' + tocHref(it.id, inApp) : '';
+      out += '<li>' + (it.id ? '<a' + href + '>' : '<span class="toc-row">') +
+        '<span class="toc-n">' + arNum(it.n || i + 1) + '</span>' + tagChip(it.tag) +
+        '<span class="toc-idea"><b>' + esc(it.title || '') + '</b>' +
+        (it.gloss ? '<span class="toc-gloss">' + esc(it.gloss) + '</span>' : '') + '</span>' +
+        (it.id ? '</a>' : '</span>') + '</li>';
+    });
+    return out + '</ol>';
+  }
   function tocHtml(secs, inApp) {
     if (!secs.length) return '';
-    var out = '<nav class="doc-toc" aria-label="المحتويات"><p class="toc-h">المحتويات</p><ol>';
-    secs.forEach(function (s) {
+    /* الفكرة المكتوبة كاملة بتظهر في الفهرس على سطر الفكرة نفسها، مش سطر تاني */
+    var linked = {};
+    secs.forEach(function (s) { (s.ideas || []).forEach(function (it) { if (it.id) linked[it.id] = 1; }); });
+    var rows = secs.filter(function (s) { return !linked[s.id]; });
+    var anyIdeas = secs.some(function (s) { return (s.ideas || []).length; });
+    var out = '<nav class="doc-toc' + (anyIdeas ? ' with-ideas' : '') + '" aria-label="المحتويات">' +
+      (anyIdeas ? '' : '<p class="toc-h">المحتويات</p>') + '<ol>';
+    rows.forEach(function (s) {
+      if ((s.ideas || []).length) {
+        out += '<li class="toc-group">' +
+          (s.from ? '<p class="toc-from">' + esc(s.from) + '</p>' : '') +
+          '<h3 class="toc-gt">' + esc(pick(s.toc_title, s.title)) + '</h3>' +
+          ideaRows(s, inApp) + '</li>';
+        return;
+      }
       out += '<li><a ' + tocHref(s.id, inApp) + '><span class="toc-n">' + arNum(s.order || 0) + '</span><span class="toc-t">' + esc(s.title) + '</span></a>';
       var subs = subSections(s);
       if (subs.length) {
@@ -279,6 +334,7 @@
     var h = '<article class="doc">';
     h += '<header class="doc-head">';
     if (camp.kicker) h += '<p class="doc-kicker">' + esc(camp.kicker) + '</p>';
+    if (camp.preline) h += '<p class="doc-pre">' + esc(camp.preline) + '</p>';
     h += '<h1 class="doc-title">' + esc(camp.title) + '</h1>';
     var lead = pick(camp.subtitle, '', '');
     if (lead) h += '<p class="doc-lead">' + esc(lead) + '</p>';
@@ -286,7 +342,8 @@
     var n = counts(camp);
     var bits = [];
     if (n.minutes) bits.push(arNum(n.minutes) + ' ' + minuteWord(n.minutes) + ' قراية');
-    bits.push(arNum(secs.length) + ' ' + unitWord(secs.length, campUnit(camp)));
+    var shown = (isThemes(camp) && n.ideas) ? n.ideas : secs.length;
+    bits.push(arNum(shown) + ' ' + unitWord(shown, campUnit(camp)));
     if (n.sources) bits.push(arNum(n.sources) + ' مصدر');
     h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
     var pdfHref = (camp.pdf === null) ? '' : (camp.pdf || opts.pdf);
@@ -303,13 +360,23 @@
       return reviewBlock(host);
     }
     function isMeasure(x) { return !!x && (x.id === 'measure' || /بيتقاس/.test(String(x.title || ''))); }
-    secs.forEach(function (sec, si) {
+    /* قسم فيه أفكار ومفيش متن = سطور الفهرس بس، مش قسم في النص */
+    var bodySecs = secs.filter(function (s) {
+      return !((s.ideas && s.ideas.length) && !(s.blocks && s.blocks.length) && !subSections(s).length);
+    });
+    bodySecs.forEach(function (sec, si) {
       /* القسم ممكن يكون حلقة كاملة جواه أقسامها: بنرسمها متداخلة بترتيبها،
          والمصادر بتتحل من مصادر الحلقة نفسها مش من الكمبين كله. */
       var ctx = (sec.sources && sec.sources.length) ? { sources: sec.sources } : camp;
-      h += '<section class="doc-sec' + (si === 0 ? ' doc-sec-first' : '') + (sec.major ? ' doc-sec-major' : '') + '" id="sec-' + esc(sec.id) + '">';
-      h += '<div class="sec-head"><span class="sec-n">' + arNum(sec.order || 0) + '</span><h2>' + esc(sec.title) + '</h2></div>';
-      if (sec.kicker) h += '<p class="doc-kicker">' + esc(sec.kicker) + '</p>';
+      var themes = isThemes(camp);
+      h += '<section class="doc-sec' + (si === 0 ? ' doc-sec-first' : '') + (sec.major ? ' doc-sec-major' : '') + (themes ? ' doc-sec-theme' : '') + '" id="sec-' + esc(sec.id) + '">';
+      if (themes && (sec.kicker || sec.tag)) {
+        h += '<p class="doc-kicker">' + (sec.kicker ? '<span>' + esc(sec.kicker) + '</span>' : '') + tagChip(sec.tag) + '</p>';
+      }
+      h += '<div class="sec-head' + (themes ? ' theme' : '') + '">' +
+        (themes ? '' : '<span class="sec-n">' + arNum(sec.order || 0) + '</span>') +
+        '<h2>' + titleLines(sec) + '</h2></div>';
+      if (!themes && sec.kicker) h += '<p class="doc-kicker">' + esc(sec.kicker) + '</p>';
       if (sec.hook) h += '<p class="doc-hook">' + esc(sec.hook) + '</p>';
       var slead = pick(sec.subtitle, '');
       if (slead) h += '<p class="doc-lead">' + esc(slead) + '</p>';
@@ -336,6 +403,16 @@
       if (sec.safety_note) h += '<p class="doc-note"><b>قبل ما تبدأ</b> ' + esc(sec.safety_note) + '</p>';
       h += '</section>';
     });
+    /* صفحة آخر الملف (المصادر): قسم كبير بعنوانه، القايمة مرة واحدة */
+    if (camp.tail) {
+      var tl = camp.tail;
+      h += '<section class="doc-sec doc-sec-major" id="sec-' + esc(tl.id || 'tail') + '">';
+      if (tl.kicker) h += '<p class="doc-kicker">' + esc(tl.kicker) + '</p>';
+      h += '<div class="sec-head' + (isThemes(camp) ? ' theme' : '') + '"><h2>' + esc(tl.title || '') + '</h2></div>';
+      (tl.blocks || []).forEach(function (b) { h += block(camp, b); });
+      if (tl.note) h += '<p class="doc-note">' + esc(tl.note) + '</p>';
+      h += '</section>';
+    }
     /* بلوكات على مستوى الكمبين كله: قايمة المصادر مرة واحدة في الآخر */
     (camp.blocks || []).forEach(function (b) { h += block(camp, b); });
     /* لو مفيش قسم اتسمى «اللي بيتقاس»، المراجعة بتتحط في الآخر بدل ما تختفي في صمت */
@@ -351,9 +428,10 @@
     var slug = esc(camp.slug);
     var n = counts(camp);
     var sub = pick(camp.hook, camp.subtitle, '');
+    var shown = (isThemes(camp) && n.ideas) ? n.ideas : n.sections;
     var metaLine = isThemes(camp)
-      ? arNum(n.sections) + ' ' + esc(unitWord(n.sections, campUnit(camp))) + (n.sources ? ' · ' + arNum(n.sources) + ' مصدر' : '')
-      : arNum(n.sections) + ' ' + esc(unitWord(n.sections, campUnit(camp))) + ' · ' + arNum(n.claims) + ' نقطة بدليل · ' + arNum(n.sources) + ' مصدر';
+      ? arNum(shown) + ' ' + esc(unitWord(shown, campUnit(camp))) + (n.sources ? ' · ' + arNum(n.sources) + ' مصدر' : '')
+      : arNum(shown) + ' ' + esc(unitWord(shown, campUnit(camp))) + ' · ' + arNum(n.claims) + ' نقطة بدليل · ' + arNum(n.sources) + ' مصدر';
     return '<div class="lcard cp-card" data-act="open-camp" data-id="' + slug + '">' +
       '<button class="lopen" data-act="open-camp" data-id="' + slug + '">' +
       '<b>' + esc(camp.title || camp.kicker) + '</b>' +
