@@ -125,7 +125,7 @@
       return h3 + '</div>';
     }
     if (t === 'source_list') {
-      var ids = b.source_ids || b.sources || [];
+      var ids = b.source_ids || b.sources || (camp.sources || []);
       var h4 = '<div class="cp-sources">';
       ids.forEach(function (item, i) {
         var id = (typeof item === 'string') ? item : (item && item.id);
@@ -203,9 +203,13 @@
   }
   /* «٣ حلقات» مش «٣ حلقة»: الجمع بيتظبط على العدد */
   function unitWord(n, unit) {
+    if (unit === 'محور') return (n === 2 || (n >= 3 && n <= 10)) ? 'محاور' : 'محور';
     if (unit !== 'حلقة') return unit || 'أقسام';
     return (n === 2 || (n >= 3 && n <= 10)) ? 'حلقات' : 'حلقة';
   }
+  /* كمبين المحاور: الوحدة «محور»، ومفيش «نقطة بدليل» لأنه نصوص مش بلوكات دليل */
+  function isThemes(camp) { return camp && camp.shape === 'themes'; }
+  function campUnit(camp) { return camp.unit || (isThemes(camp) ? 'محور' : ''); }
   /* «١١ دقيقة» مش «١١ دقايق»: الجمع بيتظبط على العدد زي الوحدة */
   function minuteWord(n) {
     n = Number(n) || 0;
@@ -282,7 +286,7 @@
     var n = counts(camp);
     var bits = [];
     if (n.minutes) bits.push(arNum(n.minutes) + ' ' + minuteWord(n.minutes) + ' قراية');
-    bits.push(arNum(secs.length) + ' ' + unitWord(secs.length, camp.unit));
+    bits.push(arNum(secs.length) + ' ' + unitWord(secs.length, campUnit(camp)));
     if (n.sources) bits.push(arNum(n.sources) + ' مصدر');
     h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
     var pdfHref = (camp.pdf === null) ? '' : (camp.pdf || opts.pdf);
@@ -299,11 +303,11 @@
       return reviewBlock(host);
     }
     function isMeasure(x) { return !!x && (x.id === 'measure' || /بيتقاس/.test(String(x.title || ''))); }
-    secs.forEach(function (sec) {
+    secs.forEach(function (sec, si) {
       /* القسم ممكن يكون حلقة كاملة جواه أقسامها: بنرسمها متداخلة بترتيبها،
          والمصادر بتتحل من مصادر الحلقة نفسها مش من الكمبين كله. */
       var ctx = (sec.sources && sec.sources.length) ? { sources: sec.sources } : camp;
-      h += '<section class="doc-sec" id="sec-' + esc(sec.id) + '">';
+      h += '<section class="doc-sec' + (si === 0 ? ' doc-sec-first' : '') + (sec.major ? ' doc-sec-major' : '') + '" id="sec-' + esc(sec.id) + '">';
       h += '<div class="sec-head"><span class="sec-n">' + arNum(sec.order || 0) + '</span><h2>' + esc(sec.title) + '</h2></div>';
       if (sec.kicker) h += '<p class="doc-kicker">' + esc(sec.kicker) + '</p>';
       if (sec.hook) h += '<p class="doc-hook">' + esc(sec.hook) + '</p>';
@@ -332,6 +336,8 @@
       if (sec.safety_note) h += '<p class="doc-note"><b>قبل ما تبدأ</b> ' + esc(sec.safety_note) + '</p>';
       h += '</section>';
     });
+    /* بلوكات على مستوى الكمبين كله: قايمة المصادر مرة واحدة في الآخر */
+    (camp.blocks || []).forEach(function (b) { h += block(camp, b); });
     /* لو مفيش قسم اتسمى «اللي بيتقاس»، المراجعة بتتحط في الآخر بدل ما تختفي في صمت */
     var reviewInSection = reviewDone;
     h += reviewHtml(camp);
@@ -345,13 +351,16 @@
     var slug = esc(camp.slug);
     var n = counts(camp);
     var sub = pick(camp.hook, camp.subtitle, '');
+    var metaLine = isThemes(camp)
+      ? arNum(n.sections) + ' ' + esc(unitWord(n.sections, campUnit(camp))) + (n.sources ? ' · ' + arNum(n.sources) + ' مصدر' : '')
+      : arNum(n.sections) + ' ' + esc(unitWord(n.sections, campUnit(camp))) + ' · ' + arNum(n.claims) + ' نقطة بدليل · ' + arNum(n.sources) + ' مصدر';
     return '<div class="lcard cp-card" data-act="open-camp" data-id="' + slug + '">' +
       '<button class="lopen" data-act="open-camp" data-id="' + slug + '">' +
       '<b>' + esc(camp.title || camp.kicker) + '</b>' +
       '<span class="ltag">' + arNum(n.minutes) + ' ' + minuteWord(n.minutes) + '</span></button>' +
       (sub ? '<p class="cp-cardsub">' + esc(sub) + '</p>' : '') +
-      '<p class="cp-cardmeta">' + arNum(n.sections) + ' ' + esc(unitWord(n.sections, camp.unit)) + ' · ' + arNum(n.claims) + ' نقطة بدليل · ' + arNum(n.sources) + ' مصدر</p></div>';
+      '<p class="cp-cardmeta">' + metaLine + '</p></div>';
   }
 
-  window.CAMPAIGN = { page: page, card: card, esc: esc, arNum: arNum, counts: counts, minuteWord: minuteWord };
+  window.CAMPAIGN = { page: page, card: card, esc: esc, arNum: arNum, counts: counts, minuteWord: minuteWord, unitWord: unitWord };
 })();
