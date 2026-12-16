@@ -700,6 +700,82 @@ STANDARD = r"""
 })();
 """
 
+THEMES = r"""
+(function(){
+  function get(u){ return fetch(u, {cache:'no-store'}).then(function(r){ return r.json(); }); }
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[Number(d)]; }); }
+
+  /* أي نص في المتن فيه دقيقة أو «الدقيقة» = الشكل القديم اللي اترفض.
+     الشكل الجديد بيتكلم بالمحاور، والمصدر بيتسمى باسمه (سورة، آية / البخاري، رقم). */
+  var TIME_RE = /(^|[^\d])\d{1,2}:\d{2}(:\d{2})?([^\d]|$)/;
+  function walk(v, out){
+    if (typeof v === 'string') { if (TIME_RE.test(v) || v.indexOf('الدقيقة') > -1) out.push(v); return out; }
+    if (Object.prototype.toString.call(v) === '[object Array]') { v.forEach(function(x){ walk(x, out); }); return out; }
+    if (v && typeof v === 'object') { Object.keys(v).forEach(function(k){ walk(v[k], out); }); }
+    return out;
+  }
+  function textAudit(camp){
+    var hits = [];
+    (camp.sections || []).forEach(function(sec){ walk(sec, hits); });
+    (camp.blocks || []).forEach(function(b){ walk(b, hits); });
+    return hits;
+  }
+
+  ok('محور: ٣ محاور', window.CAMPAIGN.unitWord(3, 'محور') === 'محاور', window.CAMPAIGN.unitWord(3, 'محور'));
+  ok('ومحور: ١١ محور', window.CAMPAIGN.unitWord(11, 'محور') === 'محور', window.CAMPAIGN.unitWord(11, 'محور'));
+  ok('و٢ محاور', window.CAMPAIGN.unitWord(2, 'محور') === 'محاور', window.CAMPAIGN.unitWord(2, 'محور'));
+
+  var fixture = {
+    slug: 'themefixture', title: 'تجربة', kicker: 'كمبين · تجربة', shape: 'themes',
+    lede: 'محاور.',
+    sources: [ {id:'s1', label:'صحيح البخاري، ١'}, {id:'s2', label:'سورة الكهف، ١٠'} ],
+    blocks: [ {type:'source_list', title:'المصادر'} ],
+    sections: [
+      {id:'t1', order:1, title:'المحور الأول', hook:'من حلقة الغفلة مع أمجد سمير',
+       blocks:[ {type:'para', text:'فقرة أولى.'}, {type:'para', text:'فقرة تانية.'} ]},
+      {id:'t2', order:2, title:'المحور التاني', blocks:[ {type:'para', text:'فقرة.'} ]},
+      {id:'t3', order:3, title:'المحور التالت', blocks:[ {type:'para', text:'فقرة.'} ]}
+    ]
+  };
+
+  var card = window.CAMPAIGN.card(fixture);
+  ok('كارت المحاور: ٣ محاور · ٢ مصدر', card.indexOf(ar(3) + ' محاور · ' + ar(2) + ' مصدر') > -1, card);
+  ok('ومفيش «نقطة بدليل» في كارت المحاور', card.indexOf('نقطة بدليل') === -1, card);
+
+  var html = window.CAMPAIGN.page(fixture, {slug:'themefixture'});
+  ok('أول محور بعد الغلاف بيبدأ صفحة', html.indexOf('doc-sec doc-sec-first') > -1, '');
+  ok('والباقي بيمشي وراه مش صفحة صفحة', (html.match(/doc-sec-major/g) || []).length === 0, '');
+  ok('قايمة المصادر مرة واحدة على مستوى الكمبين', (html.match(/class="cp-src"/g) || []).length === 2, (html.match(/class="cp-src"/g) || []).length);
+  ok('وغلاف المحاور بيقول عدد المحاور', html.indexOf(ar(3) + ' محاور') > -1, '');
+  ok('وسطر المصدر تحت العنوان بالكلام مش برقم', html.indexOf('من حلقة الغفلة مع أمجد سمير') > -1, '');
+
+  ok('مدقّق الوقت بيمسك «الدقيقة 00:41:09»',
+     textAudit({sections:[{id:'x', blocks:[{type:'callout', tag:'الدقيقة 00:41:09', text:'كلام'}]}]}).length === 1, '');
+  ok('وبيمسك 12:30 في نص عادي',
+     textAudit({sections:[{id:'x', blocks:[{type:'para', text:'عند 12:30 قال'}]}]}).length === 1, '');
+  ok('وبيسيب النص النضيف',
+     textAudit({sections:[{id:'x', blocks:[{type:'para', text:'قال إن الإدمان مش إرادة.'}]}]}).length === 0, '');
+
+  return get('campaigns/index.json').then(function(idx){
+    return Promise.all(idx.map(function(it){ return get('campaigns/' + it.slug + '.json'); }));
+  }).then(function(camps){
+    var themes = camps.filter(function(c){ return c.shape === 'themes'; });
+    var hits = [];
+    themes.forEach(function(c){ textAudit(c).forEach(function(t){ hits.push(c.slug + ': ' + t.slice(0, 40)); }); });
+    ok('ومفيش ولا دقيقة في أي كمبين محاور منشور', hits.length === 0, hits.slice(0, 3).join(' | ') + ' (' + themes.length + ' كمبين)');
+    return fetch('print.css', {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(css){
+      var block = css.slice(css.indexOf('@media print'));
+      var secRule = (block.match(/\.doc-sec\s*\{[^}]*\}/) || [''])[0];
+      ok('الأقسام العادية مش بتاخد صفحة جديدة', secRule && secRule.indexOf('break-before') === -1, secRule);
+      ok('بس القسم الكبير بياخد', /\.doc-sec-first,\s*\.doc-sec-major\s*\{[^}]*break-before:\s*page/.test(block), '');
+      ok('وخط فاصل فوق عنوان المحور', secRule && /border-top/.test(secRule), '');
+      done();
+    });
+  }).catch(function(e){ ok('تحميل ملفات الكمبينز', false, String(e && e.message || e)); done(); });
+})();
+"""
+
 SUITES = [
     ('privacy', PRIVACY),
     ('numbers', NUMBERS),
@@ -728,4 +804,5 @@ SUITES = [
     ('camphash', CAMPHASH),
     ('taharror', TAHARORR),
     ('standard', STANDARD),
+    ('themes', THEMES),
 ]
