@@ -294,9 +294,9 @@
   function subSections(sec) { return (sec && sec.sections ? sec.sections.slice().sort(byOrder) : []); }
   /* سطور الأفكار: رقم + طاج + الفكرة، وتحتها جملة الشرح بسطر رمادي */
   function ideaRows(sec, inApp) {
-    /* ١١-١٦ فكرة بتقرب تخلص في صفحة واحدة: نضيّق المسافات بدل ما سطرين يفضلوا لوحدهم في صفحة */
+    /* ١١-٣٠ فكرة: نضيّق المسافات بدل ما كام سطر يفضلوا لوحدهم في صفحة فاضية */
     var ideaCount = (sec.ideas || []).length;
-    var out = '<ol class="toc-ideas' + ((ideaCount >= 11 && ideaCount <= 16) ? ' toc-tight' : '') + '">';
+    var out = '<ol class="toc-ideas' + ((ideaCount >= 11 && ideaCount <= 30) ? ' toc-tight' : '') + '">';
     (sec.ideas || []).forEach(function (it, i) {
       var href = it.id ? ' ' + tocHref(it.id, inApp) : '';
       out += '<li>' + (it.id ? '<a' + href + '>' : '<span class="toc-row">') +
