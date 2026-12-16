@@ -297,7 +297,7 @@
     /* ١١-٣٠ فكرة: نضيّق المسافات بدل ما كام سطر يفضلوا لوحدهم في صفحة فاضية */
     var ideaCount = (sec.ideas || []).length;
     var out = '<ol class="toc-ideas' + ((ideaCount >= 11 && ideaCount <= 30) ? ' toc-tight' : '') + '">';
-    var half = (ideaCount >= 21 && ideaCount <= 30) ? Math.ceil(ideaCount / 2) : 0;
+    var half = (ideaCount >= 21 && ideaCount <= 40) ? Math.ceil(ideaCount / 2) : 0;
     (sec.ideas || []).forEach(function (it, i) {
       var href = it.id ? ' ' + tocHref(it.id, inApp) : '';
       out += '<li' + ((half && i === half) ? ' class="toc-newpage"' : '') + '>' + (it.id ? '<a' + href + '>' : '<span class="toc-row">') +
