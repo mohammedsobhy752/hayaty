@@ -3,7 +3,31 @@
    بتتحوّل لورق أبيض بنص أسود وهوامش صفحات، وبنتشال منها حاجات الشاشة:
    زرار المشاركة، لينك تنزيل الـPDF، الشريط اللي فوق، ولينك التطبيق. */
 @media print {
-  @page { size: A4; margin: 18mm 16mm 20mm; }
+  /* أرقام الصفحات في هامش الورقة (أرقام عربية زي المتن)، واسم القسم على اليمين
+     جاي من @page المسمّاة اللي الريندرر بيولّدها لكل قسم. */
+  @counter-style arnum {
+    system: numeric;
+    symbols: "٠" "١" "٢" "٣" "٤" "٥" "٦" "٧" "٨" "٩";
+  }
+  @page {
+    size: A4;
+    margin: 18mm 16mm 20mm;
+    @bottom-left {
+      content: counter(page, arnum) " / " counter(pages, arnum);
+      font-family: "IBM Plex Sans Arabic", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #666;
+      vertical-align: top;
+      padding-top: 4mm;
+    }
+    @bottom-right {
+      font-family: "IBM Plex Sans Arabic", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #666;
+      vertical-align: top;
+      padding-top: 4mm;
+    }
+  }
 
   html, body { background: #fff !important; }
   body { color: #111; }
