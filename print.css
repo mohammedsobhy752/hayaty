@@ -41,7 +41,12 @@
   .cp-callout p, .cp-claim h4, .cp-habit b, .cp-srcline { color: #111 !important; }
   .cp-strength { border: 1px solid #bbb; color: #333 !important; }
   .cp-chip { border: 1px solid #ccc; color: #444 !important; }
-  .cp-srcurl { color: #3a3a8a !important; }
+  /* لينكات المصادر بنص عادي في الورق، مش زرقا ومسطّرة */
+  .cp-srcurl { color: #333 !important; text-decoration: none !important; }
+  a[href] { color: #333 !important; text-decoration: none !important; }
+  /* الفيجَرز مش بتتطبع: لوح أسود على ورق أبيض أوحش من مفيش. التطبيق بيفضل فيه */
+  .doc-fig, .doc-nums { display: none !important; }
+  .doc-foot { color: #666 !important; border-top: 1px solid #d8d8d8; padding-top: 8px; }
   .doc-note { border-top: 1px solid #d8d8d8; color: #444 !important; }
   .doc-toc { border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; margin-top: 22px; }
   /* فهرس عمود واحد: الحلقة وتحتها أقسامها */
