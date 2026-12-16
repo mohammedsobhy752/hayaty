@@ -3942,6 +3942,8 @@ function applyHash(){
   if(parts[1]){
     const m = /^([a-z]+)-(.+)$/.exec(parts[1]);
     if(m) PAGE = {kind:m[1], id:decodeURIComponent(m[2])};
+    /* لينك الكمبين بيتكتب بالاسم زي ما هو: #/campaigns/ghafla */
+    else if(parts[0] === 'campaigns') PAGE = {kind:'camp', id:decodeURIComponent(parts[1])};
   }
 }
 function setHash(){
