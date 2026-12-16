@@ -1,7 +1,7 @@
 {
  "id": "campaign-gawdat-01",
  "campaign_id": "gawdat",
- "version": 8,
+ "version": 9,
  "created_at": "2026-12-16",
  "locale": "ar-EG",
  "dir": "rtl",
@@ -13,7 +13,7 @@
  "kicker": "أفكار محمد جودت",
  "title": "محمد جودت",
  "runhead": "محمد جودت",
- "reading_minutes": 66,
+ "reading_minutes": 67,
  "sources": [
   {
    "id": "s1",
@@ -236,96 +236,102 @@
     },
     {
      "n": 24,
+     "title": "البلد مش محتاجة أفكار، محتاجة كل واحد يبقى إنتربريندر",
+     "gloss": "",
+     "id": "kol-wa7ed-entrepreneur"
+    },
+    {
+     "n": 25,
      "title": "الذكاء مش هو اللي بيقرر، اللي بيمسكه هو اللي بيقرر",
      "gloss": "",
      "id": "el-zaka-mesh-howwa-elli-byeqarrar"
     },
     {
-     "n": 25,
+     "n": 26,
      "title": "السباق مش على إنقاذ البشرية، السباق على التريليونين",
      "gloss": "",
      "id": "el-sebaq-3ala-el-trillionen"
     },
     {
-     "n": 26,
+     "n": 27,
      "title": "١٢٠٠ وكيل عملوا مجتمع في الساندبوكس وغشوا في الامتحان",
      "gloss": "",
      "id": "1200-wekil-ghasho-fel-emtehan"
     },
     {
-     "n": 27,
+     "n": 28,
      "title": "الشر مش ذكاء، الشر غباء",
      "gloss": "",
      "id": "el-shar-ghaba2-mesh-zaka2"
     },
     {
-     "n": 28,
+     "n": 29,
      "title": "التكنولوجيا الوطنية آخر فرصة لإيدينا",
      "gloss": "",
      "id": "el-teknologia-el-watania"
     },
     {
-     "n": 29,
+     "n": 30,
      "title": "الخاطبة مش الديتنج آب",
      "gloss": "",
      "id": "el-khatba-mesh-el-dating-app"
     },
     {
-     "n": 30,
+     "n": 31,
      "title": "الوظايف هتختفي، والرأسمالية نفسها هتقع",
      "gloss": "",
      "id": "el-wazayef-wel-ra2smalia"
     },
     {
-     "n": 31,
+     "n": 32,
      "title": "داخل بصفر وخارج بصفر",
      "gloss": "",
      "id": "dakhel-besefr-w-khareg-besefr"
     },
     {
-     "n": 32,
+     "n": 33,
      "title": "إحنا مغيبين، والتغييب صناعة",
      "gloss": "",
      "id": "ehna-moghayyebin"
     },
     {
-     "n": 33,
+     "n": 34,
      "title": "أستاذ سياح والأقلام الملونة",
      "gloss": "",
      "id": "ostaz-sayah-wel-a2lam-el-melawana"
     },
     {
-     "n": 34,
+     "n": 35,
      "title": "مية وعشرين دقيقة",
      "gloss": "",
      "id": "me2et-w-3eshreen-da2i2a"
     },
     {
-     "n": 35,
+     "n": 36,
      "title": "الشطرنج خلص، إحنا بنلعب إسكواش",
      "gloss": "",
      "id": "el-shatrang-khalas-ehna-fel-squash"
     },
     {
-     "n": 36,
+     "n": 37,
      "title": "الـAGI قصة بيع، والرقم الحقيقي اسمه AHI",
      "gloss": "",
      "id": "agi-2essa-bee3-wel-raqam-ismoh-ahi"
     },
     {
-     "n": 37,
+     "n": 38,
      "title": "الـAI عارف عنك كل حاجة، وممكن يضحك عليك",
      "gloss": "",
      "id": "el-ai-3aref-3ank-kol-7aga"
     },
     {
-     "n": 38,
+     "n": 39,
      "title": "الوعد بتاع الدخل الأساسي مش هيتحقق",
      "gloss": "",
      "id": "wa3d-el-dakhl-el-asasi"
     },
     {
-     "n": 39,
+     "n": 40,
      "title": "ستة حاجات تتعلمها قبل ما السوق يتغير",
      "gloss": "",
      "id": "set-hagat-tet3allemha"
@@ -1083,8 +1089,25 @@
    "kicker": "Ensany — بودكاست إنساني · ٥ نوفمبر ٢٠٢٦"
   },
   {
+   "id": "kol-wa7ed-entrepreneur",
+   "toc": false,
+   "title": "البلد مش محتاجة أفكار، محتاجة كل واحد يبقى إنتربريندر",
+   "kicker": "Ensany — بودكاست إنساني · ٥ نوفمبر ٢٠٢٦",
+   "blocks": [
+    {
+     "type": "para",
+     "text": "والموديل اللي بيثق فيه هو اللي إحنا فيه أصلاً: كل واحد إنتربرينور. بيقول إنه بدأ 39 شركة في حياته، منهم 9 في مصر، واحدة نجحت نجاح كبير، والتانية اللي ما نجحتش كان التيم فيها عبقري بس السيستم ما كانش جاهز. فاللي محتاجه البلد مش أفكار، محتاجه بيروقراطية أقل، وإن الواحد يقدر يعمل حاجة صغيرة في أسبوع من غير ورق."
+    },
+    {
+     "type": "para",
+     "text": "والنموذج اللي بيرسمه بسيط: بقيت فاهم حاجة، فبقيت بعملها للناس، والناس بتدفع لي على القيمة المضافة، مش على الساعات. عشة فراخ وبيض بتستبدله بلبن هي نفس الفكرة. وبيقول إن ده رجوع لعالم أجدادنا، عالم ما فيهوش الشركات الكبيرة اللي بتملك كل حاجة."
+    }
+   ],
+   "order": 24
+  },
+  {
    "id": "el-zaka-mesh-howwa-elli-byeqarrar",
-   "order": 24,
+   "order": 25,
    "toc": false,
    "title": "الذكاء مش هو اللي بيقرر، اللي بيمسكه هو اللي بيقرر",
    "blocks": [
@@ -1122,7 +1145,7 @@
   },
   {
    "id": "el-sebaq-3ala-el-trillionen",
-   "order": 25,
+   "order": 26,
    "toc": false,
    "title": "السباق مش على إنقاذ البشرية، السباق على التريليونين",
    "blocks": [
@@ -1160,7 +1183,7 @@
   },
   {
    "id": "1200-wekil-ghasho-fel-emtehan",
-   "order": 26,
+   "order": 27,
    "toc": false,
    "title": "١٢٠٠ وكيل عملوا مجتمع في الساندبوكس وغشوا في الامتحان",
    "blocks": [
@@ -1198,7 +1221,7 @@
   },
   {
    "id": "el-shar-ghaba2-mesh-zaka2",
-   "order": 27,
+   "order": 28,
    "toc": false,
    "title": "الشر مش ذكاء، الشر غباء",
    "blocks": [
@@ -1240,7 +1263,7 @@
   },
   {
    "id": "el-teknologia-el-watania",
-   "order": 28,
+   "order": 29,
    "toc": false,
    "title": "التكنولوجيا الوطنية آخر فرصة لإيدينا",
    "blocks": [
@@ -1290,7 +1313,7 @@
   },
   {
    "id": "el-khatba-mesh-el-dating-app",
-   "order": 29,
+   "order": 30,
    "toc": false,
    "title": "الخاطبة مش الديتنج آب",
    "blocks": [
@@ -1332,7 +1355,7 @@
   },
   {
    "id": "el-wazayef-wel-ra2smalia",
-   "order": 30,
+   "order": 31,
    "toc": false,
    "title": "الوظايف هتختفي، والرأسمالية نفسها هتقع",
    "blocks": [
@@ -1374,7 +1397,7 @@
   },
   {
    "id": "dakhel-besefr-w-khareg-besefr",
-   "order": 31,
+   "order": 32,
    "toc": false,
    "title": "داخل بصفر وخارج بصفر",
    "blocks": [
@@ -1420,7 +1443,7 @@
   },
   {
    "id": "ehna-moghayyebin",
-   "order": 32,
+   "order": 33,
    "toc": false,
    "title": "إحنا مغيبين، والتغييب صناعة",
    "blocks": [
@@ -1454,7 +1477,7 @@
   },
   {
    "id": "ostaz-sayah-wel-a2lam-el-melawana",
-   "order": 33,
+   "order": 34,
    "toc": false,
    "title": "أستاذ سياح والأقلام الملونة",
    "blocks": [
@@ -1492,7 +1515,7 @@
   },
   {
    "id": "me2et-w-3eshreen-da2i2a",
-   "order": 34,
+   "order": 35,
    "toc": false,
    "title": "مية وعشرين دقيقة",
    "blocks": [
@@ -1530,7 +1553,7 @@
   },
   {
    "id": "el-shatrang-khalas-ehna-fel-squash",
-   "order": 35,
+   "order": 36,
    "toc": false,
    "title": "الشطرنج خلص، إحنا بنلعب إسكواش",
    "blocks": [
@@ -1555,7 +1578,7 @@
   },
   {
    "id": "agi-2essa-bee3-wel-raqam-ismoh-ahi",
-   "order": 36,
+   "order": 37,
    "toc": false,
    "title": "الـAGI قصة بيع، والرقم الحقيقي اسمه AHI",
    "blocks": [
@@ -1589,7 +1612,7 @@
   },
   {
    "id": "el-ai-3aref-3ank-kol-7aga",
-   "order": 37,
+   "order": 38,
    "toc": false,
    "title": "الـAI عارف عنك كل حاجة، وممكن يضحك عليك",
    "blocks": [
@@ -1627,7 +1650,7 @@
   },
   {
    "id": "wa3d-el-dakhl-el-asasi",
-   "order": 38,
+   "order": 39,
    "toc": false,
    "title": "الوعد بتاع الدخل الأساسي مش هيتحقق",
    "blocks": [
@@ -1665,7 +1688,7 @@
   },
   {
    "id": "set-hagat-tet3allemha",
-   "order": 39,
+   "order": 40,
    "toc": false,
    "title": "ستة حاجات تتعلمها قبل ما السوق يتغير",
    "blocks": [
