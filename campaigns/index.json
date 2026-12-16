@@ -2,26 +2,18 @@
  {
   "slug": "sleep",
   "id": "campaign-sleep-01",
-  "title": "نومك مش محتاج تنظيم. محتاج نقطة ثابتة.",
-  "kicker": "كمبين ٠١ · النوم",
+  "title": "النوم",
+  "kicker": "كمبين · النوم",
   "subtitle": "ليه الصحيان في نفس الوقت كل يوم هو الحاجة الوحيدة اللي بتسحب الباقي وراها، وإيه اللي البحث بيقوله فعلاً في الحاجات التانية.",
-  "area": "body",
-  "reading_minutes": 9,
-  "sections": 5,
-  "claims": 10,
-  "sources": 23
+  "area": "body"
  },
  {
   "slug": "paths",
   "id": "campaign-02-path",
-  "title": "مفيش طريق مضمون.",
-  "kicker": "كمبين ٠٢ · الطريق",
+  "title": "الطريق",
+  "kicker": "كمبين · الطريق",
   "subtitle": "فيه حاجات بترفع الاحتمال.",
-  "area": "work",
-  "reading_minutes": 14,
-  "sections": 5,
-  "claims": 9,
-  "sources": 23
+  "area": "work"
  },
  {
   "slug": "taharror",
@@ -30,10 +22,6 @@
   "kicker": "سلسلة لازم تتحرر",
   "subtitle": "ست حلقات من فاهم، في كمبين واحد. الحلقة الأولى: التحرر من الغفلة.",
   "area": "salah",
-  "reading_minutes": 75,
-  "sections": 6,
-  "claims": 118,
-  "sources": 178,
   "unit": "حلقة"
  }
 ]
