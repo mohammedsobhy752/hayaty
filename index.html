@@ -1155,7 +1155,7 @@ function areaFocusGoal(areaId){
 const REPEATS = [
   {id:'daily',  label:'كل يوم'},
   {id:'every2', label:'كل يومين'},
-  {id:'every3', label:'كل 3 أيام'},
+  {id:'every3', label:'كل ٣ أيام'},
   {id:'weekly', label:'كل أسبوع'},
   {id:'days',   label:'أيام محددة'},
   {id:'once',   label:'مرة واحدة'}
@@ -1426,7 +1426,7 @@ function treeRow(n, depth){
   h += '</div>';
   if(n.level==='quarter'){
     const ms = monthsUnder(n.id);
-    if(ms.length) h += '<div class="mstrip">'+ms.map(m=>'<span class="mchip">'+m.name+' '+m.done+'/'+m.total+'</span>').join('')+'</div>';
+    if(ms.length) h += '<div class="mstrip">'+ms.map(m=>'<span class="mchip">'+m.name+' · '+ard(m.done)+' من '+ard(m.total)+'</span>').join('')+'</div>';
   }
   if(ADD_UNDER === n.id) h += addBox(n.id, childLevel(n.level));
   if(ADD_PIECE === n.id) h += pieceBox(n.id);
@@ -3035,7 +3035,7 @@ function personalityRead(){
   if(zeroDays.length>=2){
     obs.push({
       text:'فيه أيام بتعدي من غير أي إنجاز، رغم إن كان فيها حاجات مستحقة.',
-      ev: zeroDays.slice(-3).map(x=>({date:x.date, phrase:x.st.due+' مستحق · 0 منجز'})),
+      ev: zeroDays.slice(-3).map(x=>({date:x.date, phrase:ard(x.st.due)+' مستحق · ٠ منجز'})),
       count: zeroDays.length
     });
   }
@@ -3052,7 +3052,7 @@ function personalityRead(){
     const worst = wdKeys.map(k=>({k:Number(k), pct:Math.round(wd[k].done/wd[k].due*100), n:wd[k].n})).sort((a,b)=>a.pct-b.pct)[0];
     obs.push({
       text:'أضعف يوم في أسبوعك: '+DAY_NAMES[worst.k]+' ('+ard(worst.pct)+'٪ من المستحق).',
-      ev: [{date: days[days.length-1], phrase:'محسوب من '+worst.n+' يوم '+DAY_NAMES[worst.k]+' في آخر 30 يوم'}],
+      ev: [{date: days[days.length-1], phrase:'محسوب من '+ard(worst.n)+' يوم '+DAY_NAMES[worst.k]+' في آخر ٣٠ يوم'}],
       count: worst.n
     });
   }
