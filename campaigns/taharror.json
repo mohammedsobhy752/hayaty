@@ -657,7 +657,8 @@
      "campaign_id": "campaign-ghafla-01",
      "order": 4
     }
-   ]
+   ],
+   "major": true
   },
   {
    "id": "tafaha",
@@ -1366,7 +1367,8 @@
      "campaign_id": "campaign-taharrur-02",
      "order": 4
     }
-   ]
+   ],
+   "major": true
   },
   {
    "id": "qatee",
@@ -1983,7 +1985,8 @@
      "campaign_id": "campaign-lil-taharror-03",
      "order": 4
     }
-   ]
+   ],
+   "major": true
   },
   {
    "id": "ada",
@@ -2634,7 +2637,8 @@
      "campaign_id": "campaign-taharrur-04",
      "order": 4
     }
-   ]
+   ],
+   "major": true
   },
   {
    "id": "tashattut",
@@ -3177,7 +3181,8 @@
      "campaign_id": "campaign-tahrur-p5",
      "order": 4
     }
-   ]
+   ],
+   "major": true
   },
   {
    "id": "tahayyuzat",
@@ -3902,7 +3907,8 @@
      "campaign_id": "campaign-taharrur",
      "order": 4
     }
-   ]
+   ],
+   "major": true
   }
  ],
  "unit": "حلقة",
