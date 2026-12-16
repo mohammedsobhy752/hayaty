@@ -78,9 +78,8 @@ EMPTY = r"""
   S.reading={book:'',target:20,pages:{}}; S.day.open=null; save();
   TAB='today'; PAGE=null; render();
   var txt=document.getElementById('view').textContent||'';
-  ok('يوم فاضي بيقول مفيش مهام', txt.indexOf('مفيش مهام')>-1, txt.slice(0,160));
-  ok('يوم فاضي بيقول مفيش عادات', txt.indexOf('مفيش عادات')>-1, txt.slice(0,160));
-  ok('حلقة الأسبوع بتقول — مش صفر', txt.indexOf('—')>-1, txt.slice(0,240));
+  ok('يوم فاضي بيقول مفيش حاجة مستحقة', txt.indexOf('مفيش حاجة مستحقة النهارده')>-1, txt.slice(0,160));
+  ok('والأسبوع بيقول مفيش حاجة مش صفر', txt.indexOf('الأسبوع ده: مفيش حاجة مستحقة')>-1, txt.slice(0,240));
   ok('مفيش أصفار مزيفة', txt.indexOf('٠ من ٠')===-1, '٠ من ٠');
   done();
 })();
@@ -262,8 +261,8 @@ BACKUP = r"""
   var dailies = snapsList().filter(function(x){ return !/\d{4}-\d{2}-01$/.test(x.date); }).length;
   ok('التقليم بيسيب ٧ أيام', dailies <= 7, dailies);
   ok('وسايب أول الشهر', snapsList().filter(function(x){ return /\d{4}-\d{2}-01$/.test(x.date); }).length >= 1, '');
-  TAB='today'; PAGE=null; render();
-  ok('الرئيسية فيها سطر النسخة', document.getElementById('view').textContent.indexOf('نسخة احتياطية') > -1, '');
+  TAB='more'; PAGE=null; render();
+  ok('صفحة كل الأدوات فيها سطر النسخة', document.getElementById('view').textContent.indexOf('نسخة احتياطية') > -1, '');
   done();
 })();
 """
@@ -282,7 +281,7 @@ REVIEW = r"""
   var sk = weekReviewSkeleton();
   ok('المراجعة فيها تلات أسئلة', (sk.match(/[١٢٣]\)/g) || []).length === 3, sk.slice(0, 60));
   ok('وفيها أرقامه في أول سطر', /مهمة|مهام/.test(sk) && /عادة|عادات/.test(sk), sk.slice(0, 40));
-  TAB = 'reports'; PAGE = null; render();
+  TAB = 'write'; PAGE = null; render();
   var ta = document.getElementById('rev-weekly');
   ok('الخانة بتفتح مليانة بالأسئلة', !!ta && ta.value.indexOf('إيه اللي اتحرك') > -1, ta ? ta.value.slice(0, 30) : 'none');
   ok('وفوقها شريط الأرقام', document.getElementById('view').textContent.indexOf('مصروف') > -1, '');
@@ -367,7 +366,7 @@ SLEEPLINK = r"""
   ok('والسطر بيقول الأرقام', /[٠-٩]/.test(sleepNextLine()) && sleepNextLine().indexOf('٪') > -1, sleepNextLine().slice(0, 40));
   S.sleep.log = {};
   ok('ومع بيانات قليلة بيطلب ٤ ليالي', sleepNextDay() === null && sleepNextLine().indexOf('٤') > -1, sleepNextLine().slice(0, 30));
-  TAB='today'; PAGE=null; render();
+  TAB='sleep'; PAGE=null; render();
   ok('والسطر ظاهر في كارت النوم', document.getElementById('view').textContent.indexOf('الليلة القصيرة') > -1 || document.getElementById('view').textContent.indexOf('ليالي') > -1, '');
   done();
 })();
@@ -396,7 +395,7 @@ MONTHCMP = r"""
   ok('الكارت فيه التلات أرقام', html.indexOf('عادات') > -1 && html.indexOf('مهام') > -1 && html.indexOf('مصروف') > -1, html.slice(0, 60));
   ok('ومكتوب بالأرقام العربي', html.indexOf('١٠٠٠') > -1 && html.indexOf('٤٠٠') > -1, html.slice(0, 80));
   TAB='today'; PAGE=null; render();
-  ok('والكارت على الرئيسية', document.getElementById('view').textContent.indexOf('مقابل اللي فات') > -1, '');
+  ok('والكارت مش على النهارده', document.getElementById('view').textContent.indexOf('مقابل اللي فات') === -1, '');
   done();
 })();
 """
@@ -466,28 +465,6 @@ WEEKTASKS = r"""
   /* مهمة لسه مبدأتش في الأسبوع ده */
   S.tasks.push({id:'tC', name:'بكرة', area:'study', repeat:{type:'daily'}, start: isoAfter(2), end:'', goal:'g'});
   ok('ومهمة لسه مبدأتش مش بتتحسب', weekNums().totT === 5, weekNums().totT);
-  done();
-})();
-"""
-
-GUIDESEARCH = r"""
-(function(){
-  /* خانة البحث في الدليل كانت بتفلتر سطور مش موجودة في الصفحة (كلها جوه صفحات
-     الأقسام)، فكل كتابة كانت بتطلع «مفيش سطر في الدليل فيه الكلمة دي». */
-  TAB='guide'; PAGE=null; render();
-  var inp=document.getElementById('guideSearch');
-  var list=document.getElementById('gList');
-  var box=document.getElementById('gResults');
-  var none=document.getElementById('gNoResult');
-  ok('الأقسام ظاهرة قبل ما يكتب', !!(inp && list && !list.hidden), '');
-  inp.value='التطبيق'; inp.dispatchEvent(new Event('input',{bubbles:true}));
-  ok('الكتابة بتعرض نتايج من كل الدليل', !!(box && !box.hidden && box.querySelectorAll('.grow').length > 0), box ? box.querySelectorAll('.grow').length : -1);
-  ok('وبتخفي قايمة الأقسام', !!(list && list.hidden), '');
-  ok('ومفيش رسالة «مفيش نتايج»', !!(none && none.hidden), '');
-  inp.value='ززززززز'; inp.dispatchEvent(new Event('input',{bubbles:true}));
-  ok('كلمة مش موجودة بتطلّع الرسالة', !!(none && !none.hidden && box && box.hidden), '');
-  inp.value=''; inp.dispatchEvent(new Event('input',{bubbles:true}));
-  ok('ومسح الكلمة بيرجّع الأقسام', !!(list && !list.hidden && box && box.hidden && none.hidden), '');
   done();
 })();
 """
@@ -863,8 +840,187 @@ ARCOUNT = r"""
 })();
 """
 
-SUITES = [
-    ('privacy', PRIVACY),
+
+RESTRUCTURE = r"""
+(function(){
+  /* الهيكل الجديد: أربع تابات على الشريط، وكل قديم ليه بيت جديد */
+  ok('الشريط أربع تابات', RAIL.map(function(x){return x.id;}).join(',') === 'today,plans,write,campaigns', RAIL.map(function(x){return x.id;}).join(','));
+  ok('وكل واحدة ليها صفحة', RAIL.every(function(x){ return typeof VIEWS[x.id] === 'function'; }), RAIL.map(function(x){return x.id;}).join(','));
+  var olds = ['goals','areas','study','topics','week','self','space','reports','time','guide'];
+  ok('كل عنوان قديم بيوصل لصفحة موجودة', olds.every(function(id){ return typeof VIEWS[realTab(id)] === 'function'; }), olds.map(function(id){ return id + '->' + realTab(id); }).join(' '));
+  /* شخصيتي فضلت لأنها عنده كويسة، بس في الأدراج مش على الشريط */
+  var gone = olds.filter(function(id){ return id !== 'self'; });
+  ok('ومفيش تاب قديم اسمه لسه على الشريط', gone.every(function(id){ return !RAIL.some(function(x){ return x.id === id; }) && !RAILTOOLS.some(function(x){ return x.id === id; }); }), '');
+  ok('وشخصيتي موجودة في الأدراج', RAILTOOLS.some(function(x){ return x.id === 'self'; }), '');
+  ok('والدليل مش موجود', typeof window.viewGuide === 'undefined' && !VIEWS.guide, typeof window.viewGuide);
+
+  /* كل قديم بيوصل لبيته */
+  goTab('goals');
+  ok('الأهداف بتفتح الخطط', TAB === 'plans', TAB);
+  goTab('areas');
+  ok('العادات بتفتح الخطط', TAB === 'plans', TAB);
+  goTab('topics');
+  ok('المواضيع بتفتح الخطط', TAB === 'plans', TAB);
+  goTab('space');
+  ok('المساحة الحرة بتفتح الكتابة', TAB === 'write', TAB);
+  goTab('reports');
+  ok('المراجعة بتفتح النهارده', TAB === 'today', TAB);
+  goTab('guide');
+  ok('الدليل بيوصل لكل الأدوات', TAB === 'more', TAB);
+
+  /* النهارده: مفيش داشبورد */
+  S = migrate(Object.assign(blank(), {}));
+  S.tree = [
+    {id:'y1', level:'year', area:'study', text:'خطة سنة', parent:null, done:false},
+    {id:'q1', level:'quarter', area:'study', text:'خطة ربع', parent:'y1', done:false},
+    {id:'w1', level:'week', area:'study', text:'خطة أسبوع', parent:'q1', done:false}
+  ];
+  S.habits = [{id:'h1', name:'عادة', area:'body', repeat:{type:'daily'}, start: isoAfter(-5), goal:'w1'}];
+  S.tasks = [{id:'t1', name:'مهمة', area:'study', start: iso(), repeat:{type:'once'}, goal:'w1'}];
+  save();
+  TAB='today'; PAGE=null; render();
+  var view = document.getElementById('view');
+  var txt = view.textContent || '';
+  ok('النهارده فيها المهمة', txt.indexOf('مهمة') > -1, txt.slice(0, 120));
+  ok('والعادة', txt.indexOf('عادة') > -1, '');
+  var rows = Array.prototype.slice.call(view.querySelectorAll('.item'));
+  var taskRow = rows.filter(function(r){ return r.textContent.indexOf('مهمة') > -1; })[0];
+  ok('وكل مهمة مكتوب تحتها خطتها', !!taskRow && taskRow.textContent.indexOf('تحت: خطة أسبوع') > -1, taskRow ? taskRow.textContent.slice(0, 60) : 'none');
+  ok('مفيش كروت أرقام على النهارده', txt.indexOf('نسبة أهداف السنة') === -1 && txt.indexOf('مقابل اللي فات') === -1 && txt.indexOf('أرقامك') === -1, '');
+  ok('ومفيش حكمة ولا عدّاد يوم', txt.indexOf('فاضل من يومك') === -1 && txt.indexOf('حكمة') === -1, '');
+  ok('ومفيش كارت نوم ولا قراية', txt.indexOf('الليلة القصيرة') === -1 && txt.indexOf('آخر صفحة') === -1, '');
+
+  /* مهمة من غير خطة لازم تتقال صريح */
+  S.tasks.push({id:'t2', name:'من غير خطة', area:'study', start: iso(), repeat:{type:'once'}, goal:''});
+  render();
+  var txt2 = document.getElementById('view').textContent || '';
+  ok('والمهمة اللي من غير خطة بتقول كده', txt2.indexOf('من غير خطة') > -1, '');
+
+  /* الخطط: كل حاجة شغال عليها في صفحة واحدة */
+  S.topics = [{id:'tp1', name:'موضوعي', why:'', method:'', progress:40, notes:''}];
+  S.study = [{id:'s1', subject:'مادتي', unit:'صفحات', target:100, done:40}];
+  S.plans = {}; S.plans[weekKey()] = 'خطة الأسبوع المكتوبة';
+  TAB='plans'; PAGE=null; render();
+  var pl = document.getElementById('view');
+  var ptxt = pl.textContent || '';
+  ok('الخطط فيها خطة السنة', ptxt.indexOf('خطة سنة') > -1, '');
+  ok('وفيها المواضيع', ptxt.indexOf('موضوعي') > -1, '');
+  ok('وفيها المواد', ptxt.indexOf('مادتي') > -1, '');
+  ok('وفيها العادات', ptxt.indexOf('عادة') > -1, '');
+  ok('وخطة الأسبوع بتتكتب هنا', !!document.getElementById('plan') && document.getElementById('plan').value === 'خطة الأسبوع المكتوبة', '');
+  ok('وتقدر تضيف عادة من هنا', !!document.querySelector('[data-act="add-habit"]'), '');
+  ok('وتضيف مهمة من النهارده', (function(){ TAB='today'; render(); return !!document.getElementById('taskGoal'); })(), '');
+
+  /* الكتابة: خواطر وأفكار ويوميات في قايمة واحدة */
+  S.space = {thoughts:[{id:'x1', text:'خاطرة محفوظة', date: iso()}], ideas:[{id:'i1', text:'فكرة محفوظة', date: iso()}]};
+  S.journal = [{date: isoAfter(-1), did:'يومية محفوظة', avoided:'', hard:''}];
+  TAB='write'; PAGE=null; render();
+  var wtxt = document.getElementById('view').textContent || '';
+  ok('الكتابة فيها الخاطرة', wtxt.indexOf('خاطرة محفوظة') > -1, '');
+  ok('والفكرة', wtxt.indexOf('فكرة محفوظة') > -1, '');
+  ok('واليومية', wtxt.indexOf('يومية محفوظة') > -1, '');
+  ok('ومراجعة الأسبوع اللي بيكتبها', !!document.getElementById('rev-weekly'), '');
+
+  /* مفيش تابين بيعملوا نفس الحاجة */
+  ok('مفيش تاب عادات لوحده', !VIEWS.areas, '');
+  ok('مفيش تاب مواضيع لوحده', !VIEWS.topics, '');
+  ok('مفيش تاب مراجعة لوحده', !VIEWS.reports, '');
+  done();
+})();
+"""
+
+
+
+PLANSCOUNT = r"""
+(function(){
+  /* عدّاد الخطة: رقمها هي، بيمشي مع الشغل، وبيبان على النهارده لحد ما تخلص */
+  S = migrate(Object.assign(blank(), {}));
+  S.log = {}; S.tasks = []; S.habits = []; S.appts = [];
+  S.tree = [
+    {id:'y1', level:'year', area:'study', text:'أخلص تشريح', parent:null, done:false, target:12, unit:'فصل', count:3},
+    {id:'p1', level:'piece', area:'study', text:'الفصل الأول', parent:'y1', done:false},
+    {id:'p2', level:'piece', area:'study', text:'الفصل التاني', parent:'y1', done:false}
+  ];
+  save();
+  TAB='today'; PAGE=null; render();
+  var txt = document.getElementById('view').textContent || '';
+  ok('العدّاد ظاهر على النهارده من غير ما يفتح الخطة', txt.indexOf('عدّاداتك') > -1, txt.slice(0,120));
+  ok('والرقم مجموع الأجزاء اللي هو عملها', txt.indexOf(ard(0)+' من '+ard(2)) > -1, txt.slice(0,200));
+
+  /* خلّص جزء: الرقم بيمشي لوحده */
+  S.tree.filter(function(n){ return n.id==='p1'; })[0].done = true;
+  save(); render();
+  txt = document.getElementById('view').textContent || '';
+  ok('وخلاص جزء بيرفع الرقم', txt.indexOf(ard(1)+' من '+ard(2)) > -1, txt.slice(0,200));
+
+  /* من غير أجزاء: الرقم اللي هو كتبه هو */
+  S.tree = [{id:'y1', level:'year', area:'study', text:'كتاب التشريح', parent:null, done:false, target:12, unit:'فصل', count:3}];
+  save(); render();
+  txt = document.getElementById('view').textContent || '';
+  ok('من غير أجزاء بيقرا العدد اللي هو كتبه', txt.indexOf(ard(3)+' من '+ard(12)) > -1, txt.slice(0,200));
+  ok('والوحدة بتتكتب مع الرقم', txt.indexOf('فصل') > -1, '');
+
+  /* +١ من النهارده */
+  const plus = document.querySelector('[data-act="count-plus"]');
+  ok('وفيه زرار +١ على النهارده', !!plus, '');
+  if(plus){ plus.click(); }
+  ok('والزرار بيزوّد العدد', num(S.tree[0].count) === 4, S.tree[0].count);
+
+  /* خطة خلصت بتختفي */
+  S.tree[0].count = 12;
+  save(); render();
+  txt = document.getElementById('view').textContent || '';
+  ok('الخطة اللي خلصت بتختفي من النهارده', txt.indexOf('عدّاداتك') === -1, txt.slice(0,160));
+
+  /* الأجزاء: بتتضاف بأي عمق، وليها عدّادها */
+  S.tree = [{id:'y1', level:'year', area:'study', text:'تشريح', parent:null, done:false},
+            {id:'p1', level:'piece', area:'study', text:'الوحدة الأولى', parent:'y1', done:false},
+            {id:'p2', level:'piece', area:'study', text:'الفصل الأول', parent:'p1', done:false}];
+  save();
+  TAB='plans'; PAGE=null; render();
+  var tree = document.getElementById('view').innerHTML;
+  ok('الجزء جوه الجزء بيبان', tree.indexOf('الفصل الأول') > -1, '');
+  ok('وفيه زرار + جزء على الخطة', tree.indexOf('data-act="add-piece"') > -1, '');
+  var root = S.tree[0];
+  ok('وعدّاد الخطة مجموع أجزائها', nodeCount(root).total === 1, JSON.stringify(nodeCount(root)));
+
+  /* الكتابة: نوايا + يوميات */
+  S.space = {thoughts:[], ideas:[], intents:[{id:'n1', text:'أتعلم التصميم', date: iso()}]};
+  S.journal = [{date: isoAfter(-1), did:'يومية', avoided:'', hard:''}];
+  TAB='write'; PAGE=null; render();
+  var w = document.getElementById('view').textContent || '';
+  ok('الكتابة فيها خانة النوايا', !!document.getElementById('sp-new-intents'), '');
+  ok('والنايا ظاهرة في القايمة', w.indexOf('أتعلم التصميم') > -1, '');
+  ok('واليوميات جنبها', w.indexOf('يومية') > -1, '');
+
+  /* مفيش حاجة مكتوبة بتضيع: كل مفتاح قديم بيفضل موجود بعد الحفظ */
+  S.topics = [{id:'t1', name:'موضوع', why:'لأنه', method:'طريقة', progress:20, notes:'ملاحظة'}];
+  S.study = [{id:'s1', subject:'مادة', unit:'صفحات', target:10, done:2}];
+  S.exams = [{id:'e1', name:'امتحان', date: isoAfter(5)}];
+  S.reviews = [{id:'r1', period:'weekly', date: iso(), notes:'مراجعة قديمة'}];
+  S.timelog = [{id:'l1', area:'study', mins:30, date: iso()}];
+  S.people = [{id:'pp1', name:'أحمد', what:'ملف', due: isoAfter(2), dir:'mine', done:false}];
+  S.decisions = [{id:'d1', title:'قرار', opts:[], date: iso()}];
+  S.meals = {plan:{sun:{f:'فول'}}}; S.train = {plan:{sun:'جيم'}, log:{}};
+  S.money = [{id:'m1', type:'expense', amount:50, date: iso()}];
+  save();
+  var raw = JSON.parse(localStorage.getItem('hayaty.v1') || '{}');
+  ok('المواضيع لسه متخزنة', (raw.topics||[]).length === 1, '');
+  ok('والمواد', (raw.study||[]).length === 1, '');
+  ok('والامتحانات', (raw.exams||[]).length === 1, '');
+  ok('ومراجعاته اللي كتبها', (raw.reviews||[]).length === 1, '');
+  ok('وسجل الوقت', (raw.timelog||[]).length === 1, '');
+  ok('والالتزامات', (raw.people||[]).length === 1, '');
+  ok('والقرارات', (raw.decisions||[]).length === 1, '');
+  ok('والأكل والرياضة', !!raw.meals && !!raw.train, '');
+  ok('والفلوس', (raw.money||[]).length === 1, '');
+  ok('والنوايا', (raw.space.intents||[]).length === 1, '');
+  done();
+})();
+"""
+
+
+SUITES = [    ('privacy', PRIVACY),
     ('numbers', NUMBERS),
     ('empty', EMPTY),
     ('overdue', OVERDUE),
@@ -883,7 +1039,6 @@ SUITES = [
     ('syncstamp', SYNCSTAMP),
     ('windowdays', WINDOWDAYS),
     ('weektasks', WEEKTASKS),
-    ('guidesearch', GUIDESEARCH),
     ('monthtasks', MONTHTASKS),
     ('peopledate', PEOPLEDATE),
     ('hometasks', HOMETASKS),
@@ -893,4 +1048,6 @@ SUITES = [
     ('standard', STANDARD),
     ('arcount', ARCOUNT),
     ('themes', THEMES),
+    ('restructure', RESTRUCTURE),
+    ('planscount', PLANSCOUNT),
 ]
