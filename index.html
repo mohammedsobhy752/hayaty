@@ -2933,7 +2933,23 @@ function loadCamps(force){
   CAMP_BUSY = true; CAMP_ERR = false;
   fetch('campaigns/index.json', {cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
-    .then(function(list){ CAMPS = Array.isArray(list) ? list : []; CAMP_BUSY = false; render(); })
+    .then(function(list){
+      var arr = Array.isArray(list) ? list : [];
+      /* الكارت بيقرا من ملف الكمبين نفسه: أرقامه بتتحسب، مش مكتوبة في index.json */
+      return Promise.all(arr.map(function(c){
+        return fetch('campaigns/' + encodeURIComponent(c.slug) + '.json', {cache:'no-store'})
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .catch(function(){ return null; });
+      })).then(function(files){
+        CAMPS = arr.map(function(c, i){
+          var f = files[i];
+          if(!f || f.alias_of) return c;
+          f.slug = c.slug;
+          return f;
+        });
+        CAMP_BUSY = false; render();
+      });
+    })
     /* فشل تحميل مش معناه إن مفيش كمبينز — بنقولها زي ما هي وبنخلي له زرار يجرب تاني */
     .catch(function(){ CAMPS = []; CAMP_ERR = true; CAMP_BUSY = false; render(); });
 }
