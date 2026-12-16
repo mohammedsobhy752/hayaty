@@ -255,6 +255,9 @@
       if (slead) h += '<p class="doc-lead">' + esc(slead) + '</p>';
       if (sec.lede && sec.lede !== slead) h += '<p class="doc-lede">' + esc(sec.lede) + '</p>';
       if (sec.meta) h += '<p class="doc-meta">' + esc(sec.meta) + '</p>';
+      /* بلوكات القسم نفسه بتترسم الأول (مقدمة الحلقة مثلًا)، وبعدها أقسامها
+         لو فيها أقسام — مش واحدة بدل التانية. */
+      (sec.blocks || []).forEach(function (b) { h += block(ctx, b); });
       var subs = subSections(sec);
       if (subs.length) {
         subs.forEach(function (sub) {
@@ -267,7 +270,6 @@
           h += '</section>';
         });
       } else {
-        (sec.blocks || []).forEach(function (b) { h += block(ctx, b); });
         if (sec.id === 'measure') h += reviewBlock(sec.review ? sec : camp);
         figs.filter(function (f) { return f.section === sec.id; }).forEach(function (f) { h += figureBlock(slug, f); });
       }
