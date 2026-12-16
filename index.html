@@ -903,7 +903,7 @@ function snapLine(){
   if(n === null) return 'مفيش نسخة احتياطية لسه.';
   if(n <= 0) return 'نسخة احتياطية النهارده.';
   if(n === 1) return 'آخر نسخة احتياطية إمبارح.';
-  return 'آخر نسخة احتياطية من ' + ard(n) + ' أيام.';
+  return 'آخر نسخة احتياطية من ' + nAr(n,'يوم','يومين','أيام','يوم') + '.';
 }
 function snapRestore(key){
   let raw = null;
@@ -1258,8 +1258,8 @@ function weekNumsHtml(){
   const bits = [
     'مهام: <b>' + ard(n.doneT) + ' من ' + ard(n.totT) + '</b>',
     'عادات: <b>' + ard(n.doneH) + ' من ' + ard(n.totH) + '</b>',
-    'جلسات: <b>' + ard(n.sessions) + '</b>' + (n.sessMins ? ' (' + ard(n.sessMins) + ' دقيقة)' : ''),
-    'قراية: <b>' + ard(n.pages) + ' صفحة</b>',
+    'جلسات: <b>' + ard(n.sessions) + '</b>' + (n.sessMins ? ' (' + nAr(n.sessMins,'دقيقة','دقيقتين','دقايق','دقيقة') + ')' : ''),
+    'قراية: <b>' + nAr(n.pages,'صفحة','صفحتين','صفحات','صفحة') + '</b>',
     'نوم: <b>' + (n.avgSleep === null ? '—' : ard(n.avgSleep.toFixed(1)) + ' ساعة') + '</b>',
     'أسئلة مستحقة: <b>' + ard(n.qDue) + '</b>',
     'مصروف: <b>' + fmt(n.spent) + '</b>'
@@ -1271,9 +1271,9 @@ function weekReviewSkeleton(){
   const n = weekNums();
   return [
     'الأسبوع ' + dLabel(n.from) + ' → ' + dLabel(n.to) + ': ' +
-      ard(n.doneT) + ' من ' + ard(n.totT) + ' مهمة، ' +
-      ard(n.doneH) + ' من ' + ard(n.totH) + ' عادة، ' +
-      ard(n.sessions) + ' جلسة، ' + ard(n.pages) + ' صفحة، ' +
+      ard(n.doneT) + ' من ' + nAr(n.totT,'مهمة','مهمتين','مهام','مهمة') + '، ' +
+      ard(n.doneH) + ' من ' + nAr(n.totH,'عادة','عادتين','عادات','عادة') + '، ' +
+      nAr(n.sessions,'جلسة','جلستين','جلسات','جلسة') + '، ' + nAr(n.pages,'صفحة','صفحتين','صفحات','صفحة') + '، ' +
       (n.avgSleep === null ? 'نوم مش مسجل' : 'نوم ' + ard(n.avgSleep.toFixed(1)) + ' ساعة'),
     '',
     '١) إيه اللي اتحرك فعلاً؟',
@@ -1541,6 +1541,15 @@ function scoreCard(){
 let PENDING_NODE = null;
 const AR_MAP = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 function ard(x){ return String(x).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]); }
+/* العربي بيجمع على ٣-١٠ وبيفرد على ١١+، والاتنين ليهم صيغة لوحدهم:
+   «٣ أيام» مش «٣ يوم»، و«يومين» من غير رقم. الصيغ كاملة عشان الصفة تتبع الاسم. */
+function nAr(n, one, two, few, many){
+  n = num(n) || 0;
+  if(n === 1) return one;
+  if(n === 2) return two;
+  if(n >= 3 && n <= 10) return ard(n) + ' ' + few;
+  return ard(n) + ' ' + many;
+}
 /* كل رقم في الواجهة لازم يطلع عربي-هندي. المرور ده بيمسك أي رقم لاتيني نُسي في أي مكان. */
 const AR_SKIP = {SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,CODE:1,PRE:1};
 function arFixText(n){
@@ -1619,9 +1628,9 @@ function nodeReviewHtml(){
        '<div class="rcol main"><span class="rlab">المطلوب في اليوم</span><b class="rval">'+(perDay?ard(perDay):'—')+'</b></div>'+
        '<div class="rcol"><span class="rlab">متوسطك آخر ٣ أسابيع</span><b class="rval">'+(hasPace?ard(Math.round(pace*10)/10):'—')+'</b></div>'+
        '</div>';
-  h += '<p class="rnote">'+(hasPace ? ('محسوب على '+ard(p.days)+' يوم فاضل.') : ('مفيش بيانات كافية لآخر ٣ أسابيع، والرقم محسوب على '+ard(p.days)+' يوم فاضل.'))+'</p>';
+  h += '<p class="rnote">'+(hasPace ? ('محسوب على '+nAr(p.days,'يوم فاضل','يومين فاضلين','أيام فاضلة','يوم فاضل')+'.') : ('مفيش بيانات كافية لآخر ٣ أسابيع، والرقم محسوب على '+nAr(p.days,'يوم فاضل','يومين فاضلين','أيام فاضلة','يوم فاضل')+'.'))+'</p>';
   if(lower){
-    h += '<div class="rrow2"><label>تقلله لـ</label><input id="rvNum" type="number" min="1" value="'+lower+'"><span class="runit">'+ard(p.days)+' يوم</span></div>';
+    h += '<div class="rrow2"><label>تقلله لـ</label><input id="rvNum" type="number" min="1" value="'+lower+'"><span class="runit">'+nAr(p.days,'يوم','يومين','أيام','يوم')+'</span></div>';
     h += '<div class="ractions"><button class="add" data-act="node-review-save" data-id="sugg">احفظ بالرقم ده</button>'+
          '<button class="mini" data-act="node-review-save" data-id="same">زي ما هو</button></div>';
   } else {
@@ -1678,13 +1687,13 @@ function bellItems(){
   const hasData = Object.keys(S.log||{}).length > 0 || S.tree.length > 0;
   if(hasData && (last === null || since >= 3)){
     add({id:'review', type:'review', act:'tab', arg:'reports',
-      text: last ? ('آخر مراجعة كانت قبل '+ard(since)+' يوم، والمراجعة كل ٣ أيام.') : 'لسه معملتش مراجعة، والمراجعة كل ٣ أيام.'});
+      text: last ? ('آخر مراجعة كانت قبل '+nAr(since,'يوم','يومين','أيام','يوم')+'، والمراجعة كل ٣ أيام.') : 'لسه معملتش مراجعة، والمراجعة كل ٣ أيام.'});
   }
   const t = dayKey();
   const dueList = (S.habits||[]).filter(x=>dueOn(x, t)).concat((S.tasks||[]).filter(x=>dueOn(x, t)));
   const doneCount = dueList.filter(x=>habitDone(x.id, t)).length;
   if(dueList.length && doneCount === 0 && !S.day.open && new Date().getHours() >= 14){
-    add({id:'day', type:'day', act:'tab', arg:'today', text:'يومك لسه مبدأش، و'+ard(dueList.length)+' حاجة مستحقة النهارده.'});
+    add({id:'day', type:'day', act:'tab', arg:'today', text:'يومك لسه مبدأش، و'+nAr(dueList.length,'حاجة واحدة مستحقة','حاجتين مستحقتين','حاجات مستحقة','حاجة مستحقة')+' النهارده.'});
   }
   /* تنبيه قبل الموعد — الأولوية الأولى، لأنه الوحيد اللي بيضيع وقته */
   const apptItems = [];
@@ -1694,7 +1703,7 @@ function bellItems(){
     const diff = (new Date(a.when).getTime() - Date.now())/60000;
     if(diff > 0 && diff <= mins){
       const it = {id:'appt-'+a.id, type:'appt', act:'tab', arg:'today',
-        text:'موعد «'+a.name+'» بعد '+ard(Math.max(1,Math.round(diff)))+' دقيقة.'};
+        text:'موعد «'+a.name+'» بعد '+nAr(Math.max(1,Math.round(diff)),'دقيقة','دقيقتين','دقايق','دقيقة')+'.'};
       if(off[it.id] !== today && typeOn('appt')) apptItems.push(it);
     }
   });
@@ -1702,14 +1711,14 @@ function bellItems(){
   const prayerItems = [];
   const nx = prayerNext(S.prayer);
   if(nx && nx.diff <= 40 && typeOn('prayer')){
-    const it = {id:'prayer-'+nx.key, type:'prayer', act:'tab', arg:'today', text:nx.name+' بعد '+ard(Math.max(1,Math.round(nx.diff)))+' دقيقة.'};
+    const it = {id:'prayer-'+nx.key, type:'prayer', act:'tab', arg:'today', text:nx.name+' بعد '+nAr(Math.max(1,Math.round(nx.diff)),'دقيقة','دقيقتين','دقايق','دقيقة')+'.'};
     if(off[it.id] !== today) prayerItems.push(it);
   }
   /* عادات النهارده اللي لسه ما اتعلّمتش، بعد ٨ بالليل */
   const dueH = (S.habits||[]).filter(x=>dueOn(x, t));
   const leftH = dueH.filter(x=>!habitDone(x.id, t)).length;
   if(leftH && new Date().getHours() >= 20){
-    add({id:'habitslate', type:'habit', act:'tab', arg:'today', text:'فاضل '+ard(leftH)+' عادة النهارده.'});
+    add({id:'habitslate', type:'habit', act:'tab', arg:'today', text:'فاضل '+nAr(leftH,'عادة واحدة','عادتين','عادات','عادة')+' النهارده.'});
   }
   const y = iso(new Date(Date.now()-86400000));
   for(let i=0;i<(S.habits||[]).length;i++){
@@ -1723,7 +1732,7 @@ function bellItems(){
   const qDue = (S.qa||[]).filter(function(q){ return (q.due||'') <= t; }).length;
   const qaItems = [];
   if(qDue && typeOn('qa')){
-    const it = {id:'qa', type:'qa', act:'tab', arg:'study', text:'فيه '+ard(qDue)+' سؤال مستحق النهارده في المذاكرة.'};
+    const it = {id:'qa', type:'qa', act:'tab', arg:'study', text:'فيه '+nAr(qDue,'سؤال واحد مستحق','سؤالين مستحقين','أسئلة مستحقة','سؤال مستحق')+' النهارده في المذاكرة.'};
     if(off[it.id] !== today) qaItems.push(it);
   }
   /* القراية لو الكتاب مفتوح والنهارده لسه فاضي بعد ٧ بالليل */
@@ -1871,7 +1880,7 @@ function sessLeftText(){
   if(!S.sess) return '';
   if(!S.sess.plan) return 'جلسة مفتوحة';
   const left = S.sess.plan - sessMins();
-  return left>0 ? ('فاضل من الجلسة: '+ard(left)+' دقيقة') : 'خلص وقت الجلسة — كمّل لو حابب';
+  return left>0 ? ('فاضل من الجلسة: '+nAr(left,'دقيقة','دقيقتين','دقايق','دقيقة')) : 'خلص وقت الجلسة — كمّل لو حابب';
 }
 function sessClock(){
   if(SESS_TICK){ clearInterval(SESS_TICK); SESS_TICK = null; }
@@ -2105,7 +2114,7 @@ function actionCard(m){
     head = done ? 'الموعد اتضاف' : 'موعد جديد';
     lines.push(['الاسم', a.name]);
     lines.push(['الوقت', whenText(a.when)]);
-    lines.push(['التنبيه', a.remind ? ('قبل '+ard(a.remind)+' دقيقة') : 'من غير تنبيه']);
+    lines.push(['التنبيه', a.remind ? ('قبل '+nAr(a.remind,'دقيقة','دقيقتين','دقايق','دقيقة')) : 'من غير تنبيه']);
   } else if(a.kind==='goal'){
     const home = goalHome();
     head = done ? 'الهدف اتضاف' : 'هدف جديد';
@@ -2286,7 +2295,7 @@ function viewSession(){
     const last = (S.sessions||[]).slice(-3).reverse();
     if(last.length){
       h += '<div class="card">'+section('آخر الجلسات')+'<div class="list">';
-      last.forEach(function(x){ h += '<div class="item"><span class="tname">'+esc(x.topic)+'</span>'+(x.dist?'<span class="tag">اتشوشت '+ard(x.dist)+'</span>':'')+'<span class="tag">'+ard(x.mins)+' دقيقة · '+esc(dLabel(x.date))+'</span></div>'; });
+      last.forEach(function(x){ h += '<div class="item"><span class="tname">'+esc(x.topic)+'</span>'+(x.dist?'<span class="tag">اتشوشت '+ard(x.dist)+'</span>':'')+'<span class="tag">'+nAr(x.mins,'دقيقة','دقيقتين','دقايق','دقيقة')+' · '+esc(dLabel(x.date))+'</span></div>'; });
       h += '</div></div>';
     }
     return h;
@@ -2407,7 +2416,7 @@ function viewToday(){
     h += '<div class="grp"><div class="grph"><span class="dot" style="background:'+a.color+'"></span>'+a.name+'</div>';
     hs.forEach(hb=>{
       const on = habitDone(hb.id, today);
-      h += '<button class="habit'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"><span class="chk">'+(on?'✓':'')+'</span><span class="hname">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+'</span></span><span class="stk">'+(streak(hb.id)?(ard(streak(hb.id))+' يوم'):'')+'</span></button>';
+      h += '<button class="habit'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"><span class="chk">'+(on?'✓':'')+'</span><span class="hname">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+'</span></span><span class="stk">'+(streak(hb.id)?nAr(streak(hb.id),'يوم','يومين','أيام','يوم'):'')+'</span></button>';
     });
     h += '</div>';
   });
@@ -2555,7 +2564,7 @@ function viewAreas(){
       const isDue = dueOn(hb, today);
       h += '<div class="hrow"><button class="chk2'+(on?' on':'')+'" data-act="habit" data-id="'+hb.id+'"'+(isDue?'':' disabled style="opacity:.35"')+'>'+(on?'✓':'')+'</button>'+
         '<span class="hname" data-act="open-habit" data-id="'+hb.id+'">'+esc(hb.name)+'<span class="from">'+repeatLabel(hb.repeat)+(gl?(' · لـ '+esc(gl)):'')+'</span></span>'+
-        '<span class="stk">'+(streak(hb.id)?(ard(streak(hb.id))+' يوم'):'—')+(bestStreak(hb.id)>streak(hb.id)?(' · أطول '+ard(bestStreak(hb.id))+' يوم'):'')+'</span><button class="del" data-act="del-habit" data-id="'+hb.id+'">حذف</button></div>';
+        '<span class="stk">'+(streak(hb.id)?nAr(streak(hb.id),'يوم','يومين','أيام','يوم'):'—')+(bestStreak(hb.id)>streak(hb.id)?(' · أطول '+nAr(bestStreak(hb.id),'يوم','يومين','أيام','يوم')):'')+'</span><button class="del" data-act="del-habit" data-id="'+hb.id+'">حذف</button></div>';
     });
     h += '</div><div class="frow"><div class="fld"><label>عادة جديدة</label><input id="nh-'+a.id+'" placeholder="اسم العادة"></div></div>'+
       '<div class="frow"><div class="fld"><label>كل قد إيه</label><select id="rp-nh-'+a.id+'" data-act="repeat-sel" data-key="nh-'+a.id+'">'+repeatOptions('daily')+'</select></div>';
