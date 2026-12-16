@@ -774,6 +774,11 @@ input[type=date], input[type=time], input[type=datetime-local], input[type=numbe
 /* خانات الأرقام: التسمية بتاخد سطرين ثابتين، فالرقم بيقعد على نفس الخط في التلاتة */
 .ktile{display:flex; flex-direction:column; justify-content:space-between; text-align:center}
 .ktile h4{min-height:2.6em; display:flex; align-items:center; justify-content:center; text-align:center}
+
+/* --- بدون نت، وكارت التثبيت --- */
+.offlinenote{border-color:#3a3320;background:#151208;color:#d8c9a3;font-size:12.5px;line-height:1.7}
+.foldrow{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.foldtxt{font-size:12.5px;color:#9a948a;line-height:1.7}
 </style>
 </head>
 <body>
@@ -4018,6 +4023,7 @@ function render(){
   }
   if(inMore && !PAGE) body = '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + body;
   let pre = '';
+  if(!navigator.onLine) pre += '<div class="card offlinenote"><span>بدون نت — كل اللي بتكتبه بيتحفظ على تليفونك، وهيتزامن أول ما النت يرجع.</span></div>';
   if(PENDING_NODE) pre += nodeReviewHtml();
   if(BELL_OPEN) pre += bellPanelHtml();
   if(pre) body = (inMore && !PAGE) ? body.replace('<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>', '<button class="mini back" data-act="tab" data-id="more">‹ المزيد</button>' + pre) : pre + body;
@@ -4033,6 +4039,12 @@ function render(){
 }
 function viewMore(){
   let h = '<h1 class="h1">المزيد</h1><p class="sub">كل حاجة تانية في التطبيق.</p>';
+  if(INSTALL_EVT && !pushStandalone()){
+    h += '<div class="card installcard"><div class="foldrow"><span class="foldtxt">ثبّت التطبيق على شاشة تليفونك، وافتحه من غير نت.</span>'+
+      '<button class="add" data-act="install-app">ثبّت</button></div></div>';
+  } else if(pushStandalone()){
+    h += '<div class="card"><div class="foldrow"><span class="foldtxt">التطبيق متثبت على الشاشة، وبيشتغل من غير نت.</span></div></div>';
+  }
   h += '<div class="card"><div class="morelist">';
   MORE.forEach(m=>{
     h += '<button class="moreitem" data-act="tab" data-id="'+m.id+'"><b>'+m.name+'</b><span>'+m.line+'</span></button>';
@@ -4903,11 +4915,34 @@ function fbPushNow(){
 }
 
 function fbSignOut(){
+  try{ localStorage.removeItem('hayaty.lastuser'); }catch(e){}
   if(FBA) FBA.auth().signOut();
 }
 
+let OFFLINE_MODE = false;
+function offlineHasData(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return false;
+    return stateWeight(JSON.parse(raw)) > 0;
+  }catch(e){ return false; }
+}
+function offlineOpen(){
+  if(navigator.onLine) return false;
+  if(!offlineHasData()) return false;
+  let seen = '';
+  try{ seen = localStorage.getItem('hayaty.lastuser') || ''; }catch(e){}
+  if(!seen) return false; /* متسجلش دخول على الجهاز ده قبل كده */
+  OFFLINE_MODE = true;
+  window.AUTH_GATE = 'ready';
+  render();
+  return true;
+}
 function fbBoot(){
-  if(!fbReady()){ window.AUTH_GATE = 'signin'; render(); return; }
+  if(!fbReady()){
+    if(offlineOpen()) return;
+    window.AUTH_GATE = 'signin'; render(); return;
+  }
   const oob = oobParams();
   if(oob){
     window.AUTH_OOB = oob;
@@ -4921,19 +4956,29 @@ function fbBoot(){
   let settled = false;
   setTimeout(function(){
     if(settled) return;
+    if(offlineOpen()) return;
     if(window.AUTH_GATE !== 'ready'){ window.AUTH_GATE = 'signin'; render(); }
   }, 6000);
   FBA.auth().onAuthStateChanged(function(u){
     settled = true;
     FBUSER = u || null;
-    if(!u){ window.AUTH_GATE = 'signin'; window.AUTH_MODE = 'signin'; render(); return; }
+    if(!u){
+      if(offlineOpen()) return;
+      window.AUTH_GATE = 'signin'; window.AUTH_MODE = 'signin'; render(); return;
+    }
+    try{ localStorage.setItem('hayaty.lastuser', u.uid || '1'); }catch(e){}
     window.AUTH_GATE = 'pending'; render();
     fbLoad().then(function(){
       window.AUTH_GATE = 'ready';
       render();
     });
   });
-  window.addEventListener('online', function(){ if(FBUSER) fbPushNow(); });
+  window.addEventListener('online', function(){
+    if(FBUSER) fbPushNow();
+    if(OFFLINE_MODE){ OFFLINE_MODE = false; fbBoot(); return; }
+    try{ render(); }catch(e){}
+  });
+  window.addEventListener('offline', function(){ try{ render(); }catch(e){} });
 }
 
 document.addEventListener('click', function(e){
@@ -5053,6 +5098,12 @@ function pushSectionHtml(){
   if(INSTALL_EVT && !pushStandalone()) h += '<button class="mini" data-act="install-app">ثبّت التطبيق على الشاشة</button>';
   if(PUSH_ERR) h += '<p class="sfoot" style="color:var(--danger)">'+esc(PUSH_ERR)+'</p>';
   return h + '</div>';
+}
+/* الـservice worker بيتسجل من أول فتحة: بيهو اللي بيخلي التطبيق يفتح من غير نت */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('/sw.js', {scope:'/'}).catch(function(){});
+  });
 }
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); INSTALL_EVT = e; try{ if(document.getElementById('view')) render(); }catch(_){} });
 window.addEventListener('appinstalled', function(){ INSTALL_EVT = null; try{ render(); }catch(_){} });
