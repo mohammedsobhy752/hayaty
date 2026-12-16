@@ -160,7 +160,7 @@ PAGES = r"""
   ok('وبيفتح صفحته هو', !!PAGE, PAGE);
   ok('وفيها زرار رجوع', html.indexOf('data-act="page-back"')>-1, html.slice(0,140));
   ok('واللينك بقى على الصفحة', String(location.hash).indexOf('#/')===0, location.hash);
-  PAGE=null; TAB='areas'; render();
+  PAGE=null; TAB='today'; render();
   var h=document.querySelector('[data-act="open-habit"]');
   ok('كارت العادة بيتفتح', !!h, null);
   if(h) h.click();
@@ -904,11 +904,11 @@ RESTRUCTURE = r"""
   var pl = document.getElementById('view');
   var ptxt = pl.textContent || '';
   ok('الخطط فيها خطة السنة', ptxt.indexOf('خطة سنة') > -1, '');
-  ok('وفيها المواضيع', ptxt.indexOf('موضوعي') > -1, '');
-  ok('وفيها المواد', ptxt.indexOf('مادتي') > -1, '');
-  ok('وفيها العادات', ptxt.indexOf('عادة') > -1, '');
+  ok('ومفيش قسم مواضيع في الخطط', ptxt.indexOf('مواضيع') === -1, '');
+  ok('ومفيش قسم مواد وامتحانات', ptxt.indexOf('مواد وامتحانات') === -1, '');
+  ok('ومفيش محاور', ptxt.indexOf('المحور') === -1, '');
   ok('وخطة الأسبوع بتتكتب هنا', !!document.getElementById('plan') && document.getElementById('plan').value === 'خطة الأسبوع المكتوبة', '');
-  ok('وتقدر تضيف عادة من هنا', !!document.querySelector('[data-act="add-habit"]'), '');
+  ok('والعادة بتتضاف من النهارده', (function(){ TAB='today'; render(); return !!document.querySelector('[data-act="add-habit-simple"]'); })(), '');
   ok('وتضيف مهمة من النهارده', (function(){ TAB='today'; render(); return !!document.getElementById('taskGoal'); })(), '');
 
   /* الكتابة: خواطر وأفكار ويوميات في قايمة واحدة */
