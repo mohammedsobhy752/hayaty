@@ -28,7 +28,8 @@
   .doc-head { border-bottom: 1px solid #d8d8d8; padding-bottom: 14px; }
   /* الغلاف (العنوان + المحتويات) لوحده في أول صفحة، وكل حلقة تبدأ صفحة جديدة */
   .doc-sec { border-bottom: 0; padding: 0 0 6px; break-before: page; }
-  .sec-head { margin: 0 0 16px; }
+  .sec-head { margin: 0 0 16px; break-after: avoid; }
+  .cp-stagehead { break-after: avoid; }
   .sec-head h2 { font-size: 22pt; }
   .sec-head h3 { font-size: 14pt; }
   .sec-n { color: #8a5c00 !important; }
@@ -43,7 +44,11 @@
   .cp-srcurl { color: #3a3a8a !important; }
   .doc-note { border-top: 1px solid #d8d8d8; color: #444 !important; }
   .doc-toc { border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; margin-top: 22px; }
-  .doc-toc ol { grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  /* فهرس عمود واحد: الحلقة وتحتها أقسامها */
+  .doc-toc ol { grid-template-columns: 1fr; gap: 3px; }
+  .doc-toc > ol > li { margin-top: 7px; break-inside: avoid; }
+  .doc-toc > ol > li:first-child { margin-top: 0; }
+  .toc-sub { margin: 2px 0 0; padding-inline-start: 16px; }
   .doc-toc a, .toc-t, .toc-n { color: #222 !important; }
   .toc-sub .toc-t { color: #666 !important; }
   a { color: #111; text-decoration: none; }
