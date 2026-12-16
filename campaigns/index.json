@@ -24,14 +24,14 @@
   "sources": 23
  },
  {
-  "slug": "ghafla",
-  "id": "campaign-ghafla-01",
-  "title": "مش عاصي. بس غافل.",
-  "kicker": "كمبين ٠٣ · الغفلة",
-  "subtitle": "أمجد سمير مش بيتكلم عن العاصي. بيتكلم عن اللي بيصلي، وبيضيع ساعتين على الريلز، وحاسس إنه تمام.",
+  "slug": "taharror",
+  "id": "campaign-taharror-01",
+  "title": "للتحرر",
+  "kicker": "سلسلة · ست حلقات",
+  "subtitle": "ست حلقات من فاهم، في كمبين واحد. الحلقة الأولى: التحرر من الغفلة.",
   "area": "salah",
   "reading_minutes": 12,
-  "sections": 5,
+  "sections": 1,
   "claims": 18,
   "sources": 32
  }
