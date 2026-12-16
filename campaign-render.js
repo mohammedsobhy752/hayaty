@@ -139,8 +139,10 @@
         var id = (typeof item === 'string') ? item : (item && item.id);
         var s = sourceById(camp, id) || ((typeof item === 'object') ? item : null);
         var line = s ? sourceLine(s) : String(id || '');
+        /* رقم المصدر بييجي من الملف لو موجود: الترتيب بيكبر بدفعات والمصادر مبتترقّمش من الأول */
+        var sn = (s && s.n != null) ? s.n : (i + 1);
         var url = s && s.url ? s.url : '';
-        h4 += '<div class="cp-src"><span class="cp-srcn">' + arNum(i + 1) + '</span>' +
+        h4 += '<div class="cp-src"><span class="cp-srcn">' + arNum(sn) + '</span>' +
           '<div class="cp-srcbody"><div dir="' + dirOf(line) + '" class="cp-srcline">' + esc(line) + '</div>' +
           (url ? '<a dir="' + dirOf(url) + '" class="cp-srcurl" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(url) + '</a>' : '') +
           '</div></div>';
@@ -292,7 +294,9 @@
   function subSections(sec) { return (sec && sec.sections ? sec.sections.slice().sort(byOrder) : []); }
   /* سطور الأفكار: رقم + طاج + الفكرة، وتحتها جملة الشرح بسطر رمادي */
   function ideaRows(sec, inApp) {
-    var out = '<ol class="toc-ideas">';
+    /* ١١-١٦ فكرة بتقرب تخلص في صفحة واحدة: نضيّق المسافات بدل ما سطرين يفضلوا لوحدهم في صفحة */
+    var ideaCount = (sec.ideas || []).length;
+    var out = '<ol class="toc-ideas' + ((ideaCount >= 11 && ideaCount <= 16) ? ' toc-tight' : '') + '">';
     (sec.ideas || []).forEach(function (it, i) {
       var href = it.id ? ' ' + tocHref(it.id, inApp) : '';
       out += '<li>' + (it.id ? '<a' + href + '>' : '<span class="toc-row">') +
