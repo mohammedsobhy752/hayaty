@@ -3500,8 +3500,15 @@ function monthFigures(ym){
     (S.habits || []).forEach(function(x){ if(dueOn(x, d)){ dueH++; if(habitDone(x.id, d)) doneH++; } });
   });
   (S.tasks || []).forEach(function(x){
-    const d = String(x.start || '');
-    if(d.slice(0, 7) === ym){ totT++; if(habitDone(x.id, d)) doneT++; }
+    const st = String(x.start || '');
+    /* نفس قاعدة الأسبوع: المهمة بتتحسب في كل يوم كانت مستحقة فيه، وخلاصها
+       بتاع يومها هو — مش يوم بدايتها. */
+    days.forEach(function(d){
+      if(!dueOn(x, d)) return;
+      if(!st && d !== iso()) return;
+      totT++;
+      if(habitDone(x.id, d)) doneT++;
+    });
   });
   (S.money || []).forEach(function(m){
     if(m.type === 'expense' && String(m.date || '').slice(0, 7) === ym) spent += num(m.amount);
@@ -3643,7 +3650,7 @@ function viewPeople(){
   open.forEach(function(x){
     const late = x.due && x.due < iso();
     h += '<div class="lcard"><button class="lopen" data-act="open-person" data-id="'+x.id+'"><b>'+esc(x.name)+'</b>'+
-      '<span class="ltag">'+(x.due?esc(x.due):'من غير معاد')+(late?' · عدى':'')+'</span></button>'+
+      '<span class="ltag">'+(x.due?esc(dLabel(x.due)):'من غير معاد')+(late?' · عدى':'')+'</span></button>'+
       '<p class="sline">'+esc(x.what)+'</p></div>';
   });
   h += '</div></div>';
