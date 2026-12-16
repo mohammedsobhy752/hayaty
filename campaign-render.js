@@ -235,7 +235,7 @@
     if (camp.lede && camp.lede !== lead) h += '<p class="doc-lede">' + esc(camp.lede) + '</p>';
     var bits = [];
     if (camp.reading_minutes) bits.push(arNum(camp.reading_minutes) + ' دقايق قراية');
-    bits.push(arNum(secs.length) + ' أقسام');
+    bits.push(arNum(secs.length) + ' ' + (camp.unit || 'أقسام'));
     if ((camp.sources || []).length) bits.push(arNum(camp.sources.length) + ' مصدر');
     if (camp.meta) bits.push(esc(camp.meta));
     h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
@@ -285,7 +285,7 @@
       '<b>' + esc(camp.kicker || camp.title) + '</b>' +
       '<span class="ltag">' + arNum(camp.reading_minutes || 0) + ' دقايق</span></button>' +
       '<p class="cp-cardsub">' + esc(camp.title) + '</p>' +
-      '<p class="cp-cardmeta">' + arNum(camp.sections || 0) + ' أقسام · ' + arNum(camp.claims || 0) + ' نقطة بدليل · ' + arNum(camp.sources || 0) + ' مصدر</p></div>';
+      '<p class="cp-cardmeta">' + arNum(camp.sections || 0) + ' ' + esc(camp.unit || 'أقسام') + ' · ' + arNum(camp.claims || 0) + ' نقطة بدليل · ' + arNum(camp.sources || 0) + ' مصدر</p></div>';
   }
 
   window.CAMPAIGN = { page: page, card: card, esc: esc, arNum: arNum };
