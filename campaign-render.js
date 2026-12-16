@@ -206,6 +206,47 @@
     if (unit !== 'حلقة') return unit || 'أقسام';
     return (n === 2 || (n >= 3 && n <= 10)) ? 'حلقات' : 'حلقة';
   }
+  /* «١١ دقيقة» مش «١١ دقايق»: الجمع بيتظبط على العدد زي الوحدة */
+  function minuteWord(n) {
+    n = Number(n) || 0;
+    return (n === 2 || (n >= 3 && n <= 10)) ? 'دقايق' : 'دقيقة';
+  }
+  /* أرقام الكمبين بتتحسب من ملفه، مش بتتكتب بإيد في أي مكان.
+     نقطة بدليل = بلوك claim. الكمبينز القديمة اللي اتبنت قبل ما النوع يتوحّد
+     بتستخدم callout لنفس المعنى، فلو مفيش claim بنعدّ الـcallout. */
+  function countClaims(camp) {
+    var claims = 0, callouts = 0;
+    (function walk(secs) {
+      (secs || []).forEach(function (s) {
+        (s.blocks || []).forEach(function (b) {
+          if (!b) return;
+          if (b.type === 'claim') claims++;
+          else if (b.type === 'callout') callouts++;
+        });
+        walk(s.sections);
+      });
+    })(camp.sections);
+    return claims || callouts;
+  }
+  function countSources(camp) {
+    var n = Array.isArray(camp.sources) ? camp.sources.length : 0;
+    (camp.sections || []).forEach(function (s) { if (Array.isArray(s.sources)) n += s.sources.length; });
+    return n;
+  }
+  function countMinutes(camp) {
+    if (camp.reading_minutes) return Number(camp.reading_minutes) || 0;
+    var m = 0;
+    (camp.sections || []).forEach(function (s) { if (s.reading_minutes) m += Number(s.reading_minutes) || 0; });
+    return m;
+  }
+  function counts(camp) {
+    return {
+      sections: (camp.sections || []).length,
+      claims: countClaims(camp),
+      sources: countSources(camp),
+      minutes: countMinutes(camp)
+    };
+  }
   function byOrder(a, b) { return (a.order || 0) - (b.order || 0); }
   function subSections(sec) { return (sec && sec.sections ? sec.sections.slice().sort(byOrder) : []); }
   function tocHtml(secs, inApp) {
@@ -238,17 +279,26 @@
     var lead = pick(camp.subtitle, '', '');
     if (lead) h += '<p class="doc-lead">' + esc(lead) + '</p>';
     if (camp.lede && camp.lede !== lead) h += '<p class="doc-lede">' + esc(camp.lede) + '</p>';
+    var n = counts(camp);
     var bits = [];
-    if (camp.reading_minutes) bits.push(arNum(camp.reading_minutes) + ' دقايق قراية');
+    if (n.minutes) bits.push(arNum(n.minutes) + ' ' + minuteWord(n.minutes) + ' قراية');
     bits.push(arNum(secs.length) + ' ' + unitWord(secs.length, camp.unit));
-    if ((camp.sources || []).length) bits.push(arNum(camp.sources.length) + ' مصدر');
-    if (camp.meta) bits.push(esc(camp.meta));
+    if (n.sources) bits.push(arNum(n.sources) + ' مصدر');
     h += '<p class="doc-meta">' + bits.join(' · ') + '</p>';
     var pdfHref = (camp.pdf === null) ? '' : (camp.pdf || opts.pdf);
     if (pdfHref) h += '<p class="doc-dl"><a href="' + esc(pdfHref) + '" download>نزّل الملف كـ PDF</a></p>';
     h += '</header>';
     h += numbersBand(figs, opts.inApp);
     h += tocHtml(secs, opts.inApp);
+    var reviewDone = false;
+    function reviewHtml(host) {
+      if (reviewDone) return '';
+      var r = host && host.review;
+      if (!r) return '';
+      reviewDone = true;
+      return reviewBlock(host);
+    }
+    function isMeasure(x) { return !!x && (x.id === 'measure' || /بيتقاس/.test(String(x.title || ''))); }
     secs.forEach(function (sec) {
       /* القسم ممكن يكون حلقة كاملة جواه أقسامها: بنرسمها متداخلة بترتيبها،
          والمصادر بتتحل من مصادر الحلقة نفسها مش من الكمبين كله. */
@@ -270,31 +320,38 @@
           h += '<section class="doc-sub" id="sec-' + esc(sec.id) + '-' + esc(sub.id) + '">';
           h += '<div class="sec-head sub"><span class="sec-n">' + arNum(sub.order || 0) + '</span><h3>' + esc(sub.title) + '</h3></div>';
           (sub.blocks || []).forEach(function (b) { h += block(ctx, b); });
-          if (sub.id === 'measure') h += reviewBlock(sec.review ? sec : ctx);
+          if (isMeasure(sub)) h += reviewHtml(sec.review ? sec : ctx);
           figs.filter(function (f) { return f.section === (sec.id + '-' + sub.id) || f.section === sub.id; })
             .forEach(function (f) { h += figureBlock(slug, f); });
           h += '</section>';
         });
       } else {
-        if (sec.id === 'measure') h += reviewBlock(sec.review ? sec : camp);
+        if (isMeasure(sec)) h += reviewHtml(sec.review ? sec : camp);
         figs.filter(function (f) { return f.section === sec.id; }).forEach(function (f) { h += figureBlock(slug, f); });
       }
       if (sec.safety_note) h += '<p class="doc-note"><b>قبل ما تبدأ</b> ' + esc(sec.safety_note) + '</p>';
       h += '</section>';
     });
+    /* لو مفيش قسم اتسمى «اللي بيتقاس»، المراجعة بتتحط في الآخر بدل ما تختفي في صمت */
+    var reviewInSection = reviewDone;
+    h += reviewHtml(camp);
+    if (camp.review && !reviewInSection && window.console) console.warn('review: مفيش قسم قياس، البلوك اتحط في آخر الكمبين');
     if (camp.safety_note) h += '<p class="doc-note"><b>قبل ما تبدأ</b> ' + esc(camp.safety_note) + '</p>';
+    if (camp.meta) h += '<p class="doc-foot">' + esc(camp.meta) + '</p>';
     return h + '</article>';
   }
 
   function card(camp) {
     var slug = esc(camp.slug);
+    var n = counts(camp);
+    var sub = pick(camp.hook, camp.subtitle, '');
     return '<div class="lcard cp-card" data-act="open-camp" data-id="' + slug + '">' +
       '<button class="lopen" data-act="open-camp" data-id="' + slug + '">' +
-      '<b>' + esc(camp.kicker || camp.title) + '</b>' +
-      '<span class="ltag">' + arNum(camp.reading_minutes || 0) + ' دقايق</span></button>' +
-      '<p class="cp-cardsub">' + esc(camp.title) + '</p>' +
-      '<p class="cp-cardmeta">' + arNum(camp.sections || 0) + ' ' + esc(unitWord(camp.sections || 0, camp.unit)) + ' · ' + arNum(camp.claims || 0) + ' نقطة بدليل · ' + arNum(camp.sources || 0) + ' مصدر</p></div>';
+      '<b>' + esc(camp.title || camp.kicker) + '</b>' +
+      '<span class="ltag">' + arNum(n.minutes) + ' ' + minuteWord(n.minutes) + '</span></button>' +
+      (sub ? '<p class="cp-cardsub">' + esc(sub) + '</p>' : '') +
+      '<p class="cp-cardmeta">' + arNum(n.sections) + ' ' + esc(unitWord(n.sections, camp.unit)) + ' · ' + arNum(n.claims) + ' نقطة بدليل · ' + arNum(n.sources) + ' مصدر</p></div>';
   }
 
-  window.CAMPAIGN = { page: page, card: card, esc: esc, arNum: arNum };
+  window.CAMPAIGN = { page: page, card: card, esc: esc, arNum: arNum, counts: counts, minuteWord: minuteWord };
 })();
