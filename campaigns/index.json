@@ -39,5 +39,13 @@
   "kicker": "أفكار محمد جودت",
   "area": "mind",
   "unit": "فكرة"
+ },
+ {
+  "slug": "ta3allum",
+  "id": "campaign-ta3allum-01",
+  "title": "التعلم",
+  "kicker": "من الكتاب للذاكرة طويلة المدى",
+  "area": "mind",
+  "unit": "فكرة"
  }
 ]
