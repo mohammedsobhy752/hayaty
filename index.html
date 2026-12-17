@@ -3624,11 +3624,11 @@ function cardSleep(){
   const rec = (sl.log||{})[t] || null;
   const avg = sleepAvg(7);
   let h = '<div class="card">'+
-    '<div class="frow"><div class="fld"><label>هدفي: أنام</label><input id="slBed" type="time" value="'+esc(sl.bed||'23:00')+'"></div>'+
-      '<div class="fld"><label>وأصحى</label><input id="slWake" type="time" value="'+esc(sl.wake||'07:00')+'"></div>'+
+    '<div class="frow"><div class="fld"><label>هدفي: أنام</label><input id="slBed" type="time" lang="ar-EG" value="'+esc(sl.bed||'23:00')+'"></div>'+
+      '<div class="fld"><label>وأصحى</label><input id="slWake" type="time" lang="ar-EG" value="'+esc(sl.wake||'07:00')+'"></div>'+
       '<button class="mini fbtn" data-act="sleep-target">احفظ الهدف</button></div>'+
-    '<div class="frow"><div class="fld"><label>نمت آخر ليلة</label><input id="slLogBed" type="time" value="'+esc(rec?rec.bed:'')+'"></div>'+
-      '<div class="fld"><label>وصحيت</label><input id="slLogWake" type="time" value="'+esc(rec?rec.wake:'')+'"></div>'+
+    '<div class="frow"><div class="fld"><label>نمت آخر ليلة</label><input id="slLogBed" type="time" lang="ar-EG" value="'+esc(rec?rec.bed:'')+'"></div>'+
+      '<div class="fld"><label>وصحيت</label><input id="slLogWake" type="time" lang="ar-EG" value="'+esc(rec?rec.wake:'')+'"></div>'+
       '<button class="add fbtn" data-act="sleep-log">سجّل</button></div>';
   h += '<p class="sline">'+esc(sleepNextLine())+'</p>';
   if(rec){
@@ -3637,7 +3637,8 @@ function cardSleep(){
     let line = 'نمتها '+ard(hh.toFixed(1))+' ساعة';
     if(target){ line += ' من '+ard(target.toFixed(1)); }
     h += '<p class="sline">'+line+'.</p>';
-  } else {
+  } else if(avg !== null){
+    /* لو مفيش ولا ليلة متسجلة، السطر اللي تحت بيقولها مرة واحدة، مش مرتين */
     h += '<p class="empty">مفيش تسجيل لليلة اللي فاتت.</p>';
   }
   h += '<p class="sfoot">'+(avg!==null ? ('آخر ٧ ليالي: متوسط '+ard(avg.toFixed(1))+' ساعة.') : 'لسه مفيش ليالي متسجلة.')+'</p></div>';
