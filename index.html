@@ -3623,7 +3623,7 @@ function cardSleep(){
   const t = iso();
   const rec = (sl.log||{})[t] || null;
   const avg = sleepAvg(7);
-  let h = '<div class="card">'+section('النوم','ميعاد نوم ثابت، والساعات اللي نمتها فعلاً.')+
+  let h = '<div class="card">'+
     '<div class="frow"><div class="fld"><label>هدفي: أنام</label><input id="slBed" type="time" value="'+esc(sl.bed||'23:00')+'"></div>'+
       '<div class="fld"><label>وأصحى</label><input id="slWake" type="time" value="'+esc(sl.wake||'07:00')+'"></div>'+
       '<button class="mini fbtn" data-act="sleep-target">احفظ الهدف</button></div>'+
@@ -3668,7 +3668,7 @@ function cardQA(){
   const all = (S.qa||[]).slice();
   const due = all.filter(function(q){ return (q.due||'') <= t; });
   const later = all.filter(function(q){ return (q.due||'') > t; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); });
-  let h = '<div class="card">'+section('أسئلة ومراجعة','سؤال وجواب، وبيرجعلك قبل ما تنساه.')+
+  let h = '<div class="card">'+
     '<div class="frow"><div class="fld"><label>المادة</label><input id="qaSub" placeholder="مثال: أحياء"></div></div>'+
     '<div class="frow"><div class="fld"><label>السؤال</label><input id="qaQ" placeholder="السؤال"></div></div>'+
     '<div class="frow"><div class="fld"><label>الإجابة في سطر</label><input id="qaA" placeholder="الإجابة"></div>'+
