@@ -526,8 +526,8 @@ body.gated .authcard{width:100%}
 
 /* عين الباسورد */
 .passwrap{position:relative; display:flex; align-items:center; width:100%}
-.passwrap .authfield{padding-inline-end:48px}
-.eyebtn{position:absolute; inset-inline-end:6px; width:38px; height:38px; display:inline-flex;
+.passwrap .authfield{padding-left:48px; padding-right:14px}
+.eyebtn{position:absolute; left:6px; right:auto; width:38px; height:38px; display:inline-flex;
   align-items:center; justify-content:center; background:none; border:none; color:var(--muted);
   cursor:pointer; border-radius:10px; padding:0}
 .eyebtn:hover{color:var(--ink)}
@@ -5167,7 +5167,7 @@ function fbReady(){
   }catch(e){ return false; }
 }
 
-const EYE_HTML = '<button class="eyebtn" type="button" data-act="pw-toggle" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>';
+const EYE_HTML = '<button class="eyebtn" type="button" data-act="pw-toggle" aria-label="إظهار كلمة السر"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>';
 
 function oobParams(){
   try {
@@ -5181,43 +5181,43 @@ function oobParams(){
 function authScreenHtml(){
   const mode = window.AUTH_MODE || 'signin';
   if(mode === 'signup'){
-    return '<div class="card authcard" dir="ltr">'+
-      '<input id="authName" class="authfield" type="text" dir="ltr" autocomplete="name" placeholder="Full name" aria-label="Full name">'+
-      '<input id="authPhone" class="authfield" type="tel" dir="ltr" autocomplete="tel" placeholder="Phone number" aria-label="Phone number">'+
-      '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
-      '<div class="passwrap"><input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="new-password" placeholder="Password" aria-label="Password">'+EYE_HTML+'</div>'+
-      '<button class="add authbtn" id="authUpGo" data-act="auth-up">Create account</button>'+
+    return '<div class="card authcard" dir="rtl">'+
+      '<input id="authName" class="authfield" type="text" dir="ltr" autocomplete="name" placeholder="الاسم بالكامل" aria-label="الاسم بالكامل">'+
+      '<input id="authPhone" class="authfield" type="tel" dir="ltr" autocomplete="tel" placeholder="رقم الموبايل بكود البلد" aria-label="رقم الموبايل">'+
+      '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل" aria-label="الإيميل">'+
+      '<div class="passwrap"><input id="authPass" class="authfield" style="padding-left:48px" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة السر" aria-label="كلمة السر">'+EYE_HTML+'</div>'+
+      '<button class="add authbtn" id="authUpGo" data-act="auth-up">اعمل حساب</button>'+
       '<p class="autherr" id="authErr"></p>'+
-      '<button class="linkbtn" data-act="auth-mode-in">I already have an account</button>'+
+      '<button class="linkbtn" data-act="auth-mode-in">عندي حساب بالفعل</button>'+
       '</div>';
   }
   if(mode === 'newpass'){
-    return '<div class="card authcard" dir="ltr">'+
-      '<p class="authnote">Choose a new password for <b dir="ltr">'+String(window.AUTH_EMAIL||'').replace(/[<>&]/g,'')+'</b>.</p>'+
-      '<div class="passwrap"><input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="new-password" placeholder="New password" aria-label="New password">'+EYE_HTML+'</div>'+
-      '<button class="add authbtn" data-act="auth-set-pass">Set new password</button>'+
+    return '<div class="card authcard" dir="rtl">'+
+      '<p class="authnote">اختار كلمة سر جديدة لحساب <b dir="ltr">'+String(window.AUTH_EMAIL||'').replace(/[<>&]/g,'')+'</b>.</p>'+
+      '<div class="passwrap"><input id="authPass" class="authfield" style="padding-left:48px" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة السر الجديدة" aria-label="كلمة السر الجديدة">'+EYE_HTML+'</div>'+
+      '<button class="add authbtn" data-act="auth-set-pass">احفظ كلمة السر</button>'+
       '<p class="autherr" id="authErr"></p>'+
-      '<button class="linkbtn" data-act="auth-mode-in">Back to sign in</button>'+
+      '<button class="linkbtn" data-act="auth-mode-in">رجوع لتسجيل الدخول</button>'+
       '</div>';
   }
   if(mode === 'reset'){
     const sent = window.AUTH_RESET_SENT;
-    return '<div class="card authcard" dir="ltr">'+
-      '<p class="authnote">'+(sent ? (window.AUTH_RESET_WAIT ? 'We already sent a reset link a few minutes ago. Check the newest email: an older link stops working as soon as a newer one is sent.' : 'A reset link is on its way. Use the newest email only: every new request cancels the link sent before it.') : 'Type the email you signed up with and we will send a reset link. Each new request cancels the link before it.')+'</p>'+
-      '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
-      '<button class="add authbtn" data-act="auth-reset-send">Send reset link</button>'+
+    return '<div class="card authcard" dir="rtl">'+
+      '<p class="authnote">'+(sent ? (window.AUTH_RESET_WAIT ? 'بعتنالك رابط قبل شوية. افتح أحدث إيميل بس: أي طلب جديد بيلغي اللي قبله.' : 'الرابط في السكة. افتح أحدث إيميل بس: كل طلب جديد بيلغي اللي قبله.') : 'اكتب الإيميل اللي سجلت بيه، وهنبعتلك رابط تغيير كلمة السر.')+'</p>'+
+      '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل" aria-label="الإيميل">'+
+      '<button class="add authbtn" data-act="auth-reset-send">ابعت رابط التغيير</button>'+
       '<p class="autherr" id="authErr"></p>'+
-      '<button class="linkbtn" data-act="auth-mode-in">Back to sign in</button>'+
+      '<button class="linkbtn" data-act="auth-mode-in">رجوع لتسجيل الدخول</button>'+
       '</div>';
   }
-  return '<div class="card authcard" dir="ltr">'+
+  return '<div class="card authcard" dir="rtl">'+
     (window.AUTH_NOTE ? '<p class="authnote">'+String(window.AUTH_NOTE).replace(/[<>&]/g,'')+'</p>' : '')+
-    '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="Email" aria-label="Email">'+
-    '<div class="passwrap"><input id="authPass" class="authfield" type="password" dir="ltr" autocomplete="current-password" placeholder="Password" aria-label="Password">'+EYE_HTML+'</div>'+
-    '<button class="add authbtn" id="authIn" data-act="auth-in">Sign in</button>'+
+    '<input id="authEmail" class="authfield" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل" aria-label="الإيميل">'+
+    '<div class="passwrap"><input id="authPass" class="authfield" style="padding-left:48px" type="password" dir="ltr" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر">'+EYE_HTML+'</div>'+
+    '<button class="add authbtn" id="authIn" data-act="auth-in">تسجيل الدخول</button>'+
     '<p class="autherr" id="authErr"></p>'+
-    '<button class="linkbtn" data-act="auth-mode-reset">Forgot password?</button>'+
-    '<button class="linkbtn" data-act="auth-mode-up">First time? Create an account</button>'+
+    '<button class="linkbtn" data-act="auth-mode-reset">نسيت كلمة السر؟</button>'+
+    '<button class="linkbtn" data-act="auth-mode-up">أول مرة؟ اعمل حساب</button>'+
     '</div>';
 }
 
@@ -5231,8 +5231,8 @@ function docRef(uid){ return FDB.collection('users').doc(uid); }
 function fbSignIn(){
   const em = (document.getElementById('authEmail')||{}).value || '';
   const pw = (document.getElementById('authPass')||{}).value || '';
-  if(!em || !pw){ authErr('Enter your email and password.'); return; }
-  authErr('Signing you in...');
+  if(!em || !pw){ authErr('اكتب الإيميل وكلمة السر.'); return; }
+  authErr('بنسجل دخولك...');
   FBA.auth().signInWithEmailAndPassword(em.trim(), pw).catch(function(err){
     authErr(authMsg(err));
   });
@@ -5241,28 +5241,28 @@ function fbSetNewPassword(){
   const el = document.getElementById('authPass');
   const pw = el ? (el.value||'') : '';
   const oob = oobParams() || window.AUTH_OOB;
-  if(!oob){ authErr('This link is not valid any more. Ask for a new reset email.'); return; }
-  if(pw.length < 6){ authErr('Password needs at least 6 characters.'); return; }
-  authErr('Saving...');
+  if(!oob){ authErr('الرابط ده مش شغال. اطلب إيميل جديد.'); return; }
+  if(pw.length < 6){ authErr('كلمة السر ٦ حروف على الأقل.'); return; }
+  authErr('بيتحفظ...');
   FBA.auth().confirmPasswordReset(oob.code, pw).then(function(){
     window.AUTH_OOB = null;
     try { history.replaceState(null, '', location.pathname); } catch(e){}
     window.AUTH_MODE = 'signin';
     window.AUTH_GATE = 'signin';
     window.AUTH_RESET_SENT = false;
-    window.AUTH_NOTE = 'Password changed. Sign in with the new one.';
+    window.AUTH_NOTE = 'كلمة السر اتغيرت. سجّل دخول بالجديدة.';
     render();
   }).catch(function(e){
     const c = (e && e.code) || '';
-    if(c.indexOf('expired') > -1 || c.indexOf('invalid') > -1){ authErr('This link expired. Ask for a new reset email.'); return; }
-    if(c.indexOf('weak-password') > -1){ authErr('Password needs at least 6 characters.'); return; }
+    if(c.indexOf('expired') > -1 || c.indexOf('invalid') > -1){ authErr('الرابط انتهت صلاحيته. اطلب إيميل جديد.'); return; }
+    if(c.indexOf('weak-password') > -1){ authErr('كلمة السر ٦ حروف على الأقل.'); return; }
     authErr(authMsg(e));
   });
 }
 function fbSendReset(){
   const el = document.getElementById('authEmail');
   const em = el ? (el.value||'').trim() : '';
-  if(!em){ authErr('Write your email first.'); return; }
+  if(!em){ authErr('اكتب الإيميل الأول.'); return; }
   const WAIT = 15*60*1000;
   let last = 0;
   try { last = parseInt(localStorage.getItem('hayaty_reset_ts')||'0', 10) || 0; } catch(e){ last = 0; }
@@ -5273,14 +5273,14 @@ function fbSendReset(){
     return;
   }
   window.AUTH_RESET_WAIT = false;
-  authErr('Sending...');
+  authErr('بيبعت...');
   FBA.auth().sendPasswordResetEmail(em).then(function(){
     try { localStorage.setItem('hayaty_reset_ts', String(Date.now())); } catch(e){}
     window.AUTH_RESET_SENT = true;
     render();
   }).catch(function(e){
     const c = (e && e.code) || '';
-    if(c.indexOf('user-not-found') > -1){ authErr("We don't have an account with that email."); return; }
+    if(c.indexOf('user-not-found') > -1){ authErr('مفيش حساب بالإيميل ده.'); return; }
     authErr(authMsg(e));
   });
 }
@@ -5288,11 +5288,11 @@ function fbSignUp(){
   const g = function(id){ const el = document.getElementById(id); return el ? (el.value||'').trim() : ''; };
   const pwEl = document.getElementById('authPass');
   const name = g('authName'), phone = g('authPhone'), em = g('authEmail'), pw = pwEl ? (pwEl.value||'') : '';
-  if(name.length < 2){ authErr('Write your full name.'); return; }
-  if(phone.replace(/[^0-9]/g,'').length < 8){ authErr('Write a phone number with country code.'); return; }
-  if(!em){ authErr('Write your email.'); return; }
-  if(pw.length < 6){ authErr('Password needs at least 6 characters.'); return; }
-  authErr('Creating your account...');
+  if(name.length < 2){ authErr('اكتب اسمك بالكامل.'); return; }
+  if(phone.replace(/[^0-9]/g,'').length < 8){ authErr('اكتب رقم الموبايل بكود البلد.'); return; }
+  if(!em){ authErr('اكتب إيميلك.'); return; }
+  if(pw.length < 6){ authErr('كلمة السر ٦ حروف على الأقل.'); return; }
+  authErr('بنعمل الحساب...');
   try { localStorage.setItem('hayaty.profile', JSON.stringify({name:name, phone:phone, email:em})); } catch(e){}
   FBA.auth().createUserWithEmailAndPassword(em, pw).then(function(cred){
     const u = cred.user;
@@ -5310,16 +5310,16 @@ function fbSignUp(){
 }
 function authMsg(err){
   const c = (err && err.code) || '';
-  if(c.indexOf('invalid-credential')>-1 || c.indexOf('wrong-password')>-1) return 'Email or password is wrong. Tap Forgot password? to reset it.';
-  if(c.indexOf('user-not-found')>-1) return "We don't have an account with that email.";
-  if(c.indexOf('email-already-in-use')>-1) return 'This email already has an account. Tap Sign in.';
-  if(c.indexOf('weak-password')>-1) return 'Password needs at least 6 characters.';
-  if(c.indexOf('invalid-email')>-1) return "That email doesn't look right.";
-  if(c.indexOf('too-many-requests')>-1 || c.indexOf('quota')>-1) return 'Too many attempts. Wait a few minutes and try again.';
-  if(c.indexOf('network')>-1) return 'No connection. Try again when it is back.';
-  if(c.indexOf('requires-recent-login')>-1) return 'Sign in again, then try once more.';
-  if(c.indexOf('operation-not-allowed')>-1) return 'Email sign-in is not enabled for this project.';
-  return 'Something went wrong. Try again.';
+  if(c.indexOf('invalid-credential')>-1 || c.indexOf('wrong-password')>-1) return 'الإيميل أو كلمة السر غلط. دوس «نسيت كلمة السر؟» وغيرها.';
+  if(c.indexOf('user-not-found')>-1) return 'مفيش حساب بالإيميل ده.';
+  if(c.indexOf('email-already-in-use')>-1) return 'الإيميل ده عليه حساب. دوس «تسجيل الدخول».';
+  if(c.indexOf('weak-password')>-1) return 'كلمة السر ٦ حروف على الأقل.';
+  if(c.indexOf('invalid-email')>-1) return 'الإيميل ده مش مظبوط.';
+  if(c.indexOf('too-many-requests')>-1 || c.indexOf('quota')>-1) return 'محاولات كتير. استنى دقايق وجرب تاني.';
+  if(c.indexOf('network')>-1) return 'مفيش نت. جرب لما يرجع.';
+  if(c.indexOf('requires-recent-login')>-1) return 'سجّل دخول تاني وجرب.';
+  if(c.indexOf('operation-not-allowed')>-1) return 'تسجيل الدخول بالإيميل مش مفعّل في المشروع.';
+  return 'حصلت مشكلة. جرب تاني.';
 }
 
 /* أول ما يدخل: هات اللي على السيرفر، وقارنه باللي على الجهاز */
