@@ -3674,8 +3674,9 @@ function cardQA(){
     '<div class="frow"><div class="fld"><label>السؤال</label><input id="qaQ" placeholder="السؤال"></div></div>'+
     '<div class="frow"><div class="fld"><label>الإجابة في سطر</label><input id="qaA" placeholder="الإجابة"></div>'+
       '<button class="add fbtn" data-act="qa-add">إضافة</button></div>'+
-    '<p class="sline">مستحق النهارده: '+ard(due.length)+' سؤال من '+ard(all.length)+'.</p>';
-  if(!all.length) h += '<p class="empty">مفيش أسئلة لسه. اكتب أول سؤال.</p>';
+    (all.length
+      ? '<p class="sline">مستحق النهارده: '+ard(due.length)+' سؤال من '+ard(all.length)+'.</p>'
+      : '<p class="empty">مفيش أسئلة لسه. اكتب أول سؤال.</p>');
   const show = due.concat(later).slice(0,15);
   show.forEach(function(q){
     const isDue = (q.due||'') <= t;
